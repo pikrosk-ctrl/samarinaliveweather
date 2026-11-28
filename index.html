@@ -3099,13 +3099,16 @@
         latestHourlySeries = hourlySeries;
         latest72hSeries = series72h;
 
-        // Συγχρονισμός 12ώρου πακέτου για το 3D Σμόλικας (smolikas-3d.html)
+        // Συγχρονισμός 12ώρου πακέτου για το 3D Σμόλικας (smolikas-3d.html) — Υβριδικό + Καθαρή Πρόγνωση Σταθμού ISAMAR38
         try {
           const steps12h = [];
           const nowRef = new Date();
           const cHr = nowRef.getHours() + (nowRef.getMinutes() / 60);
           const dFactor = (hr) => -Math.cos(((hr - 4) / 24) * 2 * Math.PI);
-          const swing = ((temp - dew) > 4 && wind < 12) ? 3.8 : 2.2;
+          const spreadNow = temp - dew;
+          const swing = (spreadNow > 4 && wind < 12) ? 3.8 : 2.2;
+          const isNortherlyNow = (dir >= 315 || dir <= 65);
+          const isSoutherlyNow = (dir >= 135 && dir <= 250);
 
           for (let h = 0; h <= 12; h++) {
             const hyb = hourlySeries[h];
@@ -3113,10 +3116,54 @@
 
             const targetD = new Date(baseDate.getTime() + h * 3600 * 1000);
             const tHr = targetD.getHours();
+
+            // 1. Θερμοκρασία & Σημείο Δρόσου καθαρά από τον σταθμό ISAMAR38
             const dDelta = (dFactor(tHr) - dFactor(cHr)) * swing;
-            const stTemp = h === 0 ? Number(temp.toFixed(1)) : Number((temp + dDelta + (trend * 0.25 * (h / 12))).toFixed(1));
-            const stDew = h === 0 ? Number(dew.toFixed(1)) : Number(Math.min(stTemp - 0.2, dew + dDelta * 0.45).toFixed(1));
-            const stPrecip = h === 0 ? Number((rate || 0).toFixed(1)) : 0;
+            let advDelta = 0;
+            if (isNortherlyNow && wind > 5) advDelta = -0.14 * Math.min(wind, 35) * (h / 12);
+            else if (isSoutherlyNow && wind > 5) advDelta = 0.08 * Math.min(wind, 35) * (h / 12);
+            const pTempDelta = trend * 0.25 * (h / 12);
+
+            const stTemp = h === 0
+              ? Number(temp.toFixed(1))
+              : Number((temp + dDelta + advDelta + pTempDelta).toFixed(1));
+
+            const stDew = h === 0
+              ? Number(dew.toFixed(1))
+              : Number(Math.min(stTemp - 0.2, dew + (dDelta * 0.45) + (trend < -1 ? 0.6 : 0)).toFixed(1));
+
+            const stHum = Math.max(25, Math.min(100, Math.round(hum - (stTemp - temp) * 3.2 + (trend < -1 ? 6 : 0))));
+            const stTw = calcWetBulb(stTemp, stHum);
+            const stPress = Number((press + (trend / 3) * h * 0.65).toFixed(1));
+
+            // 2. Βαρομετρικός υπολογισμός υετού σταθμού (χωρίς ICON/ECMWF)
+            let stPrecip = 0;
+            if (h === 0) {
+              stPrecip = Number((rate || 0).toFixed(1));
+            } else {
+              let pScore = 0;
+              if (stPress <= 1004) pScore += 45;
+              else if (stPress <= 1010) pScore += 30;
+              else if (stPress <= 1015) pScore += 15;
+              if (trend <= -2.5) pScore += 40;
+              else if (trend <= -1.2) pScore += 25;
+              else if (trend <= -0.5) pScore += 10;
+              if ((stTemp - stDew) <= 1.5) pScore += 25;
+              else if ((stTemp - stDew) <= 3.0) pScore += 12;
+              if (isSoutherlyNow || (dir >= 250 && dir <= 300)) pScore += 12;
+
+              if (pScore >= 55) {
+                stPrecip = Number(((pScore - 45) * 0.08).toFixed(1));
+              } else if (rate > 0 && h <= 3) {
+                stPrecip = Number((rate * Math.max(0.2, 1 - h * 0.25)).toFixed(1));
+              }
+            }
+
+            let stSnow = 0;
+            if (stTw <= 0.8 && stPrecip > 0) {
+              const ratio = stTw <= -4.0 ? 1.5 : (stTw <= -1.5 ? 1.2 : 0.85);
+              stSnow = Number((stPrecip * ratio).toFixed(1));
+            }
 
             steps12h.push({
               hrs: h,
@@ -3135,11 +3182,11 @@
               station: {
                 temp: stTemp,
                 dew: stDew,
-                wind: Math.round(wind),
-                dir: dir,
+                wind: Math.max(0, Math.round(wind + Math.sin(((tHr - 6) / 24) * 2 * Math.PI) * 3.5)),
+                dir: (dir + Math.round(h * 1.5)) % 360,
                 precip: stPrecip,
-                snow: (stTemp <= 0.8 && stPrecip > 0) ? stPrecip : 0,
-                pressure: Number((press + (trend / 3) * h * 0.65).toFixed(1))
+                snow: stSnow,
+                pressure: stPress
               }
             });
           }
