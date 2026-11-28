@@ -3098,6 +3098,58 @@
 
         latestHourlySeries = hourlySeries;
         latest72hSeries = series72h;
+
+        // Συγχρονισμός 12ώρου πακέτου για το 3D Σμόλικας (smolikas-3d.html)
+        try {
+          const steps12h = [];
+          const nowRef = new Date();
+          const cHr = nowRef.getHours() + (nowRef.getMinutes() / 60);
+          const dFactor = (hr) => -Math.cos(((hr - 4) / 24) * 2 * Math.PI);
+          const swing = ((temp - dew) > 4 && wind < 12) ? 3.8 : 2.2;
+
+          for (let h = 0; h <= 12; h++) {
+            const hyb = hourlySeries[h];
+            if (!hyb) continue;
+
+            const targetD = new Date(baseDate.getTime() + h * 3600 * 1000);
+            const tHr = targetD.getHours();
+            const dDelta = (dFactor(tHr) - dFactor(cHr)) * swing;
+            const stTemp = h === 0 ? Number(temp.toFixed(1)) : Number((temp + dDelta + (trend * 0.25 * (h / 12))).toFixed(1));
+            const stDew = h === 0 ? Number(dew.toFixed(1)) : Number(Math.min(stTemp - 0.2, dew + dDelta * 0.45).toFixed(1));
+            const stPrecip = h === 0 ? Number((rate || 0).toFixed(1)) : 0;
+
+            steps12h.push({
+              hrs: h,
+              timeLabel: hyb.time,
+              precip: hyb.precip,
+              snow: hyb.snow,
+              hybrid: {
+                temp: hyb.temp,
+                dew: hyb.dew,
+                wind: hyb.wind,
+                dir: hyb.dir,
+                precip: hyb.precip,
+                snow: hyb.snow,
+                pressure: hyb.press
+              },
+              station: {
+                temp: stTemp,
+                dew: stDew,
+                wind: Math.round(wind),
+                dir: dir,
+                precip: stPrecip,
+                snow: (stTemp <= 0.8 && stPrecip > 0) ? stPrecip : 0,
+                pressure: Number((press + (trend / 3) * h * 0.65).toFixed(1))
+              }
+            });
+          }
+
+          localStorage.setItem('samarina_12h_forecast_v1', JSON.stringify({
+            updatedAt: Date.now(),
+            steps: steps12h
+          }));
+        } catch (err) {}
+
         renderMeteogram(latestHourlySeries, meteogramStepHours);
         renderThreeDayForecast(stationState, iconHourly, ecmwfHourly);
         drawLocalSnowMap(currentSnowHourIdx, true);
