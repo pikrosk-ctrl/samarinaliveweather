@@ -7,6 +7,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
       background-color: #0b1120;
       color: #f1f5f9;
@@ -49,6 +50,24 @@
     .road-ok { background: #065f46; color: #d1fae5; border: 1px solid #10b981; }
     .road-warn { background: #78350f; color: #fef3c7; border: 1px solid #f59e0b; }
     .road-danger { background: #7f1d1d; color: #fee2e2; border: 1px solid #ef4444; }
+    .top-biz-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #e0f2fe;
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .top-biz-pill:hover {
+      background: rgba(56, 189, 248, 0.26);
+      transform: translateY(-1px);
+    }
     .visitor-badge {
       display: inline-flex;
       align-items: center;
@@ -795,6 +814,66 @@
     @media (max-width: 768px) {
       .ventusky-frame { height: 420px; }
     }
+
+    /* ΤΟΠΙΚΟΙ ΕΠΑΓΓΕΛΜΑΤΙΕΣ */
+    .biz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .biz-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 9px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .biz-card:hover {
+      border-color: #38bdf8;
+      transform: translateY(-2px);
+    }
+    .biz-tag {
+      align-self: flex-start;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .biz-card h3 {
+      font-size: 0.98rem;
+      color: #f8fafc;
+      margin-bottom: 4px;
+    }
+    .biz-card p {
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: #cbd5e1;
+    }
+    .fb-btn {
+      display: inline-block;
+      text-align: center;
+      padding: 8px 12px;
+      border-radius: 7px;
+      background: #1877f2;
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 0.2s ease;
+    }
+    .fb-btn:hover {
+      background: #166fe5;
+    }
+
     .footer-bar {
       text-align: center;
       font-size: 0.8rem;
@@ -812,6 +891,7 @@
     <div class="top-badges">
       <div id="roadStatus" class="alert-box">🛣️ Έλεγχος δρόμου...</div>
       <div id="topAlert" class="alert-box">Έλεγχος συνθηκών...</div>
+      <a href="#local-businesses" class="top-biz-pill">🏪 Τοπικοί Επαγγελματίες</a>
       <div class="visitor-badge" title="Συνολικές επισκέψεις σελίδας">
         <img src="https://visitor-badge.laobi.icu/badge?page_id=samarinaliveweather&left_color=%230f172a&right_color=%230284c7&left_text=Visits" alt="Επισκέψεις">
       </div>
@@ -1078,16 +1158,58 @@
   <div class="panel">
     <div class="panel-header">
       <span>🗺️ ΧΑΡΤΗΣ ΥΕΤΟΥ 3ΩΡΟΥ (VENTUSKY • ECMWF HRES)</span>
-      <a href="https://www.ventusky.com/el/%CF%85%CE%B5%CF%84%CF%8C%CF%82-%CF%87%CE%AC%CF%81%CF%84%CE%B7%CF%82/3-%CF%8E%CF%81%CE%B5%CF%82#p=40.10;21.02;8&m=ecmwf_hres" target="_blank" rel="noopener" class="mg-btn" style="text-decoration:none;">Άνοιγμα σε πλήρη οθόνη ↗</a>
+      <a href="https://www.ventusky.com/el/%CF%85%CE%B5%CF%84%CF%8C%CF%82-%CF%87%CE%AC%CF%81%CF%84%CE%B7%82/3-%CF%8E%CF%81%CE%B5%CF%82#p=40.10;21.02;8&m=ecmwf_hres" target="_blank" rel="noopener" class="mg-btn" style="text-decoration:none;">Άνοιγμα σε πλήρη οθόνη ↗</a>
     </div>
     <iframe
       id="ventuskyMap"
       class="ventusky-frame"
-      src="https://www.ventusky.com/el/%CF%85%CE%B5%CF%84%CF%8C%CF%82-%CF%87%CE%AC%CF%81%CF%84%CE%B7%CF%82/3-%CF%8E%CF%81%CE%B5%CF%82#p=40.10;21.02;8&m=ecmwf_hres"
+      src="https://www.ventusky.com/el/%CF%85%CE%B5%CF%84%CF%8C%CF%82-%CF%87%CE%AC%CF%81%CF%84%CE%B7%82/3-%CF%8E%CF%81%CE%B5%CF%82#p=40.10;21.02;8&m=ecmwf_hres"
       loading="lazy"
       title="Χάρτης Υετού Ventusky (ECMWF)">
     </iframe>
   </div>
+
+  <!-- ΤΟΠΙΚΟΙ ΕΠΑΓΓΕΛΜΑΤΙΕΣ ΣΑΜΑΡΙΝΑΣ -->
+  <section id="local-businesses" class="panel">
+    <div class="panel-header">
+      <span>🏪 ΤΟΠΙΚΟΙ ΕΠΑΓΓΕΛΜΑΤΙΕΣ ΣΑΜΑΡΙΝΑΣ & ΠΕΡΙΟΧΗΣ</span>
+      <span style="font-size:0.78rem; color:#38bdf8;">Διαμονή • Εστίαση • Εξυπηρέτηση επισκεπτών</span>
+    </div>
+    <div class="biz-grid">
+      <article class="biz-card">
+        <div>
+          <div class="biz-tag">Διαμονή</div>
+          <h3>Ξενώνας «Παράδειγμα»</h3>
+          <p>Ζεστή φιλοξενία στη Σαμαρίνα, ιδανική βάση για χειμερινές εξορμήσεις στον Σμόλικα.</p>
+        </div>
+        <a href="https://www.facebook.com/ONOMA_SELIDAS_1" target="_blank" rel="noopener noreferrer" class="fb-btn">
+          Προβολή στο Facebook ↗
+        </a>
+      </article>
+
+      <article class="biz-card">
+        <div>
+          <div class="biz-tag">Εστίαση</div>
+          <h3>Ταβέρνα «Παράδειγμα»</h3>
+          <p>Παραδοσιακή κουζίνα, ψητά της ώρας και ζεστές σούπες μετά το χιόνι.</p>
+        </div>
+        <a href="https://www.facebook.com/ONOMA_SELIDAS_2" target="_blank" rel="noopener noreferrer" class="fb-btn">
+          Προβολή στο Facebook ↗
+        </a>
+      </article>
+
+      <article class="biz-card">
+        <div>
+          <div class="biz-tag">Μετακινήσεις / Εξοπλισμός</div>
+          <h3>Εξυπηρέτηση & Αλυσίδες</h3>
+          <p>Τοπική υποστήριξη οδηγών, αντιολισθητικές αλυσίδες και βασικά είδη.</p>
+        </div>
+        <a href="https://www.facebook.com/ONOMA_SELIDAS_3" target="_blank" rel="noopener noreferrer" class="fb-btn">
+          Προβολή στο Facebook ↗
+        </a>
+      </article>
+    </div>
+  </section>
 
   <div class="footer-bar">
     Σαμαρίνα Live Weather Dashboard (1.450μ.) • Σταθμός Bresser 5-in-1 (ISAMAR38) + ICON + ECMWF (Wet-Bulb & Dynamic MOS)
