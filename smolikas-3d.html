@@ -302,7 +302,7 @@
             wetBulb: 6.8,
             rain: 0,
             snowline: 2419,
-            snowpackFloor: 1945,
+            snowpackFloor: 2080,
             livePressure: null,
             livePrecipTotal: 0
         };
@@ -610,8 +610,8 @@
                 }
 
                 if (elev > effectiveSnowFloor) {
-                    const depth = Math.min(1, (elev - effectiveSnowFloor) / 110);
-                    tmp.lerp(cSnow, depth * 0.92);
+                    const depth = Math.min(1, (elev - effectiveSnowFloor) / 95);
+                    tmp.lerp(cSnow, depth * 0.94);
                 }
 
                 colors[i*3] = tmp.r;
@@ -662,7 +662,7 @@
             }
         }
 
-        function recalcPhysics(sourceSlider = 'temp_dew') {
+        function recalcPhysics(sourceSlider = 'temp_dew', resetFloor = false) {
             const slTemp = document.getElementById('sl-temp');
             const slDew = document.getElementById('sl-dew');
             const slWb = document.getElementById('sl-wb');
@@ -699,7 +699,8 @@
             const dir = parseFloat(document.getElementById('sl-dir').value);
             const rain = parseFloat(document.getElementById('sl-rain').value);
 
-            const snowline = Math.round(1450 + ((wb - 0.5) / 6.5) * 1000);
+            // Συγχρονισμός με το όριο Tw <= 0.8°C του index.html
+            const snowline = Math.round(1450 + ((wb - 0.8) / 6.2) * 1000);
 
             state.wind = wind;
             state.dir = dir;
@@ -707,7 +708,9 @@
             state.rain = rain;
             state.snowline = snowline;
 
-            if (rain > 0) {
+            if (resetFloor) {
+                state.snowpackFloor = snowline;
+            } else if (rain > 0) {
                 state.snowpackFloor = Math.min(state.snowpackFloor, snowline);
             } else {
                 const meltFloor = snowline - 250;
@@ -726,10 +729,10 @@
             document.getElementById('val-temp').innerText = `${baseTemp.toFixed(1)}°C`;
             document.getElementById('val-wb').innerText = `${wb.toFixed(1)}°C`;
             document.getElementById('val-wind').innerText = `${wind} km/h`;
-            document.getElementById('val-snowline').innerText = snowline <= 1450 ? `Χιόνι στο χωριό` : `${snowline} μ.`;
+            document.getElementById('val-snowline').innerText = snowline <= 1450 ? `❄️ Χιόνι στο χωριό` : `${snowline} μ.`;
 
             precipPoints.visible = rain > 0;
-            precipMat.size = wb <= 0.5 ? 0.38 : 0.28;
+            precipMat.size = wb <= 0.8 ? 0.38 : 0.28;
 
             rebuildTerrainGeometry(snowline, rain > 0);
         }
@@ -737,13 +740,13 @@
         ['sl-temp', 'sl-dew', 'sl-wind', 'sl-dir', 'sl-rain'].forEach(id => {
             document.getElementById(id).addEventListener('input', () => {
                 stopForecastPlay();
-                recalcPhysics('temp_dew');
+                recalcPhysics('temp_dew', false);
             });
         });
 
         document.getElementById('sl-wb').addEventListener('input', () => {
             stopForecastPlay();
-            recalcPhysics('wb');
+            recalcPhysics('wb', false);
         });
 
         function applyPreset(type) {
@@ -755,7 +758,7 @@
             } else if (type === 'fog') {
                 document.getElementById('sl-temp').value = 2.5; document.getElementById('sl-dew').value = 2.3; document.getElementById('sl-wind').value = 6; document.getElementById('sl-rain').value = 0.0;
             }
-            recalcPhysics('temp_dew');
+            recalcPhysics('temp_dew', true);
         }
 
         function loadStoredForecastPacket() {
@@ -799,11 +802,27 @@
             const step = forecastPacket.steps[hrs];
             const data = (currentDataSource === 'hybrid' && step.hybrid) ? step.hybrid : step.station;
 
+            const stepPrecip = parseFloat(data.precip ?? step.precip ?? data.rain ?? 0) || 0;
+
             document.getElementById('sl-temp').value = data.temp;
             document.getElementById('sl-dew').value = data.dew;
-            document.getElementById('sl-wind').value = data.wind;
-            document.getElementById('sl-dir').value = data.dir;
-            document.getElementById('sl-rain').value = data.precip;
+            document.getElementById('sl-wind').value = data.wind ?? state.wind;
+            document.getElementById('sl-dir').value = data.dir ?? state.dir;
+            document.getElementById('sl-rain').value = stepPrecip;
+
+            let lowestSnowFloor = 9999;
+            for (let h = 0; h <= hrs; h++) {
+                const s = forecastPacket.steps[h];
+                const d = (currentDataSource === 'hybrid' && s?.hybrid) ? s.hybrid : s?.station;
+                if (!d) continue;
+                const hWb = calcWetBulbFromTempDew(Number(d.temp), Number(d.dew));
+                const hSnowline = Math.round(1450 + ((hWb - 0.8) / 6.2) * 1000);
+                const hPrecip = parseFloat(d.precip ?? s.precip ?? d.rain ?? 0) || 0;
+                if (h === 0 || hPrecip > 0) {
+                    lowestSnowFloor = Math.min(lowestSnowFloor, hSnowline);
+                }
+            }
+            state.snowpackFloor = lowestSnowFloor;
 
             let stepPressure = (data.pressure !== undefined && data.pressure !== null)
                 ? data.pressure
@@ -817,9 +836,8 @@
                 for (let h = 1; h <= hrs; h++) {
                     const s = forecastPacket.steps[h];
                     const d = (currentDataSource === 'hybrid' && s?.hybrid) ? s.hybrid : s?.station;
-                    if (d && !isNaN(Number(d.precip))) {
-                        addedPrecip += Number(d.precip);
-                    }
+                    const p = parseFloat(d?.precip ?? s?.precip ?? d?.rain ?? 0) || 0;
+                    addedPrecip += p;
                 }
                 stepPrecipTotal = (state.livePrecipTotal || 0) + addedPrecip;
             }
@@ -829,7 +847,7 @@
             const tag = hrs === 0 ? '+0h (Τώρα)' : `+${hrs}h (${step.timeLabel})`;
             document.getElementById('lbl-fc-step').innerText = tag;
             document.getElementById('live-status-text').innerText = `${currentDataSource === 'hybrid' ? 'Υβριδικό' : 'Σταθμός'} ${tag}`;
-            recalcPhysics('temp_dew');
+            recalcPhysics('temp_dew', false);
         }
 
         document.getElementById('sl-forecast-hr').addEventListener('input', (e) => {
@@ -894,10 +912,10 @@
                     document.getElementById('sl-rain').value = obs.metric.precipRate;
                     document.getElementById('live-status-text').innerText = `LIVE ISAMAR38`;
                     updatePressureAndTotalHud(state.livePressure, state.livePrecipTotal);
-                    recalcPhysics('temp_dew');
+                    recalcPhysics('temp_dew', true);
                 }
             } catch (e) {
-                if (currentDataSource === 'live') recalcPhysics('temp_dew');
+                if (currentDataSource === 'live') recalcPhysics('temp_dew', true);
             }
         }
 
