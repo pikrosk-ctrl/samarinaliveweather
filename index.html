@@ -2992,10 +2992,13 @@
         const gust = obs.metric.windGust ?? wind;
         const dir = obs.winddir ?? 0;
         const rain = obs.metric.precipTotal ?? 0;
-        const rate = obs.metric.precipRate ?? 0;
+        const rawRate = obs.metric.precipRate ?? 0;
         const chill = obs.metric.windChill ?? calcWindChill(temp, wind);
         const wetBulbNow = calcWetBulb(temp, hum);
         const spread = temp - dew;
+        // Φίλτρο λιωμένου χιονιού στο βροχόμετρο (με υγρασία < 65% ή απόσταση δρόσου > 5°C δεν υπάρχει πραγματικός υετός)
+        const isSnowmeltNow = (rawRate > 0 && (hum < 65 || spread > 5.0));
+        const rate = isSnowmeltNow ? 0 : rawRate;
 
         let trend = 0;
         let trendLabel = "--";
@@ -3027,7 +3030,9 @@
         document.getElementById('stWind').innerText = `${wind} km/h`;
         document.getElementById('stDir').innerText = `Διεύθ.: ${degToCompass(dir)} (${dir}°)`;
         document.getElementById('stRain').innerText = `${rain} mm`;
-        document.getElementById('stRate').innerText = `Ρυθμός: ${rate} mm/h`;
+        document.getElementById('stRate').innerText = isSnowmeltNow
+          ? `Ρυθμός: 0 mm/h (λιώσιμο)`
+          : `Ρυθμός: ${rate} mm/h`;
         document.getElementById('stChill').innerText = `${chill.toFixed(1)}°C`;
         document.getElementById('stFl').innerText = `Υγρό Θερμ.: ${wetBulbNow.toFixed(1)}°C`;
         document.getElementById('lastUpdate').innerText = `Ενημ.: ${new Date().toLocaleTimeString('el-GR', {hour:'2-digit', minute:'2-digit'})}`;
@@ -3279,9 +3284,11 @@
 
         requestAnimationFrame(updateAllScrollButtons);
 
+        const isLiveSnowing = (rate > 0 && wetBulbNow <= 0.8 && hum >= 65 && spread <= 5.0);
+
         const roadEl = document.getElementById('roadStatus');
         roadEl.className = 'alert-box';
-        if (estSnowCm24 >= 2.0 || (rate > 0 && wetBulbNow <= 0.8)) {
+        if (estSnowCm24 >= 2.0 || (isLiveSnowing && rate >= 0.5)) {
           roadEl.classList.add('road-danger');
           roadEl.innerText = '⛓️ Δρόμος: Απαραίτητες αλυσίδες';
         } else if (temp <= 0.5 && (hum >= 80 || rain > 0 || totalPrecip24 > 0.5)) {
@@ -3301,10 +3308,14 @@
         const modelsStatus = `${iconHourly ? 'ICON ✓' : 'ICON —'} / ${ecmwfHourly ? 'ECMWF ✓' : 'ECMWF —'}`;
         let diagText = '';
 
-        if (estSnowCm24 >= 0.5 || (rate > 0 && wetBulbNow <= 0.8)) {
+        if (estSnowCm24 >= 0.5) {
           topAlert.classList.add('alert-snow');
           topAlert.innerText = `❄️ ΣΥΝΑΓΕΡΜΟΣ ΧΙΟΝΟΠΤΩΣΗΣ (24h)`;
           diagText = `❄️ <b>Συνθήκες χιονιού (${modelsStatus}):</b> Ο σταθμός ISAMAR38 μετρά ${temp.toFixed(1)}°C (Υγρό Θερμ. Tw ${wetBulbNow.toFixed(1)}°C) και η σύνθεση με ICON/ECMWF εκτιμά νέο χιόνι ~${estSnowCm24.toFixed(1)} cm το επόμενο 24ωρο (ελάχ. ${minTemp24.toFixed(1)}°C).`;
+        } else if (isLiveSnowing) {
+          topAlert.classList.add('alert-snow');
+          topAlert.innerText = `🌨️ ΑΣΘΕΝΗΣ ΧΙΟΝΟΠΤΩΣΗ (LIVE)`;
+          diagText = `🌨️ <b>Τοπική χιονόπτωση σε εξέλιξη (${modelsStatus}):</b> Ο σταθμός ISAMAR38 καταγράφει υετό (${rate} mm/h) με ${temp.toFixed(1)}°C (Tw ${wetBulbNow.toFixed(1)}°C, υγρασία ${hum}%), χωρίς σημαντική συσσώρευση στο 24ωρο (~${estSnowCm24.toFixed(1)} cm).`;
         } else if (rate >= 10 || (totalPrecip24 >= 12 && trend <= -2.0)) {
           topAlert.classList.add('alert-storm');
           topAlert.innerText = `⛈️ ΙΣΧΥΡΕΣ ΒΡΟΧΕΣ / ΚΑΤΑΙΓΙΔΑ`;
