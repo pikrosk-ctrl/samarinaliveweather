@@ -804,7 +804,7 @@
       border: 1px solid rgba(226, 232, 240, 0.45);
     }
 
-    .windy-frame {
+    .ventusky-frame {
       width: 100%;
       height: 540px;
       border: 1px solid #334155;
@@ -813,7 +813,7 @@
       display: block;
     }
     @media (max-width: 768px) {
-      .windy-frame { height: 420px; }
+      .ventusky-frame { height: 420px; }
     }
 
     /* ΤΟΠΙΚΟΙ ΕΠΑΓΓΕΛΜΑΤΙΕΣ */
@@ -880,14 +880,6 @@
       font-size: 0.8rem;
       color: #64748b;
       padding: 4px 0 8px 0;
-    }
-
-    #forecastGrid,
-    #stationScroll,
-    #mgScrollContainer,
-    #localSnowCanvas,
-    .local-snow-map-wrap {
-      touch-action: pan-y;
     }
   </style>
 </head>
@@ -1089,16 +1081,16 @@
     <div class="panel-header">
       <span>🌬️ ΔΙΑΔΡΑΣΤΙΚΗ ΠΡΟΓΝΩΣΗ &amp; ΜΟΝΤΕΛΑ WINDY — ΣΑΜΑΡΙΝΑ (1.450μ.)</span>
       <div class="meteogram-controls">
-        <button type="button" class="mg-btn active" data-windy-overlay="snowAccu" onclick="setWindyOverlay('snowAccu', this)">❄️ Χιόνι</button>
-        <button type="button" class="mg-btn" data-windy-overlay="rain" onclick="setWindyOverlay('rain', this)">🌧️ Υετός</button>
-        <button type="button" class="mg-btn" data-windy-overlay="temp" onclick="setWindyOverlay('temp', this)">🌡️ Θερμ.</button>
-        <button type="button" class="mg-btn" data-windy-overlay="wind" onclick="setWindyOverlay('wind', this)">💨 Άνεμος</button>
+        <button type="button" class="mg-btn active" id="btnWindySnow" onclick="setWindyOverlay('snowAccu', this)">❄️ Χιόνι</button>
+        <button type="button" class="mg-btn" id="btnWindyRain" onclick="setWindyOverlay('rain', this)">🌧️ Υετός</button>
+        <button type="button" class="mg-btn" id="btnWindyTemp" onclick="setWindyOverlay('temp', this)">🌡️ Θερμ.</button>
+        <button type="button" class="mg-btn" id="btnWindyWind" onclick="setWindyOverlay('wind', this)">💨 Άνεμος</button>
         <a href="https://www.windy.com/40.100/21.020?40.100,21.020,11" target="_blank" rel="noopener" class="mg-btn" style="text-decoration:none; color:#7dd3fc; border-color:rgba(56,189,248,0.45);">Σύγκριση μοντέλων ↗</a>
       </div>
     </div>
     <iframe
       id="windyForecastFrame"
-      class="windy-frame"
+      class="ventusky-frame"
       style="height: 470px;"
       src="https://embed.windy.com/embed.html?type=forecast&location=coordinates&detail=true&detailLat=40.100&detailLon=21.020&metricTemp=%C2%B0C&metricRain=mm&metricWind=km%2Fh&zoom=11&level=surface&overlay=snowAccu&product=ecmwf&menu=&message=true&marker=true&calendar=now&pressure=true&type=map&actualGrid=&metricAltitude=m"
       loading="lazy"
@@ -1186,7 +1178,21 @@
     </div>
   </div>
 
-<!-- ΤΟΠΙΚΟΙ ΕΠΑΓΓΕΛΜΑΤΙΕΣ ΣΑΜΑΡΙΝΑΣ -->
+  <div class="panel">
+    <div class="panel-header">
+      <span>🗺️ ΧΑΡΤΗΣ ΥΕΤΟΥ 3ΩΡΟΥ (VENTUSKY • ECMWF HRES)</span>
+      <a href="https://www.ventusky.com/el/%CF%85%CE%B5%CF%84%CF%8C%CF%82-%CF%87%CE%AC%CF%81%CF%84%CE%B7%CF%82/3-%CF%8E%CF%81%CE%B5%CF%82#p=40.10;21.02;8&m=ecmwf_hres" target="_blank" rel="noopener" class="mg-btn" style="text-decoration:none;">Άνοιγμα σε πλήρη οθόνη ↗</a>
+    </div>
+    <iframe
+      id="ventuskyMap"
+      class="ventusky-frame"
+      src="https://www.ventusky.com/el/%CF%85%CE%B5%CF%84%CF%8C%CF%82-%CF%87%CE%AC%CF%81%CF%84%CE%B7%CF%82/3-%CF%8E%CF%81%CE%B5%CF%82#p=40.10;21.02;8&m=ecmwf_hres"
+      loading="lazy"
+      title="Χάρτης Υετού Ventusky (ECMWF)">
+    </iframe>
+  </div>
+
+  <!-- ΤΟΠΙΚΟΙ ΕΠΑΓΓΕΛΜΑΤΙΕΣ ΣΑΜΑΡΙΝΑΣ -->
   <section id="local-businesses" class="panel">
     <div class="panel-header">
       <span>🏪 ΤΟΠΙΚΟΙ ΕΠΑΓΓΕΛΜΑΤΙΕΣ ΣΑΜΑΡΙΝΑΣ</span>
@@ -1823,13 +1829,10 @@
         }
       });
 
-      // Allow Ctrl+wheel for zoom while normal wheel scrolls the page smoothly
       snowCanvasEl.addEventListener('wheel', (e) => {
-        if (e.ctrlKey) {
-          e.preventDefault();
-          const step = e.deltaY < 0 ? 0.25 : -0.25;
-          setSamarinaZoom(snowMapZoom + step);
-        }
+        e.preventDefault();
+        const step = e.deltaY < 0 ? 0.25 : -0.25;
+        setSamarinaZoom(snowMapZoom + step);
       }, { passive: false });
     }
 
@@ -1911,9 +1914,8 @@
       const el = document.getElementById(containerId);
       if (!el) return;
       el.addEventListener('scroll', () => syncScrollButtons(containerId, prevBtnId, nextBtnId), { passive: true });
-      // Do not hijack vertical mouse wheel scrolling when hovering over horizontal panels
       el.addEventListener('wheel', (e) => {
-        if (e.shiftKey && el.scrollWidth > el.clientWidth) {
+        if (el.scrollWidth > el.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
           e.preventDefault();
           el.scrollLeft += e.deltaY;
         }
@@ -1952,9 +1954,9 @@
       const safeRh = Math.max(1, Math.min(100, rh));
       const tw = tempC * Math.atan(0.151977 * Math.pow(safeRh + 8.313659, 0.5))
         + Math.atan(tempC + safeRh)
-        - Math.atan(safeRh - 1.676331)
+- Math.atan(safeRh - 1.676331)
         + 0.00391838 * Math.pow(safeRh, 1.5) * Math.atan(0.023101 * safeRh)
-        - 4.686035;
+- 4.686035;
       return Number(tw.toFixed(1));
     }
 
@@ -2030,7 +2032,9 @@
       if (!STATS_CSV_URL) return;
 
       const renderFromCsv = (csvText) => {
-        const lines = csvText.trim().split(/\r?\n/);
+        const lines = csvText.trim().split(/
+?
+/);
         const grid = document.getElementById('verifyGrid');
         const statsMap = {};
 
@@ -2222,7 +2226,9 @@
           return;
         }
 
-        const lines = csvText.trim().split(/\r?\n/);
+        const lines = csvText.trim().split(/
+?
+/);
         const parsedRows = lines.slice(1).map(line => {
           const cols = parseCSVLine(line);
           return { cols, dateObj: parseGreekTimestamp(cols[0] || "") };
@@ -3391,12 +3397,10 @@
     setInterval(loadVerificationStats, 600000);
     setInterval(renderPrecipVerificationChart, 600000);
 
-    let currentWindyOverlay = 'snowAccu';
     function setWindyOverlay(overlayName, btnEl) {
       const frame = document.getElementById('windyForecastFrame');
       if (!frame) return;
-      currentWindyOverlay = overlayName;
-      document.querySelectorAll('#windyForecastPanel [data-windy-overlay]').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#windyForecastPanel .mg-btn').forEach(b => b.classList.remove('active'));
       if (btnEl) btnEl.classList.add('active');
       frame.src = `https://embed.windy.com/embed.html?type=forecast&location=coordinates&detail=true&detailLat=40.100&detailLon=21.020&metricTemp=%C2%B0C&metricRain=mm&metricWind=km%2Fh&zoom=11&level=surface&overlay=${overlayName}&product=ecmwf&menu=&message=true&marker=true&calendar=now&pressure=true&type=map&actualGrid=&metricAltitude=m`;
     }
