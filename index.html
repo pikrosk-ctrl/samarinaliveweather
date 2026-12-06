@@ -881,6 +881,14 @@
       color: #64748b;
       padding: 4px 0 8px 0;
     }
+
+    #forecastGrid,
+    #stationScroll,
+    #mgScrollContainer,
+    #localSnowCanvas,
+    .local-snow-map-wrap {
+      touch-action: pan-y;
+    }
   </style>
 </head>
 <body>
@@ -1081,10 +1089,10 @@
     <div class="panel-header">
       <span>🌬️ ΔΙΑΔΡΑΣΤΙΚΗ ΠΡΟΓΝΩΣΗ &amp; ΜΟΝΤΕΛΑ WINDY — ΣΑΜΑΡΙΝΑ (1.450μ.)</span>
       <div class="meteogram-controls">
-        <button type="button" class="mg-btn active" id="btnWindySnow" onclick="setWindyOverlay('snowAccu', this)">❄️ Χιόνι</button>
-        <button type="button" class="mg-btn" id="btnWindyRain" onclick="setWindyOverlay('rain', this)">🌧️ Υετός</button>
-        <button type="button" class="mg-btn" id="btnWindyTemp" onclick="setWindyOverlay('temp', this)">🌡️ Θερμ.</button>
-        <button type="button" class="mg-btn" id="btnWindyWind" onclick="setWindyOverlay('wind', this)">💨 Άνεμος</button>
+        <button type="button" class="mg-btn active" data-windy-overlay="snowAccu" onclick="setWindyOverlay('snowAccu', this)">❄️ Χιόνι</button>
+        <button type="button" class="mg-btn" data-windy-overlay="rain" onclick="setWindyOverlay('rain', this)">🌧️ Υετός</button>
+        <button type="button" class="mg-btn" data-windy-overlay="temp" onclick="setWindyOverlay('temp', this)">🌡️ Θερμ.</button>
+        <button type="button" class="mg-btn" data-windy-overlay="wind" onclick="setWindyOverlay('wind', this)">💨 Άνεμος</button>
         <a href="https://www.windy.com/40.100/21.020?40.100,21.020,11" target="_blank" rel="noopener" class="mg-btn" style="text-decoration:none; color:#7dd3fc; border-color:rgba(56,189,248,0.45);">Σύγκριση μοντέλων ↗</a>
       </div>
     </div>
@@ -1829,10 +1837,13 @@
         }
       });
 
+      // Allow Ctrl+wheel for zoom while normal wheel scrolls the page smoothly
       snowCanvasEl.addEventListener('wheel', (e) => {
-        e.preventDefault();
-        const step = e.deltaY < 0 ? 0.25 : -0.25;
-        setSamarinaZoom(snowMapZoom + step);
+        if (e.ctrlKey) {
+          e.preventDefault();
+          const step = e.deltaY < 0 ? 0.25 : -0.25;
+          setSamarinaZoom(snowMapZoom + step);
+        }
       }, { passive: false });
     }
 
@@ -1914,8 +1925,9 @@
       const el = document.getElementById(containerId);
       if (!el) return;
       el.addEventListener('scroll', () => syncScrollButtons(containerId, prevBtnId, nextBtnId), { passive: true });
+      // Do not hijack vertical mouse wheel scrolling when hovering over horizontal panels
       el.addEventListener('wheel', (e) => {
-        if (el.scrollWidth > el.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        if (e.shiftKey && el.scrollWidth > el.clientWidth) {
           e.preventDefault();
           el.scrollLeft += e.deltaY;
         }
@@ -1954,9 +1966,9 @@
       const safeRh = Math.max(1, Math.min(100, rh));
       const tw = tempC * Math.atan(0.151977 * Math.pow(safeRh + 8.313659, 0.5))
         + Math.atan(tempC + safeRh)
-- Math.atan(safeRh - 1.676331)
+        - Math.atan(safeRh - 1.676331)
         + 0.00391838 * Math.pow(safeRh, 1.5) * Math.atan(0.023101 * safeRh)
-- 4.686035;
+        - 4.686035;
       return Number(tw.toFixed(1));
     }
 
@@ -3393,10 +3405,12 @@
     setInterval(loadVerificationStats, 600000);
     setInterval(renderPrecipVerificationChart, 600000);
 
+    let currentWindyOverlay = 'snowAccu';
     function setWindyOverlay(overlayName, btnEl) {
       const frame = document.getElementById('windyForecastFrame');
       if (!frame) return;
-      document.querySelectorAll('#windyForecastPanel .mg-btn').forEach(b => b.classList.remove('active'));
+      currentWindyOverlay = overlayName;
+      document.querySelectorAll('#windyForecastPanel [data-windy-overlay]').forEach(b => b.classList.remove('active'));
       if (btnEl) btnEl.classList.add('active');
       frame.src = `https://embed.windy.com/embed.html?type=forecast&location=coordinates&detail=true&detailLat=40.100&detailLon=21.020&metricTemp=%C2%B0C&metricRain=mm&metricWind=km%2Fh&zoom=11&level=surface&overlay=${overlayName}&product=ecmwf&menu=&message=true&marker=true&calendar=now&pressure=true&type=map&actualGrid=&metricAltitude=m`;
     }
