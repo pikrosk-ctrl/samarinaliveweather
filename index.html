@@ -2032,9 +2032,7 @@
       if (!STATS_CSV_URL) return;
 
       const renderFromCsv = (csvText) => {
-        const lines = csvText.trim().split(/
-?
-/);
+        const lines = csvText.trim().split(/\r?\n/);
         const grid = document.getElementById('verifyGrid');
         const statsMap = {};
 
@@ -2226,9 +2224,7 @@
           return;
         }
 
-        const lines = csvText.trim().split(/
-?
-/);
+        const lines = csvText.trim().split(/\r?\n/);
         const parsedRows = lines.slice(1).map(line => {
           const cols = parseCSVLine(line);
           return { cols, dateObj: parseGreekTimestamp(cols[0] || "") };
