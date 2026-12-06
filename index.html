@@ -7,7 +7,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏔️</text></svg>">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
       background-color: #0b1120;
@@ -1076,6 +1076,28 @@
     </div>
   </div>
 
+  <!-- ΔΙΑΔΡΑΣΤΙΚΗ ΠΡΟΓΝΩΣΗ WINDY (ECMWF / GFS / ICON) -->
+  <div class="panel" id="windyForecastPanel">
+    <div class="panel-header">
+      <span>🌬️ ΔΙΑΔΡΑΣΤΙΚΗ ΠΡΟΓΝΩΣΗ &amp; ΜΟΝΤΕΛΑ WINDY — ΣΑΜΑΡΙΝΑ (1.450μ.)</span>
+      <div class="meteogram-controls">
+        <button type="button" class="mg-btn active" id="btnWindySnow" onclick="setWindyOverlay('snowAccu', this)">❄️ Χιόνι</button>
+        <button type="button" class="mg-btn" id="btnWindyRain" onclick="setWindyOverlay('rain', this)">🌧️ Υετός</button>
+        <button type="button" class="mg-btn" id="btnWindyTemp" onclick="setWindyOverlay('temp', this)">🌡️ Θερμ.</button>
+        <button type="button" class="mg-btn" id="btnWindyWind" onclick="setWindyOverlay('wind', this)">💨 Άνεμος</button>
+        <a href="https://www.windy.com/40.100/21.020?40.100,21.020,11" target="_blank" rel="noopener" class="mg-btn" style="text-decoration:none; color:#7dd3fc; border-color:rgba(56,189,248,0.45);">Σύγκριση μοντέλων ↗</a>
+      </div>
+    </div>
+    <iframe
+      id="windyForecastFrame"
+      class="ventusky-frame"
+      style="height: 470px;"
+      src="https://embed.windy.com/embed.html?type=forecast&location=coordinates&detail=true&detailLat=40.100&detailLon=21.020&metricTemp=%C2%B0C&metricRain=mm&metricWind=km%2Fh&zoom=11&level=surface&overlay=snowAccu&product=ecmwf&menu=&message=true&marker=true&calendar=now&pressure=true&type=map&actualGrid=&metricAltitude=m"
+      loading="lazy"
+      title="Διαδραστική Πρόγνωση Windy — Σαμαρίνα">
+    </iframe>
+  </div>
+
   <!-- ΤΟΠΙΚΟΣ ΔΥΝΑΜΙΚΟΣ ΧΑΡΤΗΣ ΧΙΟΝΟΚΑΛΥΨΗΣ ΣΑΜΑΡΙΝΑΣ -->
   <div class="panel">
     <div class="panel-header">
@@ -1932,9 +1954,9 @@
       const safeRh = Math.max(1, Math.min(100, rh));
       const tw = tempC * Math.atan(0.151977 * Math.pow(safeRh + 8.313659, 0.5))
         + Math.atan(tempC + safeRh)
-        - Math.atan(safeRh - 1.676331)
+- Math.atan(safeRh - 1.676331)
         + 0.00391838 * Math.pow(safeRh, 1.5) * Math.atan(0.023101 * safeRh)
-        - 4.686035;
+- 4.686035;
       return Number(tw.toFixed(1));
     }
 
@@ -2010,7 +2032,9 @@
       if (!STATS_CSV_URL) return;
 
       const renderFromCsv = (csvText) => {
-        const lines = csvText.trim().split(/\r?\n/);
+        const lines = csvText.trim().split(/
+?
+/);
         const grid = document.getElementById('verifyGrid');
         const statsMap = {};
 
@@ -2202,7 +2226,9 @@
           return;
         }
 
-        const lines = csvText.trim().split(/\r?\n/);
+        const lines = csvText.trim().split(/
+?
+/);
         const parsedRows = lines.slice(1).map(line => {
           const cols = parseCSVLine(line);
           return { cols, dateObj: parseGreekTimestamp(cols[0] || "") };
@@ -3370,6 +3396,14 @@
     setInterval(updateDashboard, 300000);
     setInterval(loadVerificationStats, 600000);
     setInterval(renderPrecipVerificationChart, 600000);
+
+    function setWindyOverlay(overlayName, btnEl) {
+      const frame = document.getElementById('windyForecastFrame');
+      if (!frame) return;
+      document.querySelectorAll('#windyForecastPanel .mg-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      frame.src = `https://embed.windy.com/embed.html?type=forecast&location=coordinates&detail=true&detailLat=40.100&detailLon=21.020&metricTemp=%C2%B0C&metricRain=mm&metricWind=km%2Fh&zoom=11&level=surface&overlay=${overlayName}&product=ecmwf&menu=&message=true&marker=true&calendar=now&pressure=true&type=map&actualGrid=&metricAltitude=m`;
+    }
   </script>
 </body>
 </html>
