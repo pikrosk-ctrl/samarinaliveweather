@@ -147,6 +147,7 @@
       scrollbar-width: thin;
       scrollbar-color: #38bdf8 #0f172a;
       -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
     }
     .station-grid::-webkit-scrollbar { height: 7px; }
     .station-grid::-webkit-scrollbar-track { background: #0f172a; border-radius: 4px; }
@@ -199,6 +200,7 @@
       scrollbar-width: thin;
       scrollbar-color: #38bdf8 #0f172a;
       -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
     }
     .forecast-cards::-webkit-scrollbar { height: 7px; }
     .forecast-cards::-webkit-scrollbar-track { background: #0f172a; border-radius: 4px; }
@@ -338,6 +340,7 @@
       scrollbar-width: thin;
       scrollbar-color: #38bdf8 #0f172a;
       -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
     }
     .mg-scroll-wrapper::-webkit-scrollbar { height: 8px; }
     .mg-scroll-wrapper::-webkit-scrollbar-track { background: #0f172a; border-radius: 4px; }
@@ -589,6 +592,7 @@
       background: #0f172a;
       border: 1px solid #334155;
       box-shadow: inset 0 0 24px rgba(11, 17, 32, 0.65);
+      touch-action: pan-y;
     }
     @media (max-width: 768px) {
       .local-snow-map-wrap { height: 370px; }
@@ -597,6 +601,7 @@
       width: 100%;
       height: 100%;
       display: block;
+      touch-action: pan-y;
     }
     .local-map-hud,
     .local-map-time-pill {
@@ -804,16 +809,61 @@
       border: 1px solid rgba(226, 232, 240, 0.45);
     }
 
-    .ventusky-frame {
+    /* ΠΡΟΣΤΑΣΙΑ SCROLL ΓΙΑ VENTUSKY IFRAME */
+    .ventusky-wrap {
+      position: relative;
       width: 100%;
       height: 540px;
-      border: 1px solid #334155;
       border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #334155;
       background: #0f172a;
-      display: block;
+      touch-action: pan-y;
     }
     @media (max-width: 768px) {
-      .ventusky-frame { height: 420px; }
+      .ventusky-wrap { height: 420px; }
+    }
+    .ventusky-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #0f172a;
+      display: block;
+      pointer-events: none;
+    }
+    .ventusky-wrap.map-interactive .ventusky-frame {
+      pointer-events: auto;
+    }
+    .ventusky-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 14px;
+      background: transparent;
+      cursor: pointer;
+      touch-action: pan-y;
+    }
+    .ventusky-wrap.map-interactive .ventusky-overlay {
+      display: none;
+    }
+    .ventusky-overlay-pill {
+      background: rgba(15, 23, 42, 0.88);
+      color: #e0f2fe;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(4px);
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .ventusky-overlay:hover .ventusky-overlay-pill {
+      background: rgba(2, 132, 199, 0.92);
+      transform: translateY(-1px);
     }
 
     /* ΤΟΠΙΚΟΙ ΕΠΑΓΓΕΛΜΑΤΙΕΣ */
@@ -1159,15 +1209,23 @@
   <div class="panel">
     <div class="panel-header">
       <span>🗺️ ΧΑΡΤΗΣ ΥΕΤΟΥ 3ΩΡΟΥ (VENTUSKY • ECMWF HRES)</span>
-      <a href="https://www.ventusky.com/el/%CF%85%CE%B5%CF%84%CF%8C%CF%82-%CF%87%CE%AC%CF%81%CF%84%CE%B7%CF%82/3-%CF%8E%CF%81%CE%B5%CF%82#p=40.10;21.02;8&m=ecmwf_hres" target="_blank" rel="noopener" class="mg-btn" style="text-decoration:none;">Άνοιγμα σε πλήρη οθόνη ↗</a>
+      <div class="meteogram-controls">
+        <button type="button" class="mg-btn" id="btnVentuskyInteract" onclick="toggleVentuskyInteractive()">🖱️ Ενεργοποίηση Χάρτη</button>
+        <a href="https://www.ventusky.com/el/%CF%85%CE%B5%CF%84%CF%8C%CF%82-%CF%87%CE%AC%CF%81%CF%84%CE%B7%CF%82/3-%CF%8E%CF%81%CE%B5%CF%82#p=40.10;21.02;8&m=ecmwf_hres" target="_blank" rel="noopener" class="mg-btn" style="text-decoration:none;">Άνοιγμα σε πλήρη οθόνη ↗</a>
+      </div>
     </div>
-    <iframe
-      id="ventuskyMap"
-      class="ventusky-frame"
-      src="https://www.ventusky.com/el/%CF%85%CE%B5%CF%84%CF%8C%CF%82-%CF%87%CE%AC%CF%81%CF%84%CE%B7%CF%82/3-%CF%8E%CF%81%CE%B5%CF%82#p=40.10;21.02;8&m=ecmwf_hres"
-      loading="lazy"
-      title="Χάρτης Υετού Ventusky (ECMWF)">
-    </iframe>
+    <div class="ventusky-wrap" id="ventuskyWrap">
+      <div class="ventusky-overlay" id="ventuskyOverlay" onclick="setVentuskyInteractive(true)" title="Κλικ για πλοήγηση στον χάρτη Ventusky">
+        <span class="ventusky-overlay-pill">🖱️ Κλικ για πλοήγηση στον χάρτη Ventusky</span>
+      </div>
+      <iframe
+        id="ventuskyMap"
+        class="ventusky-frame"
+        src="https://www.ventusky.com/el/%CF%85%CE%B5%CF%84%CF%8C%CF%82-%CF%87%CE%AC%CF%81%CF%84%CE%B7%CF%82/3-%CF%8E%CF%81%CE%B5%CF%82#p=40.10;21.02;8&m=ecmwf_hres"
+        loading="lazy"
+        title="Χάρτης Υετού Ventusky (ECMWF)">
+      </iframe>
+    </div>
   </div>
 
   <!-- ΤΟΠΙΚΟΙ ΕΠΑΓΓΕΛΜΑΤΙΕΣ ΣΑΜΑΡΙΝΑΣ -->
@@ -1281,6 +1339,31 @@
       stationWeightBias: 0,
       orographicScale: 1.15
     };
+
+    /* ============================================================
+       ΠΡΟΣΤΑΣΙΑ ΚΑΘΕΤΟΥ SCROLL ΓΙΑ ΤΟΝ ΧΑΡΤΗ VENTUSKY
+       ============================================================ */
+    function setVentuskyInteractive(active) {
+      const wrap = document.getElementById('ventuskyWrap');
+      const btn = document.getElementById('btnVentuskyInteract');
+      if (!wrap) return;
+      wrap.classList.toggle('map-interactive', active);
+      if (btn) {
+        btn.classList.toggle('active', active);
+        btn.innerText = active ? '🔒 Κλείδωμα Χάρτη (Scroll)' : '🖱️ Ενεργοποίηση Χάρτη';
+      }
+    }
+
+    function toggleVentuskyInteractive() {
+      const wrap = document.getElementById('ventuskyWrap');
+      if (!wrap) return;
+      setVentuskyInteractive(!wrap.classList.contains('map-interactive'));
+    }
+
+    const ventuskyWrapEl = document.getElementById('ventuskyWrap');
+    if (ventuskyWrapEl) {
+      ventuskyWrapEl.addEventListener('mouseleave', () => setVentuskyInteractive(false));
+    }
 
     /* ============================================================
        ΔΙΑΧΕΙΡΙΣΗ LIVE ΚΑΜΕΡΩΝ (ΒΟΥΝΟ / ΧΩΡΙΟ + ΕΛΕΓΧΟΣ ΠΑΓΩΜΑΤΟΣ)
@@ -1807,7 +1890,9 @@
         }
       });
 
+      // Zoom με ροδέλα ΜΟΝΟ όταν κρατάτε Ctrl, ώστε το κάθετο scroll να μην κολλάει ποτέ
       snowCanvasEl.addEventListener('wheel', (e) => {
+        if (!e.ctrlKey) return;
         e.preventDefault();
         const step = e.deltaY < 0 ? 0.25 : -0.25;
         setSamarinaZoom(snowMapZoom + step);
@@ -1888,11 +1973,13 @@
       syncScrollButtons('mgScrollContainer', 'btnMgPrev', 'btnMgNext');
     }
 
+    // Χωρίς παρεμβολή στο κάθετο scroll: οριζόντια κύλιση με ροδέλα ΜΟΝΟ με Shift + ροδέλα
     function setupScrollHelpers(containerId, prevBtnId, nextBtnId) {
       const el = document.getElementById(containerId);
       if (!el) return;
       el.addEventListener('scroll', () => syncScrollButtons(containerId, prevBtnId, nextBtnId), { passive: true });
       el.addEventListener('wheel', (e) => {
+        if (!e.shiftKey) return;
         if (el.scrollWidth > el.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
           e.preventDefault();
           el.scrollLeft += e.deltaY;
@@ -2997,7 +3084,6 @@
         const chill = obs.metric.windChill ?? calcWindChill(temp, wind);
         const wetBulbNow = calcWetBulb(temp, hum);
         const spread = temp - dew;
-        // Φίλτρο λιωμένου χιονιού στο βροχόμετρο (με υγρασία < 65% ή απόσταση δρόσου > 5°C δεν υπάρχει πραγματικός υετός)
         const isSnowmeltNow = (rawRate > 0 && (hum < 65 || spread > 5.0));
         const rate = isSnowmeltNow ? 0 : rawRate;
 
@@ -3060,7 +3146,6 @@
               if (!isFinite(minDayT)) minDayT = temp;
               if (!isFinite(maxDayT)) maxDayT = temp;
 
-              // Υπολογισμός πραγματικής τάσης πίεσης 3ώρου από το ιστορικό ημέρας του σταθμού
               const nowSec = Math.floor(Date.now() / 1000);
               const targetSec = nowSec - 3 * 3600;
               let bestObs = null;
@@ -3094,7 +3179,6 @@
         const baseDate = new Date();
         baseDate.setMinutes(0, 0, 0);
 
-        // Έλεγχος παγωμένου ανεμομέτρου για την κάρτα LIVE και το topAlert
         const nowIconH = getModelHourAt(iconHourly, baseDate);
         const nowEcmwfH = getModelHourAt(ecmwfHourly, baseDate);
         const modelWindNow = avgValid([nowIconH?.wind, nowEcmwfH?.wind], wind);
@@ -3156,7 +3240,6 @@
         latestHourlySeries = hourlySeries;
         latest72hSeries = series72h;
 
-        // Συγχρονισμός 12ώρου πακέτου για το 3D Σμόλικας (smolikas-3d.html) — Υβριδικό + Καθαρή Πρόγνωση Σταθμού ISAMAR38
         try {
           const steps12h = [];
           const nowRef = new Date();
@@ -3174,7 +3257,6 @@
             const targetD = new Date(baseDate.getTime() + h * 3600 * 1000);
             const tHr = targetD.getHours();
 
-            // 1. Θερμοκρασία & Σημείο Δρόσου καθαρά από τον σταθμό ISAMAR38
             const dDelta = (dFactor(tHr) - dFactor(cHr)) * swing;
             let advDelta = 0;
             if (isNortherlyNow && effectiveWindNow > 5) advDelta = -0.14 * Math.min(effectiveWindNow, 35) * (h / 12);
@@ -3193,7 +3275,6 @@
             const stTw = calcWetBulb(stTemp, stHum);
             const stPress = Number((press + (trend / 3) * h * 0.65).toFixed(1));
 
-            // 2. Βαρομετρικός υπολογισμός υετού σταθμού (χωρίς ICON/ECMWF)
             let stPrecip = 0;
             if (h === 0) {
               stPrecip = Number((rate || 0).toFixed(1));
