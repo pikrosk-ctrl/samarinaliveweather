@@ -937,7 +937,7 @@
   <div class="top-bar">
     <div class="title">
       <h1>🏔️ ΣΑΜΑΡΙΝΑ ΓΡΕΒΕΝΩΝ (1.450μ.) — LIVE WEATHER</h1>
-      <span>Σταθμός: Bresser 5-in-1 (ISAMAR38) | Κάμερες: Σαμαρίνα Βουνό & Χωριό | Σύνθεση: ISAMAR38 + ICON + ECMWF (MOS & Wet-Bulb)</span>
+      <span>Σταθμός: Bresser 5-in-1 (ISAMAR38) | Κάμερες: Σαμαρίνα Βουνό & Χωριό | Σύνθεση: ISAMAR38 + 65% ICON + 35% ECMWF (Ορογρ. Πίνδου & Wet-Bulb)</span>
     </div>
     <div class="top-badges">
       <div id="roadStatus" class="alert-box">🛣️ Έλεγχος δρόμου...</div>
@@ -1032,7 +1032,7 @@
 
       <div class="panel">
         <div class="panel-header">
-          <span>🎯 ΕΠΑΛΗΘΕΥΣΗ ΑΚΡΙΒΕΙΑΣ (ISAMAR38 & ΥΒΡΙΔΙΚΟ ΜΟΝΤΕΛΟ)</span>
+          <span>🎯 ΕΠΑΛΗΘΕΥΣΗ ΑΚΡΙΒΕΙΑΣ (14 ΗΜΕΡΩΝ • ISAMAR38 & ΥΒΡΙΔΙΚΟ)</span>
           <span id="verifySample" style="font-size:0.78rem; color:#38bdf8;">ISAMAR38 + ICON + ECMWF</span>
         </div>
         <div class="verify-grid" id="verifyGrid">
@@ -1047,7 +1047,7 @@
           <div class="v-card v-secondary">
             <div class="v-horizon">🌐 Υβριδικό Μοντέλο (+6h)</div>
             <div class="v-acc" style="color:#94a3b8; font-size:0.9rem;">Συλλογή δεδομένων...</div>
-            <div class="v-mae">Σύνθεση ISAMAR38 + ICON + ECMWF</div>
+            <div class="v-mae">Σύνθεση ISAMAR38 + 65% ICON + 35% ECMWF</div>
           </div>
           <div class="v-card v-models">
             <div class="v-top-row">
@@ -1072,7 +1072,7 @@
 
   <div class="panel">
     <div class="panel-header">
-      <span>📊 ΔΥΝΑΜΙΚΟ 24ΩΡΟ ΜΕΤΕΩΓΡΑΜΜΑ (ISAMAR38 + ICON + ECMWF)</span>
+      <span>📊 ΔΥΝΑΜΙΚΟ 24ΩΡΟ ΜΕΤΕΩΓΡΑΜΜΑ (ISAMAR38 + 65% ICON + 35% ECMWF)</span>
       <div class="meteogram-controls">
         <button type="button" class="mg-btn active" id="btnStep1h" onclick="setMeteogramStep(1)">Ανά 1 ώρα (24h)</button>
         <button type="button" class="mg-btn" id="btnStep3h" onclick="setMeteogramStep(3)">Ανά 3 ώρες</button>
@@ -1111,7 +1111,7 @@
 
   <div class="panel">
     <div class="panel-header">
-      <span>🗓️ 3ΗΜΕΡΗ ΠΡΟΓΝΩΣΗ ΣΑΜΑΡΙΝΑΣ (ICON + ECMWF + MOS)</span>
+      <span>🗓️ 3ΗΜΕΡΗ ΠΡΟΓΝΩΣΗ ΣΑΜΑΡΙΝΑΣ (65% ICON + 35% ECMWF • ΟΡΟΓΡ. ΠΙΝΔΟΥ)</span>
       <span id="threeDaySummary" style="font-size:0.78rem; color:#38bdf8;">Υπολογισμός 3ημέρου...</span>
     </div>
     <div class="three-day-grid" id="threeDayGrid">
@@ -1216,7 +1216,7 @@
       </div>
       <div class="meteogram-controls">
         <button type="button" class="mg-btn" id="btnVentuskyInteract" onclick="toggleVentuskyInteractive()">🖱️ Ενεργοποίηση Χάρτη</button>
-        <a id="weatherMapFullLink" href="https://www.windy.com/40.100/21.020?rain,40.100,21.020,8" target="_blank" rel="noopener" class="mg-btn" style="text-decoration:none;">Άνοιγμα σε πλήρη οθόνη ↗</a>
+        <a id="weatherMapFullLink" href="https://www.windy.com/40.105/21.018?rain,40.105,21.018,8" target="_blank" rel="noopener" class="mg-btn" style="text-decoration:none;">Άνοιγμα σε πλήρη οθόνη ↗</a>
       </div>
     </div>
     <div class="ventusky-wrap" id="ventuskyWrap">
@@ -1226,7 +1226,7 @@
       <iframe
         id="ventuskyMap"
         class="ventusky-frame"
-        src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=km/h&zoom=8&overlay=rain&product=ecmwf&level=surface&lat=40.100&lon=21.020&detailLat=40.100&detailLon=21.020&marker=true&message=true"
+        src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=km/h&zoom=8&overlay=rain&product=ecmwf&level=surface&lat=40.105&lon=21.018&detailLat=40.105&detailLon=21.018&marker=true&message=true"
         loading="lazy"
         title="Χάρτης Υετού Windy (ECMWF)">
       </iframe>
@@ -1309,7 +1309,7 @@
   </section>
 
   <div class="footer-bar">
-    Σαμαρίνα Live Weather Dashboard (1.450μ.) • Σταθμός Bresser 5-in-1 (ISAMAR38) + ICON + ECMWF (Wet-Bulb & Dynamic MOS)
+    Σαμαρίνα Live Weather Dashboard (1.450μ.) • Σταθμός Bresser 5-in-1 (ISAMAR38) + 65% ICON + 35% ECMWF (Ορογρ. Πίνδου & Wet-Bulb)
   </div>
 
   <script>
@@ -1321,8 +1321,9 @@
     const WORKER_CACHE_URL = "";
     const CLIENT_CACHE_TTL_MS = 5 * 60 * 1000;
 
-    const LAT = 40.1;
-    const LON = 21.02;
+    // Ενοποιημένες συντεταγμένες με το Google Apps Script (Σαμαρίνα 1.450μ.)
+    const LAT = 40.105;
+    const LON = 21.018;
     const ELEV = 1450;
 
     let meteogramChartInstance = null;
@@ -1341,8 +1342,7 @@
       acc3h: null,
       acc6h: null,
       precipSkillPct: null,
-      stationWeightBias: 0,
-      orographicScale: 1.15
+      stationWeightBias: 0
     };
 
     /* ============================================================
@@ -1353,15 +1353,15 @@
         title: "🗺️ ΧΑΡΤΗΣ ΥΕΤΟΥ (WINDY • ECMWF)",
         iframeTitle: "Χάρτης Υετού Windy (ECMWF)",
         pillText: "🖱️ Κλικ για πλοήγηση στον χάρτη Windy",
-        embedUrl: "https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=km/h&zoom=8&overlay=rain&product=ecmwf&level=surface&lat=40.100&lon=21.020&detailLat=40.100&detailLon=21.020&marker=true&message=true",
-        fullUrl: "https://www.windy.com/40.100/21.020?rain,40.100,21.020,8"
+        embedUrl: "https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=km/h&zoom=8&overlay=rain&product=ecmwf&level=surface&lat=40.105&lon=21.018&detailLat=40.105&detailLon=21.018&marker=true&message=true",
+        fullUrl: "https://www.windy.com/40.105/21.018?rain,40.105,21.018,8"
       },
       ventusky: {
         title: "🗺️ ΧΑΡΤΗΣ ΥΕΤΟΥ 3ΩΡΟΥ (VENTUSKY • ECMWF HRES)",
         iframeTitle: "Χάρτης Υετού Ventusky (ECMWF)",
         pillText: "🖱️ Κλικ για πλοήγηση στον χάρτη Ventusky",
-        embedUrl: "https://www.ventusky.com/el/%CF%85%CE%B5%CF%84%CF%8C%CF%82-%CF%87%CE%AC%CF%81%CF%84%CE%B7%CF%82/3-%CF%8E%CF%81%CE%B5%CF%82#p=40.10;21.02;8&m=ecmwf_hres",
-        fullUrl: "https://www.ventusky.com/el/%CF%85%CE%B5%CF%84%CF%8C%CF%82-%CF%87%CE%AC%CF%81%CF%84%CE%B7%CF%82/3-%CF%8E%CF%81%CE%B5%CF%82#p=40.10;21.02;8&m=ecmwf_hres"
+        embedUrl: "https://www.ventusky.com/el/%CF%85%CE%B5%CF%84%CF%8C%CF%82-%CF%87%CE%AC%CF%81%CF%84%CE%B7%CF%82/3-%CF%8E%CF%81%CE%B5%CF%82#p=40.105;21.018;8&m=ecmwf_hres",
+        fullUrl: "https://www.ventusky.com/el/%CF%85%CE%B5%CF%84%CF%8C%CF%82-%CF%87%CE%AC%CF%81%CF%84%CE%B7%CF%82/3-%CF%8E%CF%81%CE%B5%CF%82#p=40.105;21.018;8&m=ecmwf_hres"
       }
     };
 
@@ -1938,7 +1938,6 @@
         }
       });
 
-      // Zoom με ροδέλα ΜΟΝΟ όταν κρατάτε Ctrl, ώστε το κάθετο scroll να μην κολλάει ποτέ
       snowCanvasEl.addEventListener('wheel', (e) => {
         if (!e.ctrlKey) return;
         e.preventDefault();
@@ -2021,7 +2020,6 @@
       syncScrollButtons('mgScrollContainer', 'btnMgPrev', 'btnMgNext');
     }
 
-    // Χωρίς παρεμβολή στο κάθετο scroll: οριζόντια κύλιση με ροδέλα ΜΟΝΟ με Shift + ροδέλα
     function setupScrollHelpers(containerId, prevBtnId, nextBtnId) {
       const el = document.getElementById(containerId);
       if (!el) return;
@@ -2122,8 +2120,8 @@
         mosState.mae3h = s3.mae;
         mosState.acc3h = s3.accPct;
 
-        if (s3.mae <= 1.2) mosState.stationWeightBias = 0.06;
-        else if (s3.mae >= 2.2) mosState.stationWeightBias = -0.08;
+        if (s3.mae <= 1.2) mosState.stationWeightBias = 0.04;
+        else if (s3.mae >= 2.2) mosState.stationWeightBias = -0.06;
         else mosState.stationWeightBias = 0;
       }
 
@@ -2135,9 +2133,6 @@
       const precipPct = s3?.precipPct ?? s6?.precipPct;
       if (!isNaN(precipPct) && precipPct > 0) {
         mosState.precipSkillPct = precipPct;
-        if (precipPct >= 85) mosState.orographicScale = 1.15;
-        else if (precipPct >= 70) mosState.orographicScale = 1.10;
-        else mosState.orographicScale = 1.04;
       }
     }
 
@@ -2208,7 +2203,7 @@
               <div class="v-card v-secondary">
                 <div class="v-horizon">${secondaryLabel}</div>
                 <div class="v-acc" style="color:#94a3b8; font-size:0.92rem;">Συλλογή (${sData.count} δείγμ.)</div>
-                <div class="v-mae">Σύνθεση ISAMAR38 + ICON + ECMWF</div>
+                <div class="v-mae">Σύνθεση ISAMAR38 + 65% ICON + 35% ECMWF</div>
               </div>
             `;
           } else {
@@ -2263,7 +2258,7 @@
           grid.innerHTML = cardPrimaryHtml + cardSecondaryHtml + cardModelsHtml;
           const extra12 = statsMap["+12h_HYB"] ? ` • Υβριδικό +12h: ${statsMap["+12h_HYB"].accPct}%` : '';
           const mosBadge = mosState.ready ? ' • MOS ✓' : '';
-          document.getElementById('verifySample').innerText = `ISAMAR38 + ICON + ECMWF${extra12}${mosBadge}`;
+          document.getElementById('verifySample').innerText = `65% ICON / 35% ECMWF${extra12}${mosBadge}`;
           return true;
         }
         return false;
@@ -2290,7 +2285,7 @@
         if (retryCount < 2) {
           setTimeout(() => loadVerificationStats(retryCount + 1), 4000);
         } else if (!localStorage.getItem('isamar38_stats_csv')) {
-          document.getElementById('verifySample').innerText = "ISAMAR38 + ICON + ECMWF";
+          document.getElementById('verifySample').innerText = "65% ICON / 35% ECMWF";
         }
       }
     }
@@ -2423,7 +2418,7 @@
     }
 
     async function fetchModelsWithCache() {
-      const cacheKey = "isamar38_models_cache_v3";
+      const cacheKey = "isamar38_models_cache_v4";
       try {
         const rawCache = localStorage.getItem(cacheKey);
         if (rawCache) {
@@ -2514,7 +2509,74 @@
       return valid.reduce((a, b) => a + b, 0) / valid.length;
     }
 
-    function combineHourForecast(hrs, targetDate, station, iconH, ecmwfH) {
+    // Σταθμισμένη τιμή μοντέλων: 65% ICON + 35% ECMWF (συγχρονισμένη με Apps Script)
+    function weightedModelVal(iconVal, ecmwfVal, fallback) {
+      const hasIcon = (typeof iconVal === 'number' && !isNaN(iconVal));
+      const hasEcmwf = (typeof ecmwfVal === 'number' && !isNaN(ecmwfVal));
+      if (hasIcon && hasEcmwf) return (iconVal * 0.65) + (ecmwfVal * 0.35);
+      if (hasIcon) return iconVal;
+      if (hasEcmwf) return ecmwfVal;
+      return fallback;
+    }
+
+    // Ορογραφικός υπολογισμός υετού Πίνδου / Σαμαρίνας (1.450μ.) — συγχρονισμένος με Apps Script
+    function calcOrographicPrecip(hrs, targetDate, iconHourly, ecmwfHourly, iconH, ecmwfH, modelDir, modelT, modelDew) {
+      const vals = [iconH?.precip, ecmwfH?.precip].filter(v => typeof v === 'number' && !isNaN(v));
+      if (vals.length === 0) return null;
+
+      const avgModelP = vals.reduce((a, b) => a + b, 0) / vals.length;
+      const maxModelP = Math.max(...vals);
+      let effectiveP = (avgModelP * 0.60) + (maxModelP * 0.40);
+
+      // Εξομάλυνση χρονικής υστέρησης μετώπου (±1h για +12h..+23h, ±2h για >=24h)
+      if (hrs >= 12) {
+        const winRadius = hrs >= 24 ? 2 : 1;
+        let winSum = 0;
+        let winMax = 0;
+        let winCount = 0;
+        for (let offset = -winRadius; offset <= winRadius; offset++) {
+          const slotDate = new Date(targetDate.getTime() + offset * 3600 * 1000);
+          const sIcon = getModelHourAt(iconHourly, slotDate);
+          const sEcmwf = getModelHourAt(ecmwfHourly, slotDate);
+          const sVals = [sIcon?.precip, sEcmwf?.precip].filter(v => typeof v === 'number' && !isNaN(v));
+          if (sVals.length > 0) {
+            const slotP = sVals.reduce((a, b) => a + b, 0) / sVals.length;
+            winSum += slotP;
+            if (slotP > winMax) winMax = slotP;
+            winCount++;
+          }
+        }
+        if (winCount > 0) {
+          const winAvg = winSum / winCount;
+          const phaseBlend = (winAvg * 0.65) + (winMax * 0.35);
+          effectiveP = Math.max(effectiveP, phaseBlend * 0.85);
+        }
+      }
+
+      // Ορογραφικός πολλαπλασιαστής Πίνδου ανά διεύθυνση ανέμου
+      const dir = (typeof modelDir === 'number' && !isNaN(modelDir)) ? modelDir : 200;
+      const spread = Math.max(0, modelT - modelDew);
+
+      let orographicMult = 1.0;
+      if (hrs >= 6) {
+        if (dir >= 125 && dir <= 255) {
+          orographicMult = spread <= 2.0 ? 1.65 : 1.45;
+        } else if (dir > 255 && dir <= 300) {
+          orographicMult = spread <= 2.0 ? 1.35 : 1.20;
+        } else if (dir >= 315 || dir <= 55) {
+          orographicMult = 0.90;
+        }
+      }
+
+      // Κατώφλι ευαισθησίας (drizzle threshold) με κορεσμένο νοτιά
+      if (effectiveP >= 0.05 && effectiveP < 0.25 && dir >= 125 && dir <= 265 && spread <= 1.8) {
+        effectiveP = Math.max(effectiveP, 0.20);
+      }
+
+      return effectiveP * orographicMult;
+    }
+
+    function combineHourForecast(hrs, targetDate, station, iconH, ecmwfH, iconHourly, ecmwfHourly) {
       const now = new Date();
       const currentHour = now.getHours() + (now.getMinutes() / 60);
       const targetHour = targetDate.getHours();
@@ -2562,43 +2624,58 @@
         };
       }
 
-      const baseStationW = Math.max(0.05, 0.75 - hrs * 0.03);
-      const mosAdjust = mosState.ready ? mosState.stationWeightBias * Math.max(0, 1 - hrs / 18) : 0;
-      const stationWeight = hrs > 24 ? 0.05 : Math.max(0.12, Math.min(0.85, baseStationW + mosAdjust));
+      // Νέα ομαλή φθίνουσα καμπύλη βάρους σταθμού: +3h=0.65, +6h=0.25, +12h=0.08, +24h=0.00
+      let baseStationW;
+      if (hrs <= 3) baseStationW = 0.85 - (hrs / 3) * 0.20;
+      else if (hrs <= 6) baseStationW = 0.65 - ((hrs - 3) / 3) * 0.40;
+      else if (hrs <= 12) baseStationW = 0.25 - ((hrs - 6) / 6) * 0.17;
+      else if (hrs <= 24) baseStationW = 0.08 * (1 - (hrs - 12) / 12);
+      else baseStationW = 0.00;
+
+      const mosAdjust = (mosState.ready && hrs <= 12) ? mosState.stationWeightBias * Math.max(0, 1 - hrs / 12) : 0;
+      const stationWeight = Math.max(0, Math.min(0.85, baseStationW + mosAdjust));
       const modelWeight = 1 - stationWeight;
 
-      const spread = station.temp - station.dew;
+      const spread = Math.max(0, station.temp - station.dew);
       const diurnalFactor = (h) => -Math.cos(((h - 4) / 24) * 2 * Math.PI);
-      const baseSwing = (spread > 4 && station.wind < 12) ? 3.8 : 2.2;
+      const windDamping = station.wind > 15 ? 0.35 : (station.wind > 8 ? 0.65 : 1.0);
+      const moistureDamping = spread < 2.0 ? 0.55 : 1.0;
+      const baseSwing = ((spread > 4 && station.wind < 10) ? 3.2 : 1.8) * windDamping * moistureDamping;
       const diurnalDelta = (diurnalFactor(targetHour) - diurnalFactor(currentHour)) * baseSwing;
       const isNortherly = (station.dir >= 315 || station.dir <= 65);
       const isSoutherly = (station.dir >= 135 && station.dir <= 250);
       let advectionDelta = 0;
-      if (isNortherly && station.wind > 5) advectionDelta = -0.12 * Math.min(station.wind, 35) * (hrs / 12);
-      else if (isSoutherly && station.wind > 5) advectionDelta = 0.08 * Math.min(station.wind, 35) * (hrs / 12);
-      const pressTempDelta = station.trend * 0.25 * (hrs / 12);
+      if (isNortherly && station.wind > 5) advectionDelta = -0.10 * Math.min(station.wind, 35) * (Math.min(hrs, 12) / 12);
+      else if (isSoutherly && station.wind > 5) advectionDelta = 0.06 * Math.min(station.wind, 35) * (Math.min(hrs, 12) / 12);
+      const pressTempDelta = station.trend * 0.20 * (Math.min(hrs, 12) / 12);
       const localT = station.temp + diurnalDelta + advectionDelta + pressTempDelta;
 
-      const modelT = avgValid([iconH?.temp, ecmwfH?.temp], localT);
-      const predT = Number((localT * stationWeight + modelT * modelWeight).toFixed(1));
+      // 65% ICON + 35% ECMWF με ήπιο bias που μηδενίζεται στις +9h
+      const rawModelT = weightedModelVal(iconH?.temp, ecmwfH?.temp, localT);
+      const initialBias = (typeof station.modelTempNow === 'number' && !isNaN(station.modelTempNow))
+        ? Math.max(-3.0, Math.min(3.0, station.temp - station.modelTempNow))
+        : 0;
+      const decayedBias = initialBias * Math.max(0, 1 - (hrs / 9));
+      const correctedModelT = rawModelT + decayedBias;
+      const predT = Number((localT * stationWeight + correctedModelT * modelWeight).toFixed(1));
 
       const localDew = Math.min(predT - 0.2, station.dew + (diurnalDelta * 0.45) + (station.trend < -1 ? 0.6 : 0));
-      const modelDew = avgValid([iconH?.dew, ecmwfH?.dew], localDew);
+      const modelDew = weightedModelVal(iconH?.dew, ecmwfH?.dew, localDew);
       const predDew = Number(Math.min(predT - 0.2, localDew * stationWeight + modelDew * modelWeight).toFixed(1));
 
       const localHum = Math.max(25, Math.min(100, Math.round(station.hum - (predT - station.temp) * 3.2 + (station.trend < -1 ? 6 : 0))));
-      const modelHum = avgValid([iconH?.hum, ecmwfH?.hum], localHum);
+      const modelHum = weightedModelVal(iconH?.hum, ecmwfH?.hum, localHum);
       const predHum = Math.max(25, Math.min(100, Math.round(localHum * stationWeight + modelHum * modelWeight)));
 
       const predTw = calcWetBulb(predT, predHum);
 
       const localPress = station.press + (station.trend / 3) * Math.min(hrs, 12) * 0.65;
-      const modelPress = avgValid([iconH?.press, ecmwfH?.press], localPress);
+      const modelPress = weightedModelVal(iconH?.press, ecmwfH?.press, localPress);
       const predPress = Number((localPress * stationWeight + modelPress * modelWeight).toFixed(1));
 
       const windDiurnal = Math.sin(((targetHour - 6) / 24) * 2 * Math.PI) * 3.5;
       const localWind = Math.max(0, station.wind + windDiurnal + (station.trend <= -1.5 ? 4 : 0));
-      const modelWind = avgValid([iconH?.wind, ecmwfH?.wind], localWind);
+      const modelWind = weightedModelVal(iconH?.wind, ecmwfH?.wind, localWind);
       const isFrozenAnemometer = (station.temp <= 0 && station.wind === 0 && modelWind >= 12);
       const predWind = isFrozenAnemometer
         ? Math.max(0, Math.round(modelWind))
@@ -2606,7 +2683,7 @@
 
       const gustRatio = station.wind > 0 ? Math.max(1.3, (station.gust || station.wind * 1.4) / station.wind) : 1.4;
       const localGust = Math.max(predWind, Math.round(predWind * gustRatio));
-      const modelGust = avgValid([iconH?.gust, ecmwfH?.gust], localGust);
+      const modelGust = weightedModelVal(iconH?.gust, ecmwfH?.gust, localGust);
       const predGust = isFrozenAnemometer
         ? Math.max(predWind, Math.round(modelGust))
         : Math.max(predWind, Math.round(localGust * stationWeight + modelGust * modelWeight));
@@ -2615,45 +2692,50 @@
       const modelDir = avgAngles([iconH?.dir, ecmwfH?.dir], localDir);
       const predDir = avgAngles([localDir, modelDir], localDir);
 
-      const modelPrecipVals = [iconH?.precip, ecmwfH?.precip].filter(v => typeof v === 'number' && !isNaN(v));
-      const modelPrecip = modelPrecipVals.length > 0 ? modelPrecipVals.reduce((a, b) => a + b, 0) / modelPrecipVals.length : null;
       const modelCloudVals = [iconH?.cloud, ecmwfH?.cloud].filter(v => typeof v === 'number' && !isNaN(v));
       const modelCloud = modelCloudVals.length > 0 ? modelCloudVals.reduce((a, b) => a + b, 0) / modelCloudVals.length : 50;
 
+      // Τοπική εκτίμηση υετού σταθμού
       let precipScore = 0;
-      if (predPress <= 1004) precipScore += 45;
-      else if (predPress <= 1010) precipScore += 30;
-      else if (predPress <= 1015) precipScore += 15;
-      else if (predPress >= 1022) precipScore -= 25;
+      if (predPress <= 1004) precipScore += 40;
+      else if (predPress <= 1010) precipScore += 25;
+      else if (predPress <= 1015) precipScore += 10;
+      else if (predPress >= 1022) precipScore -= 30;
 
-      if (station.trend <= -2.5) precipScore += 40;
-      else if (station.trend <= -1.2) precipScore += 25;
-      else if (station.trend <= -0.5) precipScore += 10;
+      if (station.trend <= -2.5) precipScore += 35;
+      else if (station.trend <= -1.2) precipScore += 20;
+      else if (station.trend <= -0.5) precipScore += 8;
       else if (station.trend >= 1.2) precipScore -= 25;
 
       const currentSpread = predT - predDew;
       if (currentSpread <= 1.5) precipScore += 25;
       else if (currentSpread <= 3.0) precipScore += 12;
-      else if (currentSpread > 6.5) precipScore -= 20;
+      else if (currentSpread > 5.5) precipScore -= 25;
 
-      if (isSoutherly || (predDir >= 250 && predDir <= 300)) precipScore += 12;
+      if (isSoutherly || (predDir >= 250 && predDir <= 300)) precipScore += 10;
+      if (station.rate > 0) precipScore += 45;
+      else if (station.hum < 75 && hrs <= 6) precipScore -= 30;
 
       const timeDecay = Math.max(0.75, 1 - (hrs / 120));
       precipScore = Math.round(precipScore * timeDecay);
 
       let localPrecip = 0;
-      if (precipScore >= 65) {
-        localPrecip = Number(((precipScore - 55) * 0.07).toFixed(1));
+      if (precipScore >= 50 || (station.rate > 0 && hrs <= 3)) {
+        const basePr = precipScore >= 50 ? ((precipScore - 40) * 0.07) : 0.2;
+        localPrecip = Number(Math.max(basePr, (station.rate || 0) * 0.5).toFixed(1));
       }
 
+      // Ορογραφικός υετός μοντέλων Πίνδου (συγχρονισμένος με Apps Script)
+      const orogModelPrecip = calcOrographicPrecip(hrs, targetDate, iconHourly, ecmwfHourly, iconH, ecmwfH, modelDir, rawModelT, modelDew);
+      const wPrecipStation = (station.rate > 0 && hrs <= 3)
+        ? 0.75
+        : (hrs <= 3 ? 0.30 : (hrs <= 6 ? 0.18 : (hrs <= 24 ? 0.10 : 0.05)));
+      const wPrecipModel = 1 - wPrecipStation;
+
       let predPr = 0;
-      if (modelPrecip !== null) {
-        if (modelPrecip < 0.1) {
-          predPr = (hrs === 1 && station.rate > 0) ? Number((station.rate * 0.5).toFixed(1)) : 0;
-        } else {
-          const orographicBoost = (precipScore >= 65) ? mosState.orographicScale : 1.0;
-          predPr = Number((modelPrecip * orographicBoost).toFixed(1));
-        }
+      if (orogModelPrecip !== null) {
+        predPr = Number(((localPrecip * wPrecipStation) + (orogModelPrecip * wPrecipModel)).toFixed(1));
+        if (predPr < 0.1) predPr = 0;
       } else {
         predPr = localPrecip;
       }
@@ -2666,7 +2748,7 @@
         if (predTw <= -4.0) ratio = 1.5;
         else if (predTw <= -1.5) ratio = 1.2;
         const localSnow = Number((predPr * ratio).toFixed(1));
-        stepSnowCm = modelSnow !== null ? Number((modelSnow * 0.65 + localSnow * 0.35).toFixed(1)) : localSnow;
+        stepSnowCm = modelSnow !== null ? Number((Math.max(modelSnow, localSnow * 0.7) * 0.65 + localSnow * 0.35).toFixed(1)) : localSnow;
       }
 
       const modelsAgree = (iconH && ecmwfH) ? (Math.abs(iconH.temp - ecmwfH.temp) < 2.5) : false;
@@ -2794,7 +2876,7 @@
           const iconH = getModelHourAt(iconHourly, slotDate);
           const ecmwfH = getModelHourAt(ecmwfHourly, slotDate);
 
-          const pred = combineHourForecast(hrsFromNow, slotDate, stationState, iconH, ecmwfH);
+          const pred = combineHourForecast(hrsFromNow, slotDate, stationState, iconH, ecmwfH, iconHourly, ecmwfHourly);
           pred.hour = h;
           dayHoursList.push(pred);
 
@@ -2872,7 +2954,7 @@
       grid.innerHTML = cardsHtml;
       summaryEl.innerText = totalSnow3d >= 0.5
         ? `❄️ Σύνολο 3ημέρου: ~${totalSnow3d.toFixed(1)} cm χιόνι (Κλικ για ώρες)`
-        : `ICON + ECMWF (Κλικ για ώρες)`;
+        : `65% ICON + 35% ECMWF (Κλικ για ώρες)`;
 
       if (selectedDayIdx !== null && document.getElementById('dayDetailBox').classList.contains('open')) {
         const keptIdx = selectedDayIdx;
@@ -3229,7 +3311,8 @@
 
         const nowIconH = getModelHourAt(iconHourly, baseDate);
         const nowEcmwfH = getModelHourAt(ecmwfHourly, baseDate);
-        const modelWindNow = avgValid([nowIconH?.wind, nowEcmwfH?.wind], wind);
+        const modelTempNow = weightedModelVal(nowIconH?.temp, nowEcmwfH?.temp, temp);
+        const modelWindNow = weightedModelVal(nowIconH?.wind, nowEcmwfH?.wind, wind);
         const isFrozenNow = (temp <= 0 && wind === 0 && modelWindNow >= 12);
         const effectiveWindNow = isFrozenNow ? Math.round(modelWindNow) : wind;
         if (isFrozenNow) {
@@ -3239,7 +3322,7 @@
           document.getElementById('stWind').title = "";
         }
 
-        const stationState = { temp, dew, press, hum, wind, gust, dir, rain, rate, chill, trend };
+        const stationState = { temp, dew, press, hum, wind, gust, dir, rain, rate, chill, trend, modelTempNow };
         const hourlySeries = [];
         const series72h = [];
         const dayNamesShort = ["Κυριακή", "Δευτέρα", "Τρίτη", "Τετάρτη", "Πέμπτη", "Παρασκευή", "Σάββατο"];
@@ -3255,7 +3338,7 @@
           const iconH = getModelHourAt(iconHourly, futureDate);
           const ecmwfH = getModelHourAt(ecmwfHourly, futureDate);
 
-          const item = combineHourForecast(hrs, futureDate, stationState, iconH, ecmwfH);
+          const item = combineHourForecast(hrs, futureDate, stationState, iconH, ecmwfH, iconHourly, ecmwfHourly);
           if (hrs > 0) {
             if (item.snow > 0) {
               runningCumSnow += item.snow;
@@ -3293,8 +3376,10 @@
           const nowRef = new Date();
           const cHr = nowRef.getHours() + (nowRef.getMinutes() / 60);
           const dFactor = (hr) => -Math.cos(((hr - 4) / 24) * 2 * Math.PI);
-          const spreadNow = temp - dew;
-          const swing = (spreadNow > 4 && effectiveWindNow < 12) ? 3.8 : 2.2;
+          const spreadNow = Math.max(0, temp - dew);
+          const windDamp = effectiveWindNow > 15 ? 0.35 : (effectiveWindNow > 8 ? 0.65 : 1.0);
+          const moistDamp = spreadNow < 2.0 ? 0.55 : 1.0;
+          const swing = ((spreadNow > 4 && effectiveWindNow < 10) ? 3.2 : 1.8) * windDamp * moistDamp;
           const isNortherlyNow = (dir >= 315 || dir <= 65);
           const isSoutherlyNow = (dir >= 135 && dir <= 250);
 
@@ -3307,9 +3392,9 @@
 
             const dDelta = (dFactor(tHr) - dFactor(cHr)) * swing;
             let advDelta = 0;
-            if (isNortherlyNow && effectiveWindNow > 5) advDelta = -0.14 * Math.min(effectiveWindNow, 35) * (h / 12);
-            else if (isSoutherlyNow && effectiveWindNow > 5) advDelta = 0.08 * Math.min(effectiveWindNow, 35) * (h / 12);
-            const pTempDelta = trend * 0.25 * (h / 12);
+            if (isNortherlyNow && effectiveWindNow > 5) advDelta = -0.10 * Math.min(effectiveWindNow, 35) * (h / 12);
+            else if (isSoutherlyNow && effectiveWindNow > 5) advDelta = 0.06 * Math.min(effectiveWindNow, 35) * (h / 12);
+            const pTempDelta = trend * 0.20 * (h / 12);
 
             const stTemp = h === 0
               ? Number(temp.toFixed(1))
@@ -3328,18 +3413,18 @@
               stPrecip = Number((rate || 0).toFixed(1));
             } else {
               let pScore = 0;
-              if (stPress <= 1004) pScore += 45;
-              else if (stPress <= 1010) pScore += 30;
-              else if (stPress <= 1015) pScore += 15;
-              if (trend <= -2.5) pScore += 40;
-              else if (trend <= -1.2) pScore += 25;
-              else if (trend <= -0.5) pScore += 10;
+              if (stPress <= 1004) pScore += 40;
+              else if (stPress <= 1010) pScore += 25;
+              else if (stPress <= 1015) pScore += 10;
+              if (trend <= -2.5) pScore += 35;
+              else if (trend <= -1.2) pScore += 20;
+              else if (trend <= -0.5) pScore += 8;
               if ((stTemp - stDew) <= 1.5) pScore += 25;
               else if ((stTemp - stDew) <= 3.0) pScore += 12;
-              if (isSoutherlyNow || (dir >= 250 && dir <= 300)) pScore += 12;
+              if (isSoutherlyNow || (dir >= 250 && dir <= 300)) pScore += 10;
 
-              if (pScore >= 55) {
-                stPrecip = Number(((pScore - 45) * 0.08).toFixed(1));
+              if (pScore >= 50) {
+                stPrecip = Number(((pScore - 40) * 0.07).toFixed(1));
               } else if (rate > 0 && h <= 3) {
                 stPrecip = Number((rate * Math.max(0.2, 1 - h * 0.25)).toFixed(1));
               }
@@ -3407,7 +3492,7 @@
               <div class="f-icon">${item.icon}</div>
               <div class="f-temp">${item.temp.toFixed(1)}°C</div>
               <div class="f-snow">${item.snow > 0 ? 'Χιόνι: ' + item.snow + 'cm' : (item.precip > 0 ? 'Υετός: ' + item.precip + 'mm' : 'Ξηρό')}</div>
-              <div class="f-prob ${probClass}" title="Βεβαιότητα σύνθεσης ISAMAR38 + ICON + ECMWF">Βεβαιότ.: ${item.prob}%</div>
+              <div class="f-prob ${probClass}" title="Βεβαιότητα σύνθεσης ISAMAR38 + 65% ICON + 35% ECMWF">Βεβαιότ.: ${item.prob}%</div>
             </div>
           `;
         }
@@ -3435,7 +3520,7 @@
         const isSoutherly = (dir >= 135 && dir <= 250);
         const topAlert = document.getElementById('topAlert');
         topAlert.className = 'alert-box';
-        const modelsStatus = `${iconHourly ? 'ICON ✓' : 'ICON —'} / ${ecmwfHourly ? 'ECMWF ✓' : 'ECMWF —'}`;
+        const modelsStatus = `${iconHourly ? 'ICON 65% ✓' : 'ICON —'} / ${ecmwfHourly ? 'ECMWF 35% ✓' : 'ECMWF —'}`;
         let diagText = '';
 
         if (estSnowCm24 >= 0.5) {
