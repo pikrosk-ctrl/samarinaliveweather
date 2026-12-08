@@ -809,7 +809,7 @@
       border: 1px solid rgba(226, 232, 240, 0.45);
     }
 
-    /* ΠΡΟΣΤΑΣΙΑ SCROLL ΓΙΑ VENTUSKY IFRAME */
+    /* ΠΡΟΣΤΑΣΙΑ SCROLL ΓΙΑ WINDY / VENTUSKY IFRAME */
     .ventusky-wrap {
       position: relative;
       width: 100%;
@@ -1206,24 +1206,29 @@
     </div>
   </div>
 
+  <!-- ΧΑΡΤΗΣ ΠΡΟΓΝΩΣΗΣ ΜΕ ΕΝΑΛΛΑΓΗ WINDY / VENTUSKY -->
   <div class="panel">
     <div class="panel-header">
-      <span>🗺️ ΧΑΡΤΗΣ ΥΕΤΟΥ 3ΩΡΟΥ (VENTUSKY • ECMWF HRES)</span>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span id="weatherMapTitle">🗺️ ΧΑΡΤΗΣ ΥΕΤΟΥ (WINDY • ECMWF)</span>
+        <button type="button" class="mg-btn active" id="btnMapWindy" onclick="switchWeatherMap('windy')">🌬️ Windy</button>
+        <button type="button" class="mg-btn" id="btnMapVentusky" onclick="switchWeatherMap('ventusky')">🌧️ Ventusky</button>
+      </div>
       <div class="meteogram-controls">
         <button type="button" class="mg-btn" id="btnVentuskyInteract" onclick="toggleVentuskyInteractive()">🖱️ Ενεργοποίηση Χάρτη</button>
-        <a href="https://www.ventusky.com/el/%CF%85%CE%B5%CF%84%CF%8C%CF%82-%CF%87%CE%AC%CF%81%CF%84%CE%B7%CF%82/3-%CF%8E%CF%81%CE%B5%CF%82#p=40.10;21.02;8&m=ecmwf_hres" target="_blank" rel="noopener" class="mg-btn" style="text-decoration:none;">Άνοιγμα σε πλήρη οθόνη ↗</a>
+        <a id="weatherMapFullLink" href="https://www.windy.com/40.100/21.020?rain,40.100,21.020,8" target="_blank" rel="noopener" class="mg-btn" style="text-decoration:none;">Άνοιγμα σε πλήρη οθόνη ↗</a>
       </div>
     </div>
     <div class="ventusky-wrap" id="ventuskyWrap">
-      <div class="ventusky-overlay" id="ventuskyOverlay" onclick="setVentuskyInteractive(true)" title="Κλικ για πλοήγηση στον χάρτη Ventusky">
-        <span class="ventusky-overlay-pill">🖱️ Κλικ για πλοήγηση στον χάρτη Ventusky</span>
+      <div class="ventusky-overlay" id="ventuskyOverlay" onclick="setVentuskyInteractive(true)" title="Κλικ για πλοήγηση στον χάρτη">
+        <span class="ventusky-overlay-pill" id="ventuskyOverlayPill">🖱️ Κλικ για πλοήγηση στον χάρτη Windy</span>
       </div>
       <iframe
         id="ventuskyMap"
         class="ventusky-frame"
-        src="https://www.ventusky.com/el/%CF%85%CE%B5%CF%84%CF%8C%CF%82-%CF%87%CE%AC%CF%81%CF%84%CE%B7%CF%82/3-%CF%8E%CF%81%CE%B5%CF%82#p=40.10;21.02;8&m=ecmwf_hres"
+        src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=km/h&zoom=8&overlay=rain&product=ecmwf&level=surface&lat=40.100&lon=21.020&detailLat=40.100&detailLon=21.020&marker=true&message=true"
         loading="lazy"
-        title="Χάρτης Υετού Ventusky (ECMWF)">
+        title="Χάρτης Υετού Windy (ECMWF)">
       </iframe>
     </div>
   </div>
@@ -1341,8 +1346,51 @@
     };
 
     /* ============================================================
-       ΠΡΟΣΤΑΣΙΑ ΚΑΘΕΤΟΥ SCROLL ΓΙΑ ΤΟΝ ΧΑΡΤΗ VENTUSKY
+       ΕΝΑΛΛΑΓΗ ΧΑΡΤΗ WINDY / VENTUSKY + ΠΡΟΣΤΑΣΙΑ ΚΑΘΕΤΟΥ SCROLL
        ============================================================ */
+    const WEATHER_MAPS = {
+      windy: {
+        title: "🗺️ ΧΑΡΤΗΣ ΥΕΤΟΥ (WINDY • ECMWF)",
+        iframeTitle: "Χάρτης Υετού Windy (ECMWF)",
+        pillText: "🖱️ Κλικ για πλοήγηση στον χάρτη Windy",
+        embedUrl: "https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=km/h&zoom=8&overlay=rain&product=ecmwf&level=surface&lat=40.100&lon=21.020&detailLat=40.100&detailLon=21.020&marker=true&message=true",
+        fullUrl: "https://www.windy.com/40.100/21.020?rain,40.100,21.020,8"
+      },
+      ventusky: {
+        title: "🗺️ ΧΑΡΤΗΣ ΥΕΤΟΥ 3ΩΡΟΥ (VENTUSKY • ECMWF HRES)",
+        iframeTitle: "Χάρτης Υετού Ventusky (ECMWF)",
+        pillText: "🖱️ Κλικ για πλοήγηση στον χάρτη Ventusky",
+        embedUrl: "https://www.ventusky.com/el/%CF%85%CE%B5%CF%84%CF%8C%CF%82-%CF%87%CE%AC%CF%81%CF%84%CE%B7%CF%82/3-%CF%8E%CF%81%CE%B5%CF%82#p=40.10;21.02;8&m=ecmwf_hres",
+        fullUrl: "https://www.ventusky.com/el/%CF%85%CE%B5%CF%84%CF%8C%CF%82-%CF%87%CE%AC%CF%81%CF%84%CE%B7%CF%82/3-%CF%8E%CF%81%CE%B5%CF%82#p=40.10;21.02;8&m=ecmwf_hres"
+      }
+    };
+
+    let activeWeatherMap = 'windy';
+
+    function switchWeatherMap(key) {
+      if (!WEATHER_MAPS[key] || activeWeatherMap === key) return;
+      activeWeatherMap = key;
+      const cfg = WEATHER_MAPS[key];
+
+      const frame = document.getElementById('ventuskyMap');
+      const titleEl = document.getElementById('weatherMapTitle');
+      const fullLink = document.getElementById('weatherMapFullLink');
+      const pillEl = document.getElementById('ventuskyOverlayPill');
+
+      if (frame) {
+        frame.src = cfg.embedUrl;
+        frame.title = cfg.iframeTitle;
+      }
+      if (titleEl) titleEl.innerText = cfg.title;
+      if (fullLink) fullLink.href = cfg.fullUrl;
+      if (pillEl) pillEl.innerText = cfg.pillText;
+
+      document.getElementById('btnMapWindy')?.classList.toggle('active', key === 'windy');
+      document.getElementById('btnMapVentusky')?.classList.toggle('active', key === 'ventusky');
+
+      setVentuskyInteractive(false);
+    }
+
     function setVentuskyInteractive(active) {
       const wrap = document.getElementById('ventuskyWrap');
       const btn = document.getElementById('btnVentuskyInteract');
