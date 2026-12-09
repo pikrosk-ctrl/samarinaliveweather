@@ -51,6 +51,29 @@
     .road-ok { background: #065f46; color: #d1fae5; border: 1px solid #10b981; }
     .road-warn { background: #78350f; color: #fef3c7; border: 1px solid #f59e0b; }
     .road-danger { background: #7f1d1d; color: #fee2e2; border: 1px solid #ef4444; }
+    .share-card-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      border: 1px solid rgba(125, 211, 252, 0.55);
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(14, 165, 233, 0.35);
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+    .share-card-btn:hover:not(:disabled) {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+    .share-card-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
     .top-biz-pill {
       display: inline-flex;
       align-items: center;
@@ -942,6 +965,9 @@
     <div class="top-badges">
       <div id="roadStatus" class="alert-box">🛣️ Έλεγχος δρόμου...</div>
       <div id="topAlert" class="alert-box">Έλεγχος συνθηκών...</div>
+      <button type="button" id="btnShareCard" class="share-card-btn" onclick="generateWeatherShareCard()" title="Δημιουργία έτοιμης κάρτας 1080×1080 για Facebook / Instagram">
+        📸 Κάρτα Καιρού
+      </button>
       <a href="#local-businesses" class="top-biz-pill">🏪 Τοπικοί Επαγγελματίες</a>
       <div class="visitor-badge" title="Συνολικές επισκέψεις σελίδας">
         <img src="https://visitor-badge.laobi.icu/badge?page_id=samarinaliveweather&left_color=%230f172a&right_color=%230284c7&left_text=Visits" alt="Επισκέψεις">
@@ -1361,8 +1387,8 @@
         title: "🗺️ ΧΑΡΤΗΣ ΥΕΤΟΥ 3ΩΡΟΥ (VENTUSKY • ECMWF HRES)",
         iframeTitle: "Χάρτης Υετού Ventusky (ECMWF)",
         pillText: "🖱️ Κλικ για πλοήγηση στον χάρτη Ventusky",
-        embedUrl: "https://www.ventusky.com/el/%CF%85%CE%B5%CF%84%CF%8C%CF%82-%CF%87%CE%AC%CF%81%CF%84%CE%B7%CF%82/3-%CF%8E%CF%81%CE%B5%CF%82#p=40.105;21.018;8&m=ecmwf_hres",
-        fullUrl: "https://www.ventusky.com/el/%CF%85%CE%B5%CF%84%CF%8C%CF%82-%CF%87%CE%AC%CF%81%CF%84%CE%B7%CF%82/3-%CF%8E%CF%81%CE%B5%CF%82#p=40.105;21.018;8&m=ecmwf_hres"
+        embedUrl: "https://www.ventusky.com/el/%CF%85%CE%B5%CF%84%CF%8C%CF%82-%CF%87%CE%AC%CF%81%CF%84%CE%B7%82/3-%CF%8E%CF%81%CE%B5%CF%82#p=40.105;21.018;8&m=ecmwf_hres",
+        fullUrl: "https://www.ventusky.com/el/%CF%85%CE%B5%CF%84%CF%8C%CF%82-%CF%87%CE%AC%CF%81%CF%84%CE%B7%82/3-%CF%8E%CF%81%CE%B5%CF%82#p=40.105;21.018;8&m=ecmwf_hres"
       }
     };
 
@@ -3629,17 +3655,17 @@
         let diagText = '';
 
         if (estSnowCm24 >= 10.0) {
-       topAlert.classList.add('alert-snow');
-       topAlert.innerText = `🚨 ΙΣΧΥΡΗ ΧΙΟΝΟΠΤΩΣΗ (24h: ~${estSnowCm24.toFixed(0)}cm)`;
-       diagText = `🚨 <b>Ισχυρή χιονόπτωση (${modelsStatus}):</b> Ο σταθμός ISAMAR38 μετρά ${temp.toFixed(1)}°C (Υγρό Θερμ. Tw ${wetBulbNow.toFixed(1)}°C) και η σύνθεση με ICON/ECMWF εκτιμά νέο χιόνι ~${estSnowCm24.toFixed(1)} cm το επόμενο 24ωρο (ελάχ. ${minTemp24.toFixed(1)}°C).`;
-     } else if (estSnowCm24 >= 3.0) {
-       topAlert.classList.add('alert-snow');
-       topAlert.innerText = `❄️ ΧΙΟΝΟΠΤΩΣΗ (24h: ~${estSnowCm24.toFixed(1)}cm)`;
-       diagText = `❄️ <b>Χιονόπτωση (${modelsStatus}):</b> Ο σταθμός ISAMAR38 μετρά ${temp.toFixed(1)}°C (Υγρό Θερμ. Tw ${wetBulbNow.toFixed(1)}°C) και η σύνθεση με ICON/ECMWF εκτιμά νέο χιόνι ~${estSnowCm24.toFixed(1)} cm το επόμενο 24ωρο (ελάχ. ${minTemp24.toFixed(1)}°C).`;
-     } else if (estSnowCm24 >= 0.5) {
-       topAlert.classList.add('alert-snow');
-       topAlert.innerText = `🌨️ ΑΣΘΕΝΗΣ ΧΙΟΝΟΠΤΩΣΗ (24h)`;
-       diagText = `🌨️ <b>Ασθενής χιονόπτωση (${modelsStatus}):</b> Ο σταθμός ISAMAR38 μετρά ${temp.toFixed(1)}°C (Υγρό Θερμ. Tw ${wetBulbNow.toFixed(1)}°C) και η σύνθεση με ICON/ECMWF εκτιμά παροδικό χιόνι ~${estSnowCm24.toFixed(1)} cm το επόμενο 24ωρο (ελάχ. ${minTemp24.toFixed(1)}°C).`;
+          topAlert.classList.add('alert-snow');
+          topAlert.innerText = `🚨 ΙΣΧΥΡΗ ΧΙΟΝΟΠΤΩΣΗ (24h: ~${estSnowCm24.toFixed(0)}cm)`;
+          diagText = `🚨 <b>Ισχυρή χιονόπτωση (${modelsStatus}):</b> Ο σταθμός ISAMAR38 μετρά ${temp.toFixed(1)}°C (Υγρό Θερμ. Tw ${wetBulbNow.toFixed(1)}°C) και η σύνθεση με ICON/ECMWF εκτιμά νέο χιόνι ~${estSnowCm24.toFixed(1)} cm το επόμενο 24ωρο (ελάχ. ${minTemp24.toFixed(1)}°C).`;
+        } else if (estSnowCm24 >= 3.0) {
+          topAlert.classList.add('alert-snow');
+          topAlert.innerText = `❄️ ΧΙΟΝΟΠΤΩΣΗ (24h: ~${estSnowCm24.toFixed(1)}cm)`;
+          diagText = `❄️ <b>Χιονόπτωση (${modelsStatus}):</b> Ο σταθμός ISAMAR38 μετρά ${temp.toFixed(1)}°C (Υγρό Θερμ. Tw ${wetBulbNow.toFixed(1)}°C) και η σύνθεση με ICON/ECMWF εκτιμά νέο χιόνι ~${estSnowCm24.toFixed(1)} cm το επόμενο 24ωρο (ελάχ. ${minTemp24.toFixed(1)}°C).`;
+        } else if (estSnowCm24 >= 0.5) {
+          topAlert.classList.add('alert-snow');
+          topAlert.innerText = `🌨️ ΑΣΘΕΝΗΣ ΧΙΟΝΟΠΤΩΣΗ (24h)`;
+          diagText = `🌨️ <b>Ασθενής χιονόπτωση (${modelsStatus}):</b> Ο σταθμός ISAMAR38 μετρά ${temp.toFixed(1)}°C (Υγρό Θερμ. Tw ${wetBulbNow.toFixed(1)}°C) και η σύνθεση με ICON/ECMWF εκτιμά παροδικό χιόνι ~${estSnowCm24.toFixed(1)} cm το επόμενο 24ωρο (ελάχ. ${minTemp24.toFixed(1)}°C).`;
         } else if (isLiveSnowing) {
           topAlert.classList.add('alert-snow');
           topAlert.innerText = `🌨️ ΑΣΘΕΝΗΣ ΧΙΟΝΟΠΤΩΣΗ (LIVE)`;
@@ -3675,6 +3701,235 @@
 
       } catch (e) {
         document.getElementById('smartDiagnosis').innerText = "Σφάλμα ανάγνωσης: " + e.message;
+      }
+    }
+
+    /* ============================================================
+       ΚΑΡΤΑ ΚΟΙΝΟΠΟΙΗΣΗΣ ΚΑΙΡΟΥ 1080×1080 (SHARE CARD GENERATOR)
+       ============================================================ */
+    async function generateWeatherShareCard() {
+      const btn = document.getElementById('btnShareCard');
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '⏳ Δημιουργία...';
+      }
+
+      try {
+        const W = 1080, H = 1080;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        // 1. Σκούρο ορεινό φόντο + διακριτικό glow
+        const bg = ctx.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, '#070d19');
+        bg.addColorStop(0.5, '#0f1f3a');
+        bg.addColorStop(1, '#091120');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        const glow = ctx.createRadialGradient(260, 320, 40, 260, 320, 460);
+        glow.addColorStop(0, 'rgba(56, 189, 248, 0.16)');
+        glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, W, H);
+
+        // Εξωτερικό πλαίσιο
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(26, 26, W - 52, H - 52);
+
+        const roundBox = (x, y, w, h, r, fill, stroke, lineW = 2) => {
+          ctx.beginPath();
+          ctx.roundRect(x, y, w, h, r);
+          if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+          if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineW; ctx.stroke(); }
+        };
+
+        // 2. Κεφαλίδα Σταθμού
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = 'bold 31px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText('🏔️ ΣΑΜΑΡΙΝΑ ΓΡΕΒΕΝΩΝ • 1.450 μ.', 64, 96);
+
+        const nowStr = new Date().toLocaleString('el-GR', {
+          weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric',
+          hour: '2-digit', minute: '2-digit'
+        });
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '23px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText(`Σταθμός ISAMAR38 • ${nowStr}`, 64, 134);
+
+        // Badge σύνθεσης μοντέλων πάνω δεξιά
+        roundBox(724, 62, 292, 54, 14, 'rgba(16, 185, 129, 0.14)', 'rgba(52, 211, 153, 0.48)');
+        ctx.fillStyle = '#34d399';
+        ctx.font = 'bold 21px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText('65% ICON / 35% ECMWF', 746, 96);
+
+        // 3. Ανάγνωση Live τιμών από το DOM & το latestHourlySeries
+        const getTxt = (id, fb = '--') => {
+          const el = document.getElementById(id);
+          return el ? el.innerText.trim() : fb;
+        };
+
+        const tempNow = getTxt('stTemp', '--°C');
+        const twSub = getTxt('stFl', 'Υγρό Θερμ.: --°C').replace('Υγρό Θερμ.:', '').trim();
+        const humNow = getTxt('stHum', '--%');
+        const windNow = getTxt('stWind', '-- km/h');
+        const dirSub = getTxt('stDir', '').replace('Διεύθ.:', '').split('(')[0].trim();
+        const pressNow = getTxt('stPress', '-- hPa');
+        const roadText = getTxt('roadStatus', '');
+        const alertBanner = getTxt('topAlert', '❄️ ΠΡΟΓΝΩΣΗ ΚΑΙΡΟΥ ΣΑΜΑΡΙΝΑΣ');
+        const diagRaw = getTxt('smartDiagnosis', 'Ζωντανά δεδομένα από τον σταθμό ISAMAR38 στα 1.450 μ.')
+          .replace(/\s+/g, ' ').trim();
+
+        // Κεντρική κάρτα Live Μετρήσεων
+        roundBox(64, 168, 952, 286, 22, 'rgba(15, 23, 42, 0.88)', 'rgba(56, 189, 248, 0.32)');
+
+        ctx.fillStyle = '#7dd3fc';
+        ctx.font = 'bold 22px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText('ΤΡΕΧΟΥΣΑ ΘΕΡΜΟΚΡΑΣΙΑ (LIVE)', 100, 218);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 124px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText(tempNow, 96, 355);
+
+        if (roadText) {
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = 'bold 22px "Segoe UI", system-ui, sans-serif';
+          ctx.fillText(roadText, 100, 418);
+        }
+
+        // Κάθετο διαχωριστικό
+        ctx.strokeStyle = 'rgba(51, 65, 85, 0.75)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(545, 202);
+        ctx.lineTo(545, 422);
+        ctx.stroke();
+
+        // Δεξιά στήλη με δευτερεύοντα live στοιχεία
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '25px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText(`🌡️ Υγρό Θερμ. Tw:  ${twSub}`, 578, 240);
+        ctx.fillText(`💧 Υγρασία:              ${humNow}`, 578, 294);
+        ctx.fillText(`💨 Άνεμος:               ${windNow}${dirSub ? ' (' + dirSub + ')' : ''}`, 578, 348);
+        ctx.fillText(`🧭 Πίεση:                 ${pressNow}`, 578, 402);
+
+        // 4. Πλαίσιο Ειδοποίησης / 24ώρου
+        const isSnowBanner = alertBanner.includes('ΧΙΟΝ') || alertBanner.includes('❄️') || alertBanner.includes('🌨️');
+        const bannerFill = isSnowBanner ? 'rgba(2, 132, 199, 0.26)' : 'rgba(30, 41, 59, 0.85)';
+        const bannerStroke = isSnowBanner ? 'rgba(56, 189, 248, 0.65)' : 'rgba(148, 163, 184, 0.4)';
+        roundBox(64, 480, 952, 162, 20, bannerFill, bannerStroke);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 29px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText(alertBanner, 98, 532);
+
+        // Αναδίπλωση κειμένου διάγνωσης σε 2 γραμμές
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '22px "Segoe UI", system-ui, sans-serif';
+        const words = diagRaw.split(' ');
+        let line1 = '', line2 = '', overflow = false;
+        for (const w of words) {
+          if (ctx.measureText(line1 + w).width < 880 && !line2) {
+            line1 += w + ' ';
+          } else if (ctx.measureText(line2 + w).width < 850) {
+            line2 += w + ' ';
+          } else {
+            overflow = true;
+            break;
+          }
+        }
+        ctx.fillText(line1.trim(), 98, 578);
+        if (line2) ctx.fillText(line2.trim() + (overflow ? '...' : ''), 98, 612);
+
+        // 5. Πρόγνωση επόμενων ωρών (+3h, +6h, +9h, +12h απευθείας από latestHourlySeries)
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 23px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText('ΕΞΕΛΙΞΗ ΕΠΟΜΕΝΩΝ ΩΡΩΝ (ΥΒΡΙΔΙΚΟ ΜΟΝΤΕΛΟ)', 64, 692);
+
+        const targetHours = [3, 6, 9, 12];
+        targetHours.forEach((hIdx, i) => {
+          const item = latestHourlySeries[hIdx] || {};
+          const bx = 64 + i * 243;
+          roundBox(bx, 714, 223, 232, 18, 'rgba(15, 23, 42, 0.92)', 'rgba(148, 163, 184, 0.28)');
+
+          const hrTxt = item.time ? `${item.time} (+${hIdx}h)` : `+${hIdx}h`;
+          const iconTxt = item.icon || '❄️';
+          const tTxt = typeof item.temp === 'number' ? `${item.temp.toFixed(1)}°` : '--°';
+          const snowVal = item.snow || 0;
+          const precipVal = item.precip || 0;
+          const popVal = item.precipProb || 0;
+
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = 'bold 21px "Segoe UI", system-ui, sans-serif';
+          ctx.fillText(hrTxt, bx + 20, 754);
+
+          ctx.font = '44px "Segoe UI", system-ui, sans-serif';
+          ctx.fillText(iconTxt, bx + 20, 814);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 34px "Segoe UI", system-ui, sans-serif';
+          ctx.fillText(tTxt, bx + 92, 812);
+
+          ctx.fillStyle = '#38bdf8';
+          ctx.font = 'bold 21px "Segoe UI", system-ui, sans-serif';
+          let precipLine = '☀️ Ξηρό';
+          if (snowVal > 0) precipLine = `❄️ Χιόνι: ${snowVal.toFixed(1)} cm`;
+          else if (precipVal > 0) precipLine = `🌧️ Υετός: ${precipVal.toFixed(1)} mm`;
+          ctx.fillText(precipLine, bx + 20, 868);
+
+          ctx.fillStyle = popVal >= 60 ? '#34d399' : '#94a3b8';
+          ctx.font = 'bold 19px "Segoe UI", system-ui, sans-serif';
+          ctx.fillText(popVal > 0 ? `Πιθαν. φαιν.: ${popVal}%` : `Βεβαιότ.: ${item.prob || 85}%`, bx + 20, 908);
+        });
+
+        // 6. Υποσέλιδο (Branding & Επαλήθευση 14 ημερών)
+        const accSuffix = (mosState.ready && mosState.acc3h)
+          ? ` • Ακρίβεια σταθμού: ${mosState.acc3h}% (MOS ✓)`
+          : ' • Ορογραφική διόρθωση Πίνδου';
+        ctx.fillStyle = '#64748b';
+        ctx.font = '21px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText(`📡 samarinaliveweather.github.io${accSuffix}`, 64, 1006);
+
+        // 7. Αποθήκευση PNG ή Native Share σε κινητό
+        const stamp = new Date().toISOString().slice(0, 13).replace('T', '_');
+        const filename = `Samarina_Weather_${stamp}.png`;
+
+        canvas.toBlob(async (blob) => {
+          if (!blob) return;
+          const file = new File([blob], filename, { type: 'image/png' });
+
+          if (navigator.canShare && navigator.canShare({ files: [file] }) && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
+            try {
+              await navigator.share({
+                files: [file],
+                title: 'Ο καιρός στη Σαμαρίνα (1.450μ.)',
+                text: `${alertBanner} — Ζωντανά δεδομένα & πρόγνωση Σαμαρίνας (ISAMAR38)`
+              });
+              return;
+            } catch (shareErr) {
+              // Αν ακυρωθεί το native share, προχωράει κανονικά σε λήψη αρχείου
+            }
+          }
+
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.download = filename;
+          link.href = url;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+        }, 'image/png');
+
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+        }
       }
     }
 
