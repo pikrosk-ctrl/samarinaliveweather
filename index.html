@@ -3628,10 +3628,18 @@
         const modelsStatus = `${iconHourly ? 'ICON 65% ✓' : 'ICON —'} / ${ecmwfHourly ? 'ECMWF 35% ✓' : 'ECMWF —'}`;
         let diagText = '';
 
-        if (estSnowCm24 >= 0.5) {
-          topAlert.classList.add('alert-snow');
-          topAlert.innerText = `❄️ ΣΥΝΑΓΕΡΜΟΣ ΧΙΟΝΟΠΤΩΣΗΣ (24h)`;
-          diagText = `❄️ <b>Συνθήκες χιονιού (${modelsStatus}):</b> Ο σταθμός ISAMAR38 μετρά ${temp.toFixed(1)}°C (Υγρό Θερμ. Tw ${wetBulbNow.toFixed(1)}°C) και η σύνθεση με ICON/ECMWF εκτιμά νέο χιόνι ~${estSnowCm24.toFixed(1)} cm το επόμενο 24ωρο (ελάχ. ${minTemp24.toFixed(1)}°C).`;
+        if (estSnowCm24 >= 10.0) {
+       topAlert.classList.add('alert-snow');
+       topAlert.innerText = `🚨 ΙΣΧΥΡΗ ΧΙΟΝΟΠΤΩΣΗ (24h: ~${estSnowCm24.toFixed(0)}cm)`;
+       diagText = `🚨 <b>Ισχυρή χιονόπτωση (${modelsStatus}):</b> Ο σταθμός ISAMAR38 μετρά ${temp.toFixed(1)}°C (Υγρό Θερμ. Tw ${wetBulbNow.toFixed(1)}°C) και η σύνθεση με ICON/ECMWF εκτιμά νέο χιόνι ~${estSnowCm24.toFixed(1)} cm το επόμενο 24ωρο (ελάχ. ${minTemp24.toFixed(1)}°C).`;
+     } else if (estSnowCm24 >= 3.0) {
+       topAlert.classList.add('alert-snow');
+       topAlert.innerText = `❄️ ΧΙΟΝΟΠΤΩΣΗ (24h: ~${estSnowCm24.toFixed(1)}cm)`;
+       diagText = `❄️ <b>Χιονόπτωση (${modelsStatus}):</b> Ο σταθμός ISAMAR38 μετρά ${temp.toFixed(1)}°C (Υγρό Θερμ. Tw ${wetBulbNow.toFixed(1)}°C) και η σύνθεση με ICON/ECMWF εκτιμά νέο χιόνι ~${estSnowCm24.toFixed(1)} cm το επόμενο 24ωρο (ελάχ. ${minTemp24.toFixed(1)}°C).`;
+     } else if (estSnowCm24 >= 0.5) {
+       topAlert.classList.add('alert-snow');
+       topAlert.innerText = `🌨️ ΑΣΘΕΝΗΣ ΧΙΟΝΟΠΤΩΣΗ (24h)`;
+       diagText = `🌨️ <b>Ασθενής χιονόπτωση (${modelsStatus}):</b> Ο σταθμός ISAMAR38 μετρά ${temp.toFixed(1)}°C (Υγρό Θερμ. Tw ${wetBulbNow.toFixed(1)}°C) και η σύνθεση με ICON/ECMWF εκτιμά παροδικό χιόνι ~${estSnowCm24.toFixed(1)} cm το επόμενο 24ωρο (ελάχ. ${minTemp24.toFixed(1)}°C).`;
         } else if (isLiveSnowing) {
           topAlert.classList.add('alert-snow');
           topAlert.innerText = `🌨️ ΑΣΘΕΝΗΣ ΧΙΟΝΟΠΤΩΣΗ (LIVE)`;
