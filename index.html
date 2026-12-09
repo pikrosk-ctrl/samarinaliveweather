@@ -21,30 +21,41 @@
     }
     .top-bar {
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 14px;
       background: #1e293b;
       padding: 12px 18px;
       border-radius: 10px;
       border-left: 5px solid #38bdf8;
     }
+    .title {
+      flex: 1 1 auto;
+      min-width: 240px;
+    }
     .title h1 { font-size: 1.25rem; color: #38bdf8; }
-    .title span { font-size: 0.85rem; color: #94a3b8; }
+    .title span { display: block; font-size: 0.84rem; color: #94a3b8; margin-top: 2px; }
     .top-badges {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
       align-items: center;
       gap: 8px;
+    }
+    @media (max-width: 1280px) {
+      .top-bar { flex-wrap: wrap; }
+      .top-badges { flex-wrap: wrap; flex-shrink: 1; }
     }
     .alert-box {
       padding: 8px 14px;
       border-radius: 8px;
       font-weight: bold;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       background: #334155;
       color: #e2e8f0;
+      white-space: nowrap;
+      min-width: 195px;
+      text-align: center;
     }
     .alert-snow { background: #0284c7; color: #ffffff; box-shadow: 0 0 15px rgba(2,132,199,0.6); }
     .alert-storm { background: #d97706; color: #ffffff; }
@@ -63,6 +74,7 @@
       font-size: 0.86rem;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
       box-shadow: 0 2px 10px rgba(14, 165, 233, 0.35);
       transition: transform 0.15s ease, filter 0.2s ease;
     }
@@ -86,6 +98,7 @@
       font-size: 0.86rem;
       font-weight: 700;
       text-decoration: none;
+      white-space: nowrap;
       transition: background 0.2s ease, transform 0.15s ease;
     }
     .top-biz-pill:hover {
@@ -95,6 +108,8 @@
     .visitor-badge {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
+      min-width: 96px;
       background: #0f172a;
       border: 1px solid #334155;
       padding: 5px 8px;
@@ -1387,8 +1402,8 @@
         title: "🗺️ ΧΑΡΤΗΣ ΥΕΤΟΥ 3ΩΡΟΥ (VENTUSKY • ECMWF HRES)",
         iframeTitle: "Χάρτης Υετού Ventusky (ECMWF)",
         pillText: "🖱️ Κλικ για πλοήγηση στον χάρτη Ventusky",
-        embedUrl: "https://www.ventusky.com/el/%CF%85%CE%B5%CF%84%CF%8C%CF%82-%CF%87%CE%AC%CF%81%CF%84%CE%B7%82/3-%CF%8E%CF%81%CE%B5%CF%82#p=40.105;21.018;8&m=ecmwf_hres",
-        fullUrl: "https://www.ventusky.com/el/%CF%85%CE%B5%CF%84%CF%8C%CF%82-%CF%87%CE%AC%CF%81%CF%84%CE%B7%82/3-%CF%8E%CF%81%CE%B5%CF%82#p=40.105;21.018;8&m=ecmwf_hres"
+        embedUrl: "https://www.ventusky.com/el/%CF%85%CE%B5%CF%84%CF%8C%CF%82-%CF%87%CE%AC%CF%81%CF%84%CE%B7%CF%82/3-%CF%8E%CF%81%CE%B5%CF%82#p=40.105;21.018;8&m=ecmwf_hres",
+        fullUrl: "https://www.ventusky.com/el/%CF%85%CE%B5%CF%84%CF%8C%CF%82-%CF%87%CE%AC%CF%81%CF%84%CE%B7%CF%82/3-%CF%8E%CF%81%CE%B5%CF%82#p=40.105;21.018;8&m=ecmwf_hres"
       }
     };
 
