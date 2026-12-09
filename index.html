@@ -207,8 +207,8 @@
     .forecast-cards::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
     .forecast-cards::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
     .f-card {
-      flex: 0 0 118px;
-      min-width: 118px;
+      flex: 0 0 122px;
+      min-width: 122px;
       background: #0f172a;
       padding: 8px 6px;
       border-radius: 8px;
@@ -224,7 +224,7 @@
       margin-top: 4px;
       padding: 2px 6px;
       border-radius: 4px;
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       font-weight: 600;
       background: #1e293b;
     }
@@ -370,8 +370,8 @@
       font-weight: 600;
       color: #cbd5e1;
       border-right: 2px solid #334155 !important;
-      min-width: 155px !important;
-      max-width: 155px !important;
+      min-width: 162px !important;
+      max-width: 162px !important;
       box-shadow: 4px 0 8px rgba(0, 0, 0, 0.35);
     }
     .mg-head-row th {
@@ -411,8 +411,8 @@
     }
     .mg-chart-box {
       min-width: 1480px;
-      height: 185px;
-      padding: 8px 12px 6px 155px;
+      height: 195px;
+      padding: 8px 12px 6px 162px;
       background: #0b1324;
       border-bottom: 2px solid #334155;
       position: relative;
@@ -424,20 +424,20 @@
       left: 0;
       z-index: 4;
       float: left;
-      width: 155px;
-      margin-left: -155px;
-      padding: 6px 10px;
+      width: 162px;
+      margin-left: -162px;
+      padding: 5px 10px;
       background: #131c31;
       border-right: 2px solid #334155;
-      height: 170px;
-      font-size: 0.72rem;
-      line-height: 1.38;
+      height: 180px;
+      font-size: 0.71rem;
+      line-height: 1.32;
       color: #94a3b8;
     }
     .mg-chart-canvas-wrap {
       position: relative;
       width: 100%;
-      height: 168px;
+      height: 178px;
       overflow: hidden;
     }
     .three-day-grid {
@@ -1088,6 +1088,7 @@
           <span style="color:#38bdf8;">┄</span> Αισθητή (°C)<br>
           <span style="color:#34d399;">┄</span> Υγρό Θερμ. (Tw)<br>
           <span style="color:#a78bfa;">┄</span> Σημ. Δρόσου<br>
+          <span style="color:#22d3ee;">┄</span> Υγρασία (%)<br>
           <span style="color:#ef4444; font-weight:bold;">┄</span> Όριο 0°C<br>
           <span style="color:#e0f2fe;">▮</span> Χιόνι (cm)<br>
           <span style="color:#facc15; font-weight:bold;">━</span> Πίεση (hPa)
@@ -2576,6 +2577,59 @@
       return effectiveP * orographicMult;
     }
 
+    // Υπολογισμός ρεαλιστικής Πιθανότητας Υετού / Χιονιού (PoP %: 0%–95%)
+    function calcPrecipProbability(hrs, predPr, stepSnowCm, predHum, currentSpread, predDir, stationTrend, iconH, ecmwfH) {
+      const iconP = (typeof iconH?.precip === 'number' && !isNaN(iconH.precip)) ? iconH.precip : 0;
+      const ecmwfP = (typeof ecmwfH?.precip === 'number' && !isNaN(ecmwfH.precip)) ? ecmwfH.precip : 0;
+      const hasIconP = iconP >= 0.05;
+      const hasEcmwfP = ecmwfP >= 0.05;
+      const activeSignal = (predPr > 0 || stepSnowCm > 0 || hasIconP || hasEcmwfP);
+
+      // Όταν δεν υπάρχει ένδειξη φαινομένου, κρατάμε χαμηλή υπολειπόμενη πιθανότητα μόνο αν είναι κορεσμένο με νοτιά
+      if (!activeSignal) {
+        if (predHum >= 93 && currentSpread <= 1.2 && predDir >= 125 && predDir <= 265) return 15;
+        if (predHum >= 88 && currentSpread <= 2.0) return 10;
+        return 0;
+      }
+
+      // 1. Βάση από την ένταση υετού / χιονιού
+      const effAmount = Math.max(predPr, stepSnowCm * 0.85, (iconP * 0.65 + ecmwfP * 0.35));
+      let pop = 36;
+      if (effAmount >= 1.5) pop = 68;
+      else if (effAmount >= 0.8) pop = 60;
+      else if (effAmount >= 0.3) pop = 50;
+      else if (effAmount >= 0.1) pop = 42;
+
+      // 2. Συμφωνία μοντέλων (ICON + ECMWF)
+      if (hasIconP && hasEcmwfP) {
+        pop += 18;
+      } else if (hasEcmwfP && !hasIconP) {
+        pop += 6;
+      } else if (hasIconP && !hasEcmwfP) {
+        pop += 8;
+      } else {
+        pop -= 4;
+      }
+
+      // 3. Φυσική υποστήριξη Πίνδου (Υγρασία, Spread, Ορογραφικό ρεύμα, Τάση πίεσης)
+      if (predHum >= 92) pop += 10;
+      else if (predHum >= 85) pop += 6;
+      else if (predHum < 72) pop -= 10;
+
+      if (currentSpread <= 1.2) pop += 7;
+      else if (currentSpread <= 2.2) pop += 4;
+      else if (currentSpread > 4.0) pop -= 8;
+
+      if (predDir >= 125 && predDir <= 275) pop += 5;
+      if (stationTrend <= -1.2 && hrs <= 18) pop += 4;
+
+      // 4. Χρονική απόσβεση ανά ορίζοντα πρόγνωσης
+      const timePenalty = Math.min(18, hrs * 0.32);
+      pop -= timePenalty;
+
+      return Math.max(15, Math.min(95, Math.round(pop)));
+    }
+
     function combineHourForecast(hrs, targetDate, station, iconH, ecmwfH, iconHourly, ecmwfHourly) {
       const now = new Date();
       const currentHour = now.getHours() + (now.getMinutes() / 60);
@@ -2593,6 +2647,10 @@
         const effWind0 = isFrozen0 ? Math.round(modelWind0) : Math.round(station.wind);
         const effGust0 = isFrozen0 ? Math.max(effWind0, Math.round(modelGust0)) : Math.round(station.gust);
         const effChill0 = isFrozen0 ? calcWindChill(station.temp, effWind0) : Number(station.chill.toFixed(1));
+        const spread0 = Math.max(0, station.temp - station.dew);
+        const pop0 = (p0 > 0 || s0 > 0)
+          ? 100
+          : calcPrecipProbability(0, 0, 0, Math.round(station.hum), spread0, station.dir, station.trend, iconH, ecmwfH);
 
         let icon0 = isNight ? '🌙' : '🌤️';
         if (s0 > 0 || (p0 > 0 && tw0 <= 0.8)) icon0 = '❄️';
@@ -2618,6 +2676,7 @@
           press: Number(station.press.toFixed(1)),
           precip: p0,
           snow: s0,
+          precipProb: pop0,
           cloud: cloud0,
           fl: Math.round(1450 + (station.temp / 6.5) * 1000),
           prob: 100
@@ -2751,6 +2810,8 @@
         stepSnowCm = modelSnow !== null ? Number((Math.max(modelSnow, localSnow * 0.7) * 0.65 + localSnow * 0.35).toFixed(1)) : localSnow;
       }
 
+      const precipProb = calcPrecipProbability(hrs, predPr, stepSnowCm, predHum, currentSpread, predDir, station.trend, iconH, ecmwfH);
+
       const modelsAgree = (iconH && ecmwfH) ? (Math.abs(iconH.temp - ecmwfH.temp) < 2.5) : false;
       let prob = (modelsAgree ? 94 : 88) - (hrs * 0.55);
       if (Math.abs(station.trend) >= 1.8 && hrs <= 24) prob -= 5;
@@ -2782,6 +2843,7 @@
         press: predPress,
         precip: predPr,
         snow: stepSnowCm,
+        precipProb,
         cloud: Math.round(modelCloud),
         fl: Math.round(1450 + (predT / 6.5) * 1000),
         prob
@@ -2816,6 +2878,7 @@
       const twHtml = `<td><b>Υγρό Θερμ. (Tw)</b></td>` + hours.map(h => `<td style="color:${h.wetBulb <= 0.8 ? '#38bdf8' : '#34d399'};">${h.wetBulb.toFixed(1)}°</td>`).join('');
       const precipHtml = `<td><b>Υετός (mm)</b></td>` + hours.map(h => `<td style="color:${h.precip > 0 ? '#38bdf8' : '#64748b'};">${h.precip > 0 ? h.precip.toFixed(1) : '-'}</td>`).join('');
       const snowHtml = `<td><b>Χιόνι (cm)</b></td>` + hours.map(h => `<td style="color:${h.snow > 0 ? '#e0f2fe' : '#64748b'}; font-weight:${h.snow > 0 ? '700' : '400'};">${h.snow > 0 ? h.snow.toFixed(1) : '-'}</td>`).join('');
+      const popHtml = `<td><b>Πιθαν. Φαιν.</b></td>` + hours.map(h => `<td style="color:${h.precipProb >= 70 ? '#38bdf8' : (h.precipProb >= 40 ? '#7dd3fc' : '#64748b')}; font-weight:${h.precipProb >= 40 ? '700' : '400'};">${h.precipProb > 0 ? h.precipProb + '%' : '-'}</td>`).join('');
       const windHtml = `<td><b>Άνεμος / Ριπή</b></td>` + hours.map(h => `<td style="color:#cbd5e1;">${h.wind}/${h.gust} <span style="font-size:0.68rem; color:#94a3b8;">${h.dirText}</span></td>`).join('');
 
       document.getElementById('dayDetailContent').innerHTML = `
@@ -2827,6 +2890,7 @@
             <tr>${twHtml}</tr>
             <tr>${precipHtml}</tr>
             <tr>${snowHtml}</tr>
+            <tr>${popHtml}</tr>
             <tr>${windHtml}</tr>
           </tbody>
         </table>
@@ -2864,6 +2928,7 @@
         let sumSnow = 0;
         let maxGust = 0;
         let maxCloud = 0;
+        let maxPop = 0;
         let snowHours = [];
         let dayHoursList = [];
         let middayHrs = dayOffset * 24;
@@ -2886,6 +2951,7 @@
           sumSnow += pred.snow;
           if (pred.gust > maxGust) maxGust = pred.gust;
           if (pred.cloud > maxCloud) maxCloud = pred.cloud;
+          if (pred.precipProb > maxPop) maxPop = pred.precipProb;
           if (pred.snow >= 0.1) snowHours.push(String(h).padStart(2, '0') + ':00');
         }
 
@@ -2920,13 +2986,14 @@
           desc = 'Νεφώσεις';
         }
 
+        const popSuffix = maxPop >= 20 ? ` (Πιθαν. ${maxPop}%)` : '';
         const snowPeakText = snowHours.length > 0
           ? `Ώρες χιονιού: ${snowHours[0]}–${snowHours[snowHours.length - 1]}`
           : (sumPrecip >= 0.3 ? `Συνολικός υετός: ${sumPrecip.toFixed(1)} mm` : 'Χωρίς φαινόμενα');
 
         const badgeHtml = hasSnow
-          ? `<div class="d-snow-badge">❄️ Χιόνι: ~${sumSnow.toFixed(1)} cm</div>`
-          : `<div class="d-rain-badge">${sumPrecip >= 0.3 ? '🌧️ Βροχή: ' + sumPrecip.toFixed(1) + ' mm' : '☀️ Ξηρό'}</div>`;
+          ? `<div class="d-snow-badge">❄️ Χιόνι: ~${sumSnow.toFixed(1)} cm${popSuffix}</div>`
+          : `<div class="d-rain-badge">${sumPrecip >= 0.3 ? '🌧️ Βροχή: ' + sumPrecip.toFixed(1) + ' mm' + popSuffix : '☀️ Ξηρό'}</div>`;
 
         cardsHtml += `
           <div class="d-card ${hasSnow ? 'd-snow' : ''} ${selectedDayIdx === idx ? 'd-selected' : ''}" onclick="toggleDayDetail(${idx})">
@@ -2966,7 +3033,7 @@
     function renderMeteogram(series, step) {
       const filtered = series.filter((_, idx) => idx % step === 0);
       const colWidth = step === 1 ? 62 : 120;
-      const totalWidth = Math.max(920, 155 + filtered.length * colWidth);
+      const totalWidth = Math.max(920, 162 + filtered.length * colWidth);
 
       document.getElementById('mgChartBox').style.minWidth = totalWidth + 'px';
       document.getElementById('meteogramTable').style.minWidth = totalWidth + 'px';
@@ -2995,12 +3062,18 @@
       const rowChill = filtered.map(d => `<td class="${d.isNight ? 'mg-night' : 'mg-day'}"><span class="mg-pill ${getTempClass(d.chill)}">${d.chill.toFixed(1)}°</span></td>`).join('');
       const rowWetBulb = filtered.map(d => `<td class="${d.isNight ? 'mg-night' : 'mg-day'}" style="color:${d.wetBulb <= 0.8 ? '#38bdf8' : '#34d399'}; font-weight:${d.wetBulb <= 0.8 ? '700' : '400'};">${d.wetBulb.toFixed(1)}°</td>`).join('');
       const rowDew = filtered.map(d => `<td class="${d.isNight ? 'mg-night' : 'mg-day'}" style="color:#c4b5fd;">${d.dew.toFixed(1)}°</td>`).join('');
-      const rowHum = filtered.map(d => `<td class="${d.isNight ? 'mg-night' : 'mg-day'}" style="color:#93c5fd;">${d.hum}%</td>`).join('');
+      const rowHum = filtered.map(d => `<td class="${d.isNight ? 'mg-night' : 'mg-day'}" style="color:#22d3ee; font-weight:${d.hum >= 90 ? '700' : '400'};">${d.hum}%</td>`).join('');
       const rowWind = filtered.map(d => `<td class="${d.isNight ? 'mg-night' : 'mg-day'}"><span class="wind-arrow" style="transform:rotate(${(d.dir + 180) % 360}deg);">↑</span> ${d.dirText}</td>`).join('');
       const rowWindSpd = filtered.map(d => `<td class="${d.isNight ? 'mg-night' : 'mg-day'}"><span class="${getWindClass(d.wind)}">${d.wind} / ${d.gust}</span></td>`).join('');
       const rowPress = filtered.map(d => `<td class="${d.isNight ? 'mg-night' : 'mg-day'}" style="color:#facc15; font-weight:600;">${d.press.toFixed(1)}</td>`).join('');
       const rowPrecip = filtered.map(d => `<td class="${d.isNight ? 'mg-night' : 'mg-day'}" style="color:${d.precip > 0 ? '#38bdf8' : '#64748b'}; font-weight:${d.precip > 0 ? '700' : '400'};">${d.precip > 0 ? d.precip.toFixed(1) : '-'}</td>`).join('');
       const rowSnow = filtered.map(d => `<td class="${d.isNight ? 'mg-night' : 'mg-day'}" style="color:${d.snow > 0 ? '#e0f2fe' : '#64748b'}; font-weight:${d.snow > 0 ? '700' : '400'};">${d.snow > 0 ? d.snow.toFixed(1) + ' cm' : '-'}</td>`).join('');
+      const rowPrecipProb = filtered.map(d => {
+        const pop = d.precipProb || 0;
+        const color = pop >= 75 ? '#38bdf8' : (pop >= 45 ? '#7dd3fc' : (pop > 0 ? '#94a3b8' : '#64748b'));
+        const weight = pop >= 45 ? '700' : '400';
+        return `<td class="${d.isNight ? 'mg-night' : 'mg-day'}" style="color:${color}; font-weight:${weight};">${pop > 0 ? pop + '%' : '-'}</td>`;
+      }).join('');
       const rowFl = filtered.map(d => `<td class="${d.isNight ? 'mg-night' : 'mg-day'}" style="color:#94a3b8;">${d.fl} μ.</td>`).join('');
       const rowProb = filtered.map(d => `<td class="${d.isNight ? 'mg-night' : 'mg-day'}" style="color:${d.prob >= 80 ? '#34d399' : '#fbbf24'};">${d.prob}%</td>`).join('');
 
@@ -3010,12 +3083,13 @@
         <tr><td class="mg-sticky-col">🥶 Αίσθηση Ψύχους (°C)</td>${rowChill}</tr>
         <tr><td class="mg-sticky-col">🌡️ Υγρό Θερμ. Tw (°C)</td>${rowWetBulb}</tr>
         <tr><td class="mg-sticky-col">💧 Σημείο Δρόσου (°C)</td>${rowDew}</tr>
-        <tr><td class="mg-sticky-col">💦 Υγρασία (%)</td>${rowHum}</tr>
+        <tr><td class="mg-sticky-col" style="color:#22d3ee;">💦 Υγρασία (%)</td>${rowHum}</tr>
         <tr><td class="mg-sticky-col">🧭 Διεύθυνση Ανέμου</td>${rowWind}</tr>
         <tr><td class="mg-sticky-col">💨 Άνεμος / Ριπή (km/h)</td>${rowWindSpd}</tr>
         <tr><td class="mg-sticky-col" style="color:#fde047;">⏲️ Πίεση (hPa)</td>${rowPress}</tr>
         <tr><td class="mg-sticky-col">🌧️ Υετός (mm/h)</td>${rowPrecip}</tr>
         <tr><td class="mg-sticky-col">❄️ Νέο Χιόνι (cm)</td>${rowSnow}</tr>
+        <tr><td class="mg-sticky-col" style="color:#7dd3fc;">☔ Πιθαν. Υετού / Χιονιού</td>${rowPrecipProb}</tr>
         <tr><td class="mg-sticky-col">🏔️ Επίπεδο Παγοποίησης</td>${rowFl}</tr>
         <tr><td class="mg-sticky-col">🎯 Βεβαιότητα Σύνθ.</td>${rowProb}</tr>
       `;
@@ -3078,6 +3152,20 @@
               order: 4
             },
             {
+              label: 'Υγρασία (%)',
+              data: filtered.map(d => d.hum),
+              yAxisID: 'yHum',
+              borderColor: 'rgba(34, 211, 238, 0.72)',
+              backgroundColor: 'rgba(34, 211, 238, 0.08)',
+              fill: true,
+              borderDash: [4, 2],
+              borderWidth: 1.6,
+              tension: 0.35,
+              pointRadius: 1.5,
+              pointBackgroundColor: '#22d3ee',
+              order: 7
+            },
+            {
               label: 'Πίεση (hPa)',
               data: pressValues,
               yAxisID: 'yPressure',
@@ -3134,6 +3222,9 @@
                   if (ctx.dataset.yAxisID === 'ySnow') {
                     return ` ❄️ Νέο Χιόνι: ${val.toFixed(1)} cm`;
                   }
+                  if (ctx.dataset.yAxisID === 'yHum') {
+                    return ` 💦 Υγρασία: ${Math.round(val)}%`;
+                  }
                   return ` ${ctx.dataset.label}: ${val.toFixed(1)}°C`;
                 }
               }
@@ -3154,6 +3245,14 @@
                 color: (ctx) => ctx.tick && ctx.tick.value === 0 ? 'rgba(239, 68, 68, 0.75)' : 'rgba(51, 65, 85, 0.35)',
                 lineWidth: (ctx) => ctx.tick && ctx.tick.value === 0 ? 1.8 : 1
               }
+            },
+            yHum: {
+              type: 'linear',
+              position: 'right',
+              display: false,
+              min: 0,
+              max: 100,
+              grid: { drawOnChartArea: false }
             },
             ySnow: {
               type: 'linear',
@@ -3484,7 +3583,13 @@
 
         for (let hrs = 3; hrs <= 24; hrs += 3) {
           const item = hourlySeries[hrs];
-          const probClass = item.prob >= 85 ? 'prob-high' : (item.prob >= 72 ? 'prob-med' : 'prob-low');
+          const hasPrecipSignal = (item.precip > 0 || item.snow > 0 || (item.precipProb || 0) >= 35);
+          const badgeVal = hasPrecipSignal ? item.precipProb : item.prob;
+          const badgeLabel = hasPrecipSignal ? `Πιθαν. Φαιν.: ${badgeVal}%` : `Βεβαιότ.: ${badgeVal}%`;
+          const badgeTitle = hasPrecipSignal
+            ? "Πιθανότητα εκδήλωσης υετού / χιονιού στη Σαμαρίνα"
+            : "Βεβαιότητα σύνθεσης ISAMAR38 + 65% ICON + 35% ECMWF";
+          const probClass = badgeVal >= 80 ? 'prob-high' : (badgeVal >= 60 ? 'prob-med' : 'prob-low');
 
           grid.innerHTML += `
             <div class="f-card">
@@ -3492,7 +3597,7 @@
               <div class="f-icon">${item.icon}</div>
               <div class="f-temp">${item.temp.toFixed(1)}°C</div>
               <div class="f-snow">${item.snow > 0 ? 'Χιόνι: ' + item.snow + 'cm' : (item.precip > 0 ? 'Υετός: ' + item.precip + 'mm' : 'Ξηρό')}</div>
-              <div class="f-prob ${probClass}" title="Βεβαιότητα σύνθεσης ISAMAR38 + 65% ICON + 35% ECMWF">Βεβαιότ.: ${item.prob}%</div>
+              <div class="f-prob ${probClass}" title="${badgeTitle}">${badgeLabel}</div>
             </div>
           `;
         }
