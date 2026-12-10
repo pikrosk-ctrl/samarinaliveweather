@@ -1005,7 +1005,7 @@
         </div>
       </div>
       <div class="cam-wrapper">
-        <img id="liveCamImg" class="cam-img" src="https://www.forecastweather.gr/images/photo_camera/photo_303.jpg" alt="Κάμερα Σαμαρίνα Βουνό">
+        <img id="liveCamImg" class="cam-img" referrerpolicy="no-referrer" src="https://www.forecastweather.gr/images/photo_camera/photo_303.jpg" alt="Κάμερα Σαμαρίνα Βουνό">
       </div>
     </div>
 
@@ -1456,7 +1456,7 @@
     }
 
     /* ============================================================
-       ΔΙΑΧΕΙΡΙΣΗ LIVE ΚΑΜΕΡΩΝ (ΒΟΥΝΟ / ΧΩΡΙΟ + ΕΛΕΓΧΟΣ ΠΑΓΩΜΑΤΟΣ)
+       ΔΙΑΧΕΙΡΙΣΗ LIVE ΚΑΜΕΡΩΝ (ΒΟΥΝΟ / ΧΩΡΙΟ + ΠΑΡΑΚΑΜΨΗ HOTLINKING)
        ============================================================ */
     const CAMS = {
       vouno: {
@@ -1477,7 +1477,21 @@
       const img = document.getElementById('liveCamImg');
       if (!img) return;
       const baseUrl = CAMS[activeCamKey].url;
-      img.src = `${baseUrl}?v=${Date.now()}`;
+      const nextUrl = `${baseUrl}?v=${Date.now()}`;
+
+      const loader = new Image();
+      loader.referrerPolicy = 'no-referrer';
+      loader.onload = () => {
+        img.referrerPolicy = 'no-referrer';
+        img.src = nextUrl;
+      };
+      loader.onerror = () => {
+        if (!img.src || img.src.indexOf('forecastweather.gr') === -1) {
+          img.referrerPolicy = 'no-referrer';
+          img.src = baseUrl;
+        }
+      };
+      loader.src = nextUrl;
     }
 
     function switchCam(key) {
@@ -1489,6 +1503,11 @@
       document.getElementById('camTitleLabel').innerText = CAMS[key].title;
       document.getElementById('btnCamVouno').classList.toggle('active', key === 'vouno');
       document.getElementById('btnCamChorio').classList.toggle('active', key === 'chorio');
+      const img = document.getElementById('liveCamImg');
+      if (img) {
+        img.referrerPolicy = 'no-referrer';
+        img.src = `${CAMS[key].url}?v=${Date.now()}`;
+      }
       refreshLiveCam();
     }
 
@@ -3999,10 +4018,11 @@
           const popVal = winSlots.length ? Math.max(...winSlots.map(x => x.precipProb || 0)) : (item.precipProb || 0);
           const hasFog = winSlots.some(x => x.isFog);
 
-          let iconTxt = item.icon || '❄️';
-          if (snowVal > 0 && !iconTxt.includes('❄️')) iconTxt = hasFog ? '❄️🌫️' : '❄️';
-          else if (precipVal > 0 && snowVal === 0 && !iconTxt.includes('🌧️')) iconTxt = hasFog ? '🌧️🌫️' : '🌧️';
-          else if (hasFog && !iconTxt.includes('🌫️') && precipVal === 0 && snowVal === 0) iconTxt = '🌫️';
+          // Ένα καθαρό εικονίδιο δίπλα στη θερμοκρασία ώστε να μην ακουμπάει ποτέ στους αριθμούς
+          let iconTxt = (item.icon || '❄️').replace('🌫️', '') || '🌫️';
+          if (snowVal > 0) iconTxt = '❄️';
+          else if (precipVal > 0) iconTxt = '🌧️';
+          else if (hasFog) iconTxt = '🌫️';
 
           const tTxt = typeof item.temp === 'number' ? `${item.temp.toFixed(1)}°` : '--°';
 
@@ -4010,23 +4030,25 @@
           ctx.font = 'bold 21px "Segoe UI", system-ui, sans-serif';
           ctx.fillText(hrTxt, bx + 20, 754);
 
-          ctx.font = iconTxt.length > 2 ? '36px "Segoe UI", system-ui, sans-serif' : '44px "Segoe UI", system-ui, sans-serif';
-          ctx.fillText(iconTxt, bx + 18, 814);
+          ctx.font = '44px "Segoe UI", system-ui, sans-serif';
+          ctx.fillText(iconTxt, bx + 20, 814);
 
           ctx.fillStyle = '#ffffff';
           ctx.font = 'bold 34px "Segoe UI", system-ui, sans-serif';
-          ctx.fillText(tTxt, bx + 102, 812);
+          ctx.fillText(tTxt, bx + 94, 812);
 
           ctx.fillStyle = '#38bdf8';
           ctx.font = 'bold 20px "Segoe UI", system-ui, sans-serif';
-          let precipLine = hasFog ? '🌫️ Ομίχλη' : '☀️ Ξηρό';
-          if (snowVal > 0) precipLine = `❄️ Χιόνι: ${snowVal.toFixed(1)} cm`;
-          else if (precipVal > 0) precipLine = `🌧️ Υετός: ${precipVal.toFixed(1)} mm`;
+          let precipLine = hasFog ? '🌫️ Ομίχλη' : (item.isNight ? '🌙 Ξηρό' : '☀️ Ξηρό');
+          if (snowVal > 0) precipLine = `❄️ ${snowVal.toFixed(1)} cm${hasFog ? ' • 🌫️' : ''}`;
+          else if (precipVal > 0) precipLine = `🌧️ ${precipVal.toFixed(1)} mm${hasFog ? ' • 🌫️' : ''}`;
           ctx.fillText(precipLine, bx + 20, 868, 185);
 
-          ctx.fillStyle = popVal >= 60 ? '#34d399' : '#94a3b8';
+          const hasSignal = (precipVal > 0 || snowVal > 0 || popVal >= 35);
+          const badgeVal = hasSignal ? popVal : (item.prob || 85);
+          ctx.fillStyle = badgeVal >= 60 ? '#34d399' : '#94a3b8';
           ctx.font = 'bold 19px "Segoe UI", system-ui, sans-serif';
-          ctx.fillText(popVal > 0 ? `Πιθαν. φαιν.: ${popVal}%` : `Βεβαιότ.: ${item.prob || 85}%`, bx + 20, 908);
+          ctx.fillText(hasSignal ? `Πιθαν. φαιν.: ${badgeVal}%` : `Βεβαιότ.: ${badgeVal}%`, bx + 20, 908);
         });
 
         // 6. Υποσέλιδο (Branding & Επαλήθευση 14 ημερών)
