@@ -256,7 +256,7 @@
     .f-time { font-size: 0.82rem; color: #94a3b8; font-weight: 600; }
     .f-icon { font-size: 1.35rem; margin: 2px 0; }
     .f-temp { font-size: 1.05rem; font-weight: bold; color: #38bdf8; }
-    .f-snow { font-size: 0.74rem; color: #bae6fd; margin-top: 2px; }
+    .f-snow { font-size: 0.72rem; color: #bae6fd; margin-top: 2px; white-space: nowrap; }
     .f-prob {
       display: inline-block;
       margin-top: 4px;
@@ -2827,34 +2827,40 @@
       const modelDir = avgAngles([iconH?.dir, ecmwfH?.dir], localDir);
       const predDir = avgAngles([localDir, modelDir], localDir);
 
-      // Τοπική εκτίμηση υετού σταθμού
+      // Τοπική εκτίμηση υετού σταθμού (κλιμακωμένη στον πραγματικό ρυθμό, μόνο για τις πρώτες 6 ώρες)
       let precipScore = 0;
-      if (predPress <= 1004) precipScore += 40;
-      else if (predPress <= 1010) precipScore += 25;
-      else if (predPress <= 1015) precipScore += 10;
+      if (predPress <= 1004) precipScore += 35;
+      else if (predPress <= 1010) precipScore += 20;
+      else if (predPress <= 1015) precipScore += 8;
       else if (predPress >= 1022) precipScore -= 30;
 
-      if (station.trend <= -2.5) precipScore += 35;
-      else if (station.trend <= -1.2) precipScore += 20;
-      else if (station.trend <= -0.5) precipScore += 8;
+      if (station.trend <= -2.5) precipScore += 25;
+      else if (station.trend <= -1.2) precipScore += 14;
+      else if (station.trend <= -0.5) precipScore += 6;
       else if (station.trend >= 1.2) precipScore -= 25;
 
       const currentSpread = predT - predDew;
-      if (currentSpread <= 1.5) precipScore += 25;
-      else if (currentSpread <= 3.0) precipScore += 12;
+      if (currentSpread <= 1.5) precipScore += 18;
+      else if (currentSpread <= 3.0) precipScore += 8;
       else if (currentSpread > 5.5) precipScore -= 25;
 
-      if (isSoutherly || (predDir >= 250 && predDir <= 300)) precipScore += 10;
-      if (station.rate > 0) precipScore += 45;
-      else if (station.hum < 75 && hrs <= 6) precipScore -= 30;
+      if (isSoutherly || (predDir >= 250 && predDir <= 300)) precipScore += 8;
+      if (station.rate > 0 && hrs <= 3) {
+        precipScore += Math.min(30, Math.round(10 + station.rate * 10));
+      } else if (station.hum < 75 && hrs <= 6) {
+        precipScore -= 30;
+      }
 
-      const timeDecay = Math.max(0.75, 1 - (hrs / 120));
+      const timeDecay = Math.max(0.70, 1 - (hrs / 72));
       precipScore = Math.round(precipScore * timeDecay);
 
       let localPrecip = 0;
-      if (precipScore >= 50 || (station.rate > 0 && hrs <= 3)) {
-        const basePr = precipScore >= 50 ? ((precipScore - 40) * 0.07) : 0.2;
-        localPrecip = Number(Math.max(basePr, (station.rate || 0) * 0.5).toFixed(1));
+      if (hrs <= 3 && station.rate > 0) {
+        // Δέσιμο με τον πραγματικό ρυθμό του σταθμού (ώστε 0.25 mm/h να μη γίνεται 4–5 mm/h)
+        const rateDecay = Math.max(0.35, 1 - (hrs * 0.20));
+        localPrecip = Number(Math.min(station.rate * 1.6, Math.max(station.rate * rateDecay, (precipScore - 45) * 0.02)).toFixed(1));
+      } else if (hrs <= 6 && precipScore >= 55) {
+        localPrecip = Number(Math.min(1.5, (precipScore - 50) * 0.03).toFixed(1));
       }
 
       // Ορογραφικός υετός μοντέλων Πίνδου (δεμένος με τον άνεμο)
@@ -2864,13 +2870,18 @@
         modelDir, rawModelT, modelDew, modelWind, effStationWind, station.rate
       );
       const wPrecipStation = (station.rate > 0 && hrs <= 3)
-        ? 0.75
-        : (hrs <= 3 ? 0.30 : (hrs <= 6 ? 0.18 : (hrs <= 24 ? 0.10 : 0.05)));
+        ? 0.45
+        : (hrs <= 3 ? 0.20 : (hrs <= 6 ? 0.12 : 0.00));
       const wPrecipModel = 1 - wPrecipStation;
 
       let predPr = 0;
       if (orogModelPrecip !== null) {
-        predPr = Number(((localPrecip * wPrecipStation) + (orogModelPrecip * wPrecipModel)).toFixed(1));
+        // Μετά τις +6h (ή όταν τα μοντέλα δίνουν 0 mm μετά τις +3h), ο σταθμός δεν προσθέτει φανταστικό υετό
+        if (hrs > 6 || (orogModelPrecip < 0.05 && hrs > 3)) {
+          predPr = Number(orogModelPrecip.toFixed(1));
+        } else {
+          predPr = Number(((localPrecip * wPrecipStation) + (orogModelPrecip * wPrecipModel)).toFixed(1));
+        }
         if (predPr < 0.1) predPr = 0;
       } else {
         predPr = localPrecip;
@@ -3617,20 +3628,25 @@
               stPrecip = Number((rate || 0).toFixed(1));
             } else {
               let pScore = 0;
-              if (stPress <= 1004) pScore += 40;
-              else if (stPress <= 1010) pScore += 25;
-              else if (stPress <= 1015) pScore += 10;
-              if (trend <= -2.5) pScore += 35;
-              else if (trend <= -1.2) pScore += 20;
-              else if (trend <= -0.5) pScore += 8;
-              if ((stTemp - stDew) <= 1.5) pScore += 25;
-              else if ((stTemp - stDew) <= 3.0) pScore += 12;
-              if (isSoutherlyNow || (dir >= 250 && dir <= 300)) pScore += 10;
+              if (stPress <= 1004) pScore += 35;
+              else if (stPress <= 1010) pScore += 20;
+              else if (stPress <= 1015) pScore += 8;
+              if (trend <= -2.5) pScore += 25;
+              else if (trend <= -1.2) pScore += 14;
+              else if (trend <= -0.5) pScore += 6;
+              if ((stTemp - stDew) <= 1.5) pScore += 18;
+              else if ((stTemp - stDew) <= 3.0) pScore += 8;
+              if (isSoutherlyNow || (dir >= 250 && dir <= 300)) pScore += 8;
+              if (rate > 0 && h <= 3) pScore += Math.min(30, Math.round(10 + rate * 10));
 
-              if (pScore >= 50) {
-                stPrecip = Number(((pScore - 40) * 0.07).toFixed(1));
-              } else if (rate > 0 && h <= 3) {
-                stPrecip = Number((rate * Math.max(0.2, 1 - h * 0.25)).toFixed(1));
+              const tDecay = Math.max(0.70, 1 - (h / 72));
+              pScore = Math.round(pScore * tDecay);
+
+              if (h <= 3 && rate > 0) {
+                const rateDecay = Math.max(0.35, 1 - (h * 0.20));
+                stPrecip = Number(Math.min(rate * 1.6, Math.max(rate * rateDecay, (pScore - 45) * 0.02)).toFixed(1));
+              } else if (h <= 6 && pScore >= 55) {
+                stPrecip = Number(Math.min(1.5, (pScore - 50) * 0.03).toFixed(1));
               }
             }
 
@@ -3710,11 +3726,11 @@
 
           let subLine = 'Ξηρό';
           if (winSnow > 0 && winPrecip > winSnow * 1.4) {
-            subLine = `Υετός: ${winPrecip}mm • ❄️ ${winSnow}cm`;
+            subLine = `${winPrecip}mm • ❄️ ${winSnow}cm`;
           } else if (winSnow > 0) {
-            subLine = `Χιόνι: ${winSnow}cm${winHasFog ? ' • 🌫️' : ''}`;
+            subLine = `Χιόνι: ${winSnow}cm${winHasFog ? ' 🌫️' : ''}`;
           } else if (winPrecip > 0) {
-            subLine = `Υετός: ${winPrecip}mm${winHasFog ? ' • 🌫️' : ''}`;
+            subLine = `Υετός: ${winPrecip}mm${winHasFog ? ' 🌫️' : ''}`;
           } else if (winHasFog) {
             subLine = '🌫️ Ομίχλη';
           }
