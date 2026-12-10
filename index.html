@@ -2561,14 +2561,33 @@
       return fallback;
     }
 
-    // Ορογραφικός υπολογισμός υετού Πίνδου / Σαμαρίνας (1.450μ.) — συγχρονισμένος με Apps Script
-    function calcOrographicPrecip(hrs, targetDate, iconHourly, ecmwfHourly, iconH, ecmwfH, modelDir, modelT, modelDew) {
-      const vals = [iconH?.precip, ecmwfH?.precip].filter(v => typeof v === 'number' && !isNaN(v));
-      if (vals.length === 0) return null;
+    // Καλιμπραρισμένο κατώφλι ομίχλης Σαμαρίνας (1.450μ.) βάσει ISAMAR38
+    function isFogCondition(spread, hum, wind, cloud = 100) {
+      return spread <= 1.2 && hum >= 92 && wind <= 10 && cloud >= 70;
+    }
 
-      const avgModelP = vals.reduce((a, b) => a + b, 0) / vals.length;
-      const maxModelP = Math.max(...vals);
-      let effectiveP = (avgModelP * 0.60) + (maxModelP * 0.40);
+    // Ορογραφικός υπολογισμός υετού Πίνδου / Σαμαρίνας δεμένος με τον πραγματικό άνεμο
+    function calcOrographicPrecip(hrs, targetDate, iconHourly, ecmwfHourly, iconH, ecmwfH, modelDir, modelT, modelDew, modelWind, stationWind, stationRate) {
+      const hasIcon = (typeof iconH?.precip === 'number' && !isNaN(iconH.precip));
+      const hasEcmwf = (typeof ecmwfH?.precip === 'number' && !isNaN(ecmwfH.precip));
+      if (!hasIcon && !hasEcmwf) return null;
+
+      // Βάση 65% ICON + 35% ECMWF (χωρίς υπερβολικό φούσκωμα από max σε άπνοια)
+      const baseModelP = weightedModelVal(iconH?.precip, ecmwfH?.precip, 0);
+      const maxModelP = Math.max(hasIcon ? iconH.precip : 0, hasEcmwf ? ecmwfH.precip : 0);
+
+      // Ενεργός άνεμος ανύψωσης: στις πρώτες 12h συνυπολογίζει τον πραγματικό άνεμο σταθμού
+      const safeModelWind = (typeof modelWind === 'number' && !isNaN(modelWind)) ? modelWind : 10;
+      const safeStationWind = (typeof stationWind === 'number' && !isNaN(stationWind)) ? stationWind : safeModelWind;
+      let effWind = safeModelWind;
+      if (hrs <= 6) {
+        effWind = (safeStationWind * 0.60) + (safeModelWind * 0.40);
+      } else if (hrs <= 12) {
+        effWind = (safeStationWind * 0.35) + (safeModelWind * 0.65);
+      }
+
+      const maxBlend = effWind >= 12 ? 0.22 : 0.08;
+      let effectiveP = (baseModelP * (1 - maxBlend)) + (maxModelP * maxBlend);
 
       // Εξομάλυνση χρονικής υστέρησης μετώπου (±1h για +12h..+23h, ±2h για >=24h)
       if (hrs >= 12) {
@@ -2580,9 +2599,9 @@
           const slotDate = new Date(targetDate.getTime() + offset * 3600 * 1000);
           const sIcon = getModelHourAt(iconHourly, slotDate);
           const sEcmwf = getModelHourAt(ecmwfHourly, slotDate);
-          const sVals = [sIcon?.precip, sEcmwf?.precip].filter(v => typeof v === 'number' && !isNaN(v));
-          if (sVals.length > 0) {
-            const slotP = sVals.reduce((a, b) => a + b, 0) / sVals.length;
+          if ((typeof sIcon?.precip === 'number' && !isNaN(sIcon.precip)) ||
+              (typeof sEcmwf?.precip === 'number' && !isNaN(sEcmwf.precip))) {
+            const slotP = weightedModelVal(sIcon?.precip, sEcmwf?.precip, 0);
             winSum += slotP;
             if (slotP > winMax) winMax = slotP;
             winCount++;
@@ -2590,29 +2609,37 @@
         }
         if (winCount > 0) {
           const winAvg = winSum / winCount;
-          const phaseBlend = (winAvg * 0.65) + (winMax * 0.35);
+          const phaseBlend = (winAvg * 0.72) + (winMax * 0.28);
           effectiveP = Math.max(effectiveP, phaseBlend * 0.85);
         }
       }
 
-      // Ορογραφικός πολλαπλασιαστής Πίνδου ανά διεύθυνση ανέμου
+      // Ορογραφικός πολλαπλασιαστής Πίνδου: μηδενική ενίσχυση κάτω από 6 km/h, πλήρης από 22 km/h+
       const dir = (typeof modelDir === 'number' && !isNaN(modelDir)) ? modelDir : 200;
       const spread = Math.max(0, modelT - modelDew);
+      const windFactor = Math.max(0, Math.min(1, (effWind - 6) / 16));
 
       let orographicMult = 1.0;
       if (hrs >= 6) {
         if (dir >= 125 && dir <= 255) {
-          orographicMult = spread <= 2.0 ? 1.65 : 1.45;
+          const boost = spread <= 2.0 ? 0.45 : 0.30;
+          orographicMult = 1.0 + (boost * windFactor);
         } else if (dir > 255 && dir <= 300) {
-          orographicMult = spread <= 2.0 ? 1.35 : 1.20;
+          const boost = spread <= 2.0 ? 0.25 : 0.15;
+          orographicMult = 1.0 + (boost * windFactor);
         } else if (dir >= 315 || dir <= 55) {
           orographicMult = 0.90;
         }
       }
 
-      // Κατώφλι ευαισθησίας (drizzle threshold) με κορεσμένο νοτιά
-      if (effectiveP >= 0.05 && effectiveP < 0.25 && dir >= 125 && dir <= 265 && spread <= 1.8) {
-        effectiveP = Math.max(effectiveP, 0.20);
+      // Φρένο σε άπνοια (<5 km/h) όταν δεν υπάρχει ενεργή καταγραφή υετού στον σταθμό
+      if (hrs <= 12 && effWind < 5 && (!stationRate || stationRate === 0)) {
+        orographicMult *= 0.80;
+      }
+
+      // Κατώφλι ευαισθησίας (drizzle) μόνο με ενεργό κορεσμένο νοτιά (>=8 km/h)
+      if (effectiveP >= 0.05 && effectiveP < 0.22 && dir >= 125 && dir <= 265 && spread <= 1.8 && effWind >= 8) {
+        effectiveP = Math.max(effectiveP, 0.18);
       }
 
       return effectiveP * orographicMult;
@@ -2626,14 +2653,12 @@
       const hasEcmwfP = ecmwfP >= 0.05;
       const activeSignal = (predPr > 0 || stepSnowCm > 0 || hasIconP || hasEcmwfP);
 
-      // Όταν δεν υπάρχει ένδειξη φαινομένου, κρατάμε χαμηλή υπολειπόμενη πιθανότητα μόνο αν είναι κορεσμένο με νοτιά
       if (!activeSignal) {
         if (predHum >= 93 && currentSpread <= 1.2 && predDir >= 125 && predDir <= 265) return 15;
         if (predHum >= 88 && currentSpread <= 2.0) return 10;
         return 0;
       }
 
-      // 1. Βάση από την ένταση υετού / χιονιού
       const effAmount = Math.max(predPr, stepSnowCm * 0.85, (iconP * 0.65 + ecmwfP * 0.35));
       let pop = 36;
       if (effAmount >= 1.5) pop = 68;
@@ -2641,18 +2666,11 @@
       else if (effAmount >= 0.3) pop = 50;
       else if (effAmount >= 0.1) pop = 42;
 
-      // 2. Συμφωνία μοντέλων (ICON + ECMWF)
-      if (hasIconP && hasEcmwfP) {
-        pop += 18;
-      } else if (hasEcmwfP && !hasIconP) {
-        pop += 6;
-      } else if (hasIconP && !hasEcmwfP) {
-        pop += 8;
-      } else {
-        pop -= 4;
-      }
+      if (hasIconP && hasEcmwfP) pop += 18;
+      else if (hasEcmwfP && !hasIconP) pop += 6;
+      else if (hasIconP && !hasEcmwfP) pop += 8;
+      else pop -= 4;
 
-      // 3. Φυσική υποστήριξη Πίνδου (Υγρασία, Spread, Ορογραφικό ρεύμα, Τάση πίεσης)
       if (predHum >= 92) pop += 10;
       else if (predHum >= 85) pop += 6;
       else if (predHum < 72) pop -= 10;
@@ -2664,7 +2682,6 @@
       if (predDir >= 125 && predDir <= 275) pop += 5;
       if (stationTrend <= -1.2 && hrs <= 18) pop += 4;
 
-      // 4. Χρονική απόσβεση ανά ορίζοντα πρόγνωσης
       const timePenalty = Math.min(18, hrs * 0.32);
       pop -= timePenalty;
 
@@ -2689,14 +2706,15 @@
         const effGust0 = isFrozen0 ? Math.max(effWind0, Math.round(modelGust0)) : Math.round(station.gust);
         const effChill0 = isFrozen0 ? calcWindChill(station.temp, effWind0) : Number(station.chill.toFixed(1));
         const spread0 = Math.max(0, station.temp - station.dew);
+        const isFog0 = isFogCondition(spread0, station.hum, effWind0, 100);
         const pop0 = (p0 > 0 || s0 > 0)
           ? 100
           : calcPrecipProbability(0, 0, 0, Math.round(station.hum), spread0, station.dir, station.trend, iconH, ecmwfH);
 
         let icon0 = isNight ? '🌙' : '🌤️';
-        if (s0 > 0 || (p0 > 0 && tw0 <= 0.8)) icon0 = '❄️';
-        else if (p0 > 0) icon0 = '🌧️';
-        else if ((station.temp - station.dew) <= 1.5 && station.hum >= 90 && effWind0 < 8) icon0 = '🌫️';
+        if (s0 > 0 || (p0 > 0 && tw0 <= 0.8)) icon0 = isFog0 ? '❄️🌫️' : '❄️';
+        else if (p0 > 0) icon0 = isFog0 ? '🌧️🌫️' : '🌧️';
+        else if (isFog0) icon0 = '🌫️';
         else if (station.temp <= 0) icon0 = '🥶';
         else if (cloud0 >= 65 || station.press < 1012) icon0 = '⛅';
 
@@ -2704,6 +2722,7 @@
           hrs: 0,
           time: now.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' }),
           isNight,
+          isFog: isFog0,
           icon: icon0,
           temp: Number(station.temp.toFixed(1)),
           chill: effChill0,
@@ -2724,7 +2743,7 @@
         };
       }
 
-      // Νέα ομαλή φθίνουσα καμπύλη βάρους σταθμού: +3h=0.65, +6h=0.25, +12h=0.08, +24h=0.00
+      // Φθίνουσα καμπύλη βάρους σταθμού: +3h=0.65, +6h=0.25, +12h=0.08, +24h=0.00
       let baseStationW;
       if (hrs <= 3) baseStationW = 0.85 - (hrs / 3) * 0.20;
       else if (hrs <= 6) baseStationW = 0.65 - ((hrs - 3) / 3) * 0.40;
@@ -2732,8 +2751,21 @@
       else if (hrs <= 24) baseStationW = 0.08 * (1 - (hrs - 12) / 12);
       else baseStationW = 0.00;
 
+      const modelCloudVals = [iconH?.cloud, ecmwfH?.cloud].filter(v => typeof v === 'number' && !isNaN(v));
+      const modelCloud = modelCloudVals.length > 0 ? modelCloudVals.reduce((a, b) => a + b, 0) / modelCloudVals.length : 50;
+
+      const rawBias = (typeof station.modelTempNow === 'number' && !isNaN(station.modelTempNow))
+        ? (station.temp - station.modelTempNow)
+        : 0;
+      const isNowDaytime = (currentHour >= 10 && currentHour <= 16.5);
+      const crossesIntoEvening = (isNowDaytime && (targetHour >= 17 || targetHour < 7));
+
       const mosAdjust = (mosState.ready && hrs <= 12) ? mosState.stationWeightBias * Math.max(0, 1 - hrs / 12) : 0;
-      const stationWeight = Math.max(0, Math.min(0.85, baseStationW + mosAdjust));
+      let stationWeight = Math.max(0, Math.min(0.85, baseStationW + mosAdjust));
+      // Όταν υπάρχει μεσημεριανή υπερθέρμανση στον σταθμό, μειώνουμε το βάρος του μετά τη δύση
+      if (rawBias > 1.2 && crossesIntoEvening) {
+        stationWeight *= 0.60;
+      }
       const modelWeight = 1 - stationWeight;
 
       const spread = Math.max(0, station.temp - station.dew);
@@ -2750,12 +2782,15 @@
       const pressTempDelta = station.trend * 0.20 * (Math.min(hrs, 12) / 12);
       const localT = station.temp + diurnalDelta + advectionDelta + pressTempDelta;
 
-      // 65% ICON + 35% ECMWF με ήπιο bias που μηδενίζεται στις +9h
+      // 65% ICON + 35% ECMWF με κόφτη & ταχύτερη απόσβεση στο θετικό μεσημεριανό bias
       const rawModelT = weightedModelVal(iconH?.temp, ecmwfH?.temp, localT);
-      const initialBias = (typeof station.modelTempNow === 'number' && !isNaN(station.modelTempNow))
-        ? Math.max(-3.0, Math.min(3.0, station.temp - station.modelTempNow))
-        : 0;
-      const decayedBias = initialBias * Math.max(0, 1 - (hrs / 9));
+      const maxPosBias = isNowDaytime ? 1.8 : 2.5;
+      const initialBias = Math.max(-2.8, Math.min(maxPosBias, rawBias));
+      const biasHorizon = initialBias > 0 ? 6 : 9;
+      let decayedBias = initialBias * Math.max(0, 1 - (hrs / biasHorizon));
+      if (initialBias > 0 && crossesIntoEvening) {
+        decayedBias *= (modelCloud < 45 ? 0.15 : 0.35);
+      }
       const correctedModelT = rawModelT + decayedBias;
       const predT = Number((localT * stationWeight + correctedModelT * modelWeight).toFixed(1));
 
@@ -2792,9 +2827,6 @@
       const modelDir = avgAngles([iconH?.dir, ecmwfH?.dir], localDir);
       const predDir = avgAngles([localDir, modelDir], localDir);
 
-      const modelCloudVals = [iconH?.cloud, ecmwfH?.cloud].filter(v => typeof v === 'number' && !isNaN(v));
-      const modelCloud = modelCloudVals.length > 0 ? modelCloudVals.reduce((a, b) => a + b, 0) / modelCloudVals.length : 50;
-
       // Τοπική εκτίμηση υετού σταθμού
       let precipScore = 0;
       if (predPress <= 1004) precipScore += 40;
@@ -2825,8 +2857,12 @@
         localPrecip = Number(Math.max(basePr, (station.rate || 0) * 0.5).toFixed(1));
       }
 
-      // Ορογραφικός υετός μοντέλων Πίνδου (συγχρονισμένος με Apps Script)
-      const orogModelPrecip = calcOrographicPrecip(hrs, targetDate, iconHourly, ecmwfHourly, iconH, ecmwfH, modelDir, rawModelT, modelDew);
+      // Ορογραφικός υετός μοντέλων Πίνδου (δεμένος με τον άνεμο)
+      const effStationWind = isFrozenAnemometer ? modelWind : station.wind;
+      const orogModelPrecip = calcOrographicPrecip(
+        hrs, targetDate, iconHourly, ecmwfHourly, iconH, ecmwfH,
+        modelDir, rawModelT, modelDew, modelWind, effStationWind, station.rate
+      );
       const wPrecipStation = (station.rate > 0 && hrs <= 3)
         ? 0.75
         : (hrs <= 3 ? 0.30 : (hrs <= 6 ? 0.18 : (hrs <= 24 ? 0.10 : 0.05)));
@@ -2852,6 +2888,7 @@
       }
 
       const precipProb = calcPrecipProbability(hrs, predPr, stepSnowCm, predHum, currentSpread, predDir, station.trend, iconH, ecmwfH);
+      const isFog = isFogCondition(currentSpread, predHum, predWind, modelCloud);
 
       const modelsAgree = (iconH && ecmwfH) ? (Math.abs(iconH.temp - ecmwfH.temp) < 2.5) : false;
       let prob = (modelsAgree ? 94 : 88) - (hrs * 0.55);
@@ -2861,9 +2898,9 @@
       prob = Math.max(55, Math.min(97, Math.round(prob)));
 
       let icon = isNight ? '🌙' : '🌤️';
-      if (stepSnowCm > 0 || (predPr > 0 && predTw <= 0.8)) icon = '❄️';
-      else if (predPr > 0) icon = '🌧️';
-      else if (currentSpread <= 1.5 && predHum >= 90 && predWind < 8) icon = '🌫️';
+      if (stepSnowCm > 0 || (predPr > 0 && predTw <= 0.8)) icon = isFog ? '❄️🌫️' : '❄️';
+      else if (predPr > 0) icon = isFog ? '🌧️🌫️' : '🌧️';
+      else if (isFog) icon = '🌫️';
       else if (predT <= 0) icon = '🥶';
       else if (modelCloud >= 65 || predPress < 1012) icon = '⛅';
 
@@ -2871,6 +2908,7 @@
         hrs,
         time: targetDate.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' }),
         isNight,
+        isFog,
         icon,
         temp: predT,
         chill: calcWindChill(predT, predWind),
@@ -2966,7 +3004,10 @@
         let minT = Infinity;
         let maxT = -Infinity;
         let sumPrecip = 0;
+        let sumRainOnly = 0;
+        let sumSnowPrecip = 0;
         let sumSnow = 0;
+        let fogHours = 0;
         let maxGust = 0;
         let maxCloud = 0;
         let maxPop = 0;
@@ -2990,6 +3031,9 @@
           if (pred.temp > maxT) maxT = pred.temp;
           sumPrecip += pred.precip;
           sumSnow += pred.snow;
+          if (pred.snow > 0) sumSnowPrecip += pred.precip;
+          else if (pred.precip > 0) sumRainOnly += pred.precip;
+          if (pred.isFog) fogHours++;
           if (pred.gust > maxGust) maxGust = pred.gust;
           if (pred.cloud > maxCloud) maxCloud = pred.cloud;
           if (pred.precipProb > maxPop) maxPop = pred.precipProb;
@@ -3001,15 +3045,20 @@
 
         totalSnow3d += sumSnow;
         const hasSnow = sumSnow >= 0.3;
+        const rainDominates = (sumRainOnly >= 1.5 && sumRainOnly > sumSnowPrecip * 1.4);
+        const hasFog = fogHours >= 3;
 
         let icon = '☀️';
         let desc = 'Αίθριος καιρός';
-        if (sumSnow >= 15.0) {
+        if (sumSnow >= 15.0 && !rainDominates) {
           icon = '❄️';
           desc = 'Πυκνή χιονόπτωση';
-        } else if (sumSnow >= 3.0) {
+        } else if (sumSnow >= 3.0 && !rainDominates) {
           icon = '❄️';
           desc = maxT > 1.5 ? 'Χιονόπτωση / Χιονόνερο' : 'Χιονόπτωση';
+        } else if (hasSnow && rainDominates) {
+          icon = sumSnow >= 2.0 ? '🌨️' : '🌧️';
+          desc = sumPrecip >= 10 ? 'Βροχές & παροδικό χιονόνερο' : 'Βροχή & πρόσκαιρο χιόνι';
         } else if (hasSnow) {
           icon = '🌨️';
           desc = 'Ασθενής χιονόπτωση / Χιονόνερο';
@@ -3022,22 +3071,33 @@
         } else if (sumPrecip >= 0.3) {
           icon = '🌦️';
           desc = 'Τοπικές βροχές';
+        } else if (hasFog) {
+          icon = '🌫️';
+          desc = 'Νεφώσεις & τοπικές ομίχλες';
         } else if (maxCloud >= 65) {
           icon = '⛅';
           desc = 'Νεφώσεις';
         }
 
-        const popSuffix = maxPop >= 20 ? ` (Πιθαν. ${maxPop}%)` : '';
-        const snowPeakText = snowHours.length > 0
-          ? `Ώρες χιονιού: ${snowHours[0]}–${snowHours[snowHours.length - 1]}`
-          : (sumPrecip >= 0.3 ? `Συνολικός υετός: ${sumPrecip.toFixed(1)} mm` : 'Χωρίς φαινόμενα');
+        if (hasFog && !desc.includes('ομίχλ')) {
+          desc += ' & ομίχλη';
+        }
 
-        const badgeHtml = hasSnow
-          ? `<div class="d-snow-badge">❄️ Χιόνι: ~${sumSnow.toFixed(1)} cm${popSuffix}</div>`
-          : `<div class="d-rain-badge">${sumPrecip >= 0.3 ? '🌧️ Βροχή: ' + sumPrecip.toFixed(1) + ' mm' + popSuffix : '☀️ Ξηρό'}</div>`;
+        const popSuffix = maxPop >= 20 ? ` (Πιθαν. ${maxPop}%)` : '';
+        const snowPeakText = (hasSnow && rainDominates)
+          ? `Υετός: ${sumPrecip.toFixed(1)} mm • Χιόνι: ${snowHours[0]}–${snowHours[snowHours.length - 1]}`
+          : (snowHours.length > 0
+            ? `Ώρες χιονιού: ${snowHours[0]}–${snowHours[snowHours.length - 1]}`
+            : (sumPrecip >= 0.3 ? `Συνολικός υετός: ${sumPrecip.toFixed(1)} mm` : 'Χωρίς φαινόμενα'));
+
+        const badgeHtml = (hasSnow && rainDominates)
+          ? `<div class="d-rain-badge">🌧️ Βροχή: ${sumRainOnly.toFixed(1)} mm • ❄️ ~${sumSnow.toFixed(1)} cm${popSuffix}</div>`
+          : (hasSnow
+            ? `<div class="d-snow-badge">❄️ Χιόνι: ~${sumSnow.toFixed(1)} cm${popSuffix}</div>`
+            : `<div class="d-rain-badge">${sumPrecip >= 0.3 ? '🌧️ Βροχή: ' + sumPrecip.toFixed(1) + ' mm' + popSuffix : '☀️ Ξηρό'}</div>`);
 
         cardsHtml += `
-          <div class="d-card ${hasSnow ? 'd-snow' : ''} ${selectedDayIdx === idx ? 'd-selected' : ''}" onclick="toggleDayDetail(${idx})">
+          <div class="d-card ${hasSnow && !rainDominates ? 'd-snow' : ''} ${selectedDayIdx === idx ? 'd-selected' : ''}" onclick="toggleDayDetail(${idx})">
             <div class="d-head">
               <span>${dayName}</span>
               <span class="d-date">${dateStr}</span>
@@ -3468,6 +3528,8 @@
         const dayNamesShort = ["Κυριακή", "Δευτέρα", "Τρίτη", "Τετάρτη", "Πέμπτη", "Παρασκευή", "Σάββατο"];
 
         let totalPrecip24 = 0;
+        let rainOnlyMm24 = 0;
+        let snowEquivMm24 = 0;
         let estSnowCm24 = 0;
         let runningCumSnow = 0;
         let minTemp24 = temp;
@@ -3501,6 +3563,8 @@
             if (hrs > 0) {
               totalPrecip24 += item.precip;
               estSnowCm24 += item.snow;
+              if (item.snow > 0) snowEquivMm24 += item.precip;
+              else if (item.precip > 0) rainOnlyMm24 += item.precip;
             }
             if (item.temp < minTemp24) minTemp24 = item.temp;
             if (item.chill < minChill24) minChill24 = item.chill;
@@ -3624,20 +3688,43 @@
 
         for (let hrs = 3; hrs <= 24; hrs += 3) {
           const item = hourlySeries[hrs];
-          const hasPrecipSignal = (item.precip > 0 || item.snow > 0 || (item.precipProb || 0) >= 35);
-          const badgeVal = hasPrecipSignal ? item.precipProb : item.prob;
+          // Αθροίζουμε όλο το 3ωρο (hrs-2, hrs-1, hrs) ώστε οι κάρτες να συμφωνούν με το 24ωρο
+          const winSlots = [hourlySeries[hrs - 2], hourlySeries[hrs - 1], item].filter(Boolean);
+          const winPrecip = Number(winSlots.reduce((s, x) => s + (x.precip || 0), 0).toFixed(1));
+          const winSnow = Number(winSlots.reduce((s, x) => s + (x.snow || 0), 0).toFixed(1));
+          const winMaxPop = Math.max(...winSlots.map(x => x.precipProb || 0));
+          const winHasFog = winSlots.some(x => x.isFog);
+
+          const hasPrecipSignal = (winPrecip > 0 || winSnow > 0 || winMaxPop >= 35);
+          const badgeVal = hasPrecipSignal ? winMaxPop : item.prob;
           const badgeLabel = hasPrecipSignal ? `Πιθαν. Φαιν.: ${badgeVal}%` : `Βεβαιότ.: ${badgeVal}%`;
           const badgeTitle = hasPrecipSignal
-            ? "Πιθανότητα εκδήλωσης υετού / χιονιού στη Σαμαρίνα"
+            ? "Πιθανότητα εκδήλωσης υετού / χιονιού στο 3ωρο"
             : "Βεβαιότητα σύνθεσης ISAMAR38 + 65% ICON + 35% ECMWF";
           const probClass = badgeVal >= 80 ? 'prob-high' : (badgeVal >= 60 ? 'prob-med' : 'prob-low');
+
+          let cardIcon = item.icon;
+          if (winSnow > 0 && !cardIcon.includes('❄️')) cardIcon = winHasFog ? '❄️🌫️' : '❄️';
+          else if (winPrecip > 0 && winSnow === 0 && !cardIcon.includes('🌧️')) cardIcon = winHasFog ? '🌧️🌫️' : '🌧️';
+          else if (winHasFog && !cardIcon.includes('🌫️') && winPrecip === 0 && winSnow === 0) cardIcon = '🌫️';
+
+          let subLine = 'Ξηρό';
+          if (winSnow > 0 && winPrecip > winSnow * 1.4) {
+            subLine = `Υετός: ${winPrecip}mm • ❄️ ${winSnow}cm`;
+          } else if (winSnow > 0) {
+            subLine = `Χιόνι: ${winSnow}cm${winHasFog ? ' • 🌫️' : ''}`;
+          } else if (winPrecip > 0) {
+            subLine = `Υετός: ${winPrecip}mm${winHasFog ? ' • 🌫️' : ''}`;
+          } else if (winHasFog) {
+            subLine = '🌫️ Ομίχλη';
+          }
 
           grid.innerHTML += `
             <div class="f-card">
               <div class="f-time">${item.time} (+${hrs}h)</div>
-              <div class="f-icon">${item.icon}</div>
+              <div class="f-icon">${cardIcon}</div>
               <div class="f-temp">${item.temp.toFixed(1)}°C</div>
-              <div class="f-snow">${item.snow > 0 ? 'Χιόνι: ' + item.snow + 'cm' : (item.precip > 0 ? 'Υετός: ' + item.precip + 'mm' : 'Ξηρό')}</div>
+              <div class="f-snow">${subLine}</div>
               <div class="f-prob ${probClass}" title="${badgeTitle}">${badgeLabel}</div>
             </div>
           `;
@@ -3646,15 +3733,23 @@
         requestAnimationFrame(updateAllScrollButtons);
 
         const isLiveSnowing = (rate > 0 && wetBulbNow <= 0.8 && hum >= 65 && spread <= 5.0);
+        const isLiveFog = isFogCondition(spread, hum, effectiveWindNow, 100);
+        const rainDominates24 = (rainOnlyMm24 >= 1.2 && rainOnlyMm24 > snowEquivMm24 * 1.3);
 
         const roadEl = document.getElementById('roadStatus');
         roadEl.className = 'alert-box';
         if (estSnowCm24 >= 2.0 || (isLiveSnowing && rate >= 0.5)) {
           roadEl.classList.add('road-danger');
-          roadEl.innerText = '⛓️ Δρόμος: Απαραίτητες αλυσίδες';
+          roadEl.innerText = isLiveFog ? '⛓️ Δρόμος: Αλυσίδες & Ομίχλη' : '⛓️ Δρόμος: Απαραίτητες αλυσίδες';
         } else if (temp <= 0.5 && (hum >= 80 || rain > 0 || totalPrecip24 > 0.5)) {
           roadEl.classList.add('road-danger');
-          roadEl.innerText = '🧊 Δρόμος: Υψηλός κίνδυνος πάγου';
+          roadEl.innerText = isLiveFog ? '🧊 Δρόμος: Πάγος & Ομίχλη' : '🧊 Δρόμος: Υψηλός κίνδυνος πάγου';
+        } else if (isLiveFog && (temp <= 2.5 || minTemp24 <= 0.5 || minChill24 <= -1.0)) {
+          roadEl.classList.add('road-warn');
+          roadEl.innerText = '🌫️ Δρόμος: Ομίχλη & πιθανός παγετός';
+        } else if (isLiveFog) {
+          roadEl.classList.add('road-warn');
+          roadEl.innerText = '🌫️ Δρόμος: Πυκνή ομίχλη / Χαμηλή ορατότητα';
         } else if (temp <= 2.5 || minTemp24 <= 0.5 || minChill24 <= -1.0) {
           roadEl.classList.add('road-warn');
           roadEl.innerText = '⚠️ Δρόμος: Πιθανός παγετός τη νύχτα';
@@ -3673,10 +3768,14 @@
           topAlert.classList.add('alert-snow');
           topAlert.innerText = `🚨 ΙΣΧΥΡΗ ΧΙΟΝΟΠΤΩΣΗ (24h: ~${estSnowCm24.toFixed(0)}cm)`;
           diagText = `🚨 <b>Ισχυρή χιονόπτωση (${modelsStatus}):</b> Ο σταθμός ISAMAR38 μετρά ${temp.toFixed(1)}°C (Υγρό Θερμ. Tw ${wetBulbNow.toFixed(1)}°C) και η σύνθεση με ICON/ECMWF εκτιμά νέο χιόνι ~${estSnowCm24.toFixed(1)} cm το επόμενο 24ωρο (ελάχ. ${minTemp24.toFixed(1)}°C).`;
-        } else if (estSnowCm24 >= 3.0) {
+        } else if (estSnowCm24 >= 3.0 && !rainDominates24) {
           topAlert.classList.add('alert-snow');
           topAlert.innerText = `❄️ ΧΙΟΝΟΠΤΩΣΗ (24h: ~${estSnowCm24.toFixed(1)}cm)`;
           diagText = `❄️ <b>Χιονόπτωση (${modelsStatus}):</b> Ο σταθμός ISAMAR38 μετρά ${temp.toFixed(1)}°C (Υγρό Θερμ. Tw ${wetBulbNow.toFixed(1)}°C) και η σύνθεση με ICON/ECMWF εκτιμά νέο χιόνι ~${estSnowCm24.toFixed(1)} cm το επόμενο 24ωρο (ελάχ. ${minTemp24.toFixed(1)}°C).`;
+        } else if (estSnowCm24 >= 0.5 && rainDominates24) {
+          topAlert.classList.add('alert-storm');
+          topAlert.innerText = `🌧️ ΒΡΟΧΗ & ΠΑΡΟΔΙΚΟ ΧΙΟΝΙ (24h)`;
+          diagText = `🌧️ <b>Βροχές με παροδικό χιονόνερο/χιόνι (${modelsStatus}):</b> Ο σταθμός ISAMAR38 μετρά ${temp.toFixed(1)}°C (Tw ${wetBulbNow.toFixed(1)}°C). Κυριαρχεί η βροχή (~${rainOnlyMm24.toFixed(1)} mm) με πιθανή πρόσκαιρη χιονόπτωση (~${estSnowCm24.toFixed(1)} cm) στις ψυχρότερες ώρες. ${minTemp24 <= 0.5 ? 'Προσοχή σε παγετό τη νύχτα (ελάχ. ' + minTemp24.toFixed(1) + '°C).' : ''}`;
         } else if (estSnowCm24 >= 0.5) {
           topAlert.classList.add('alert-snow');
           topAlert.innerText = `🌨️ ΑΣΘΕΝΗΣ ΧΙΟΝΟΠΤΩΣΗ (24h)`;
@@ -3697,9 +3796,9 @@
           topAlert.classList.add('alert-storm');
           topAlert.innerText = `🌦️ ΠΑΡΟΔΙΚΕΣ ΒΡΟΧΕΣ (24h)`;
           diagText = `🌦️ <b>Ασταθής καιρός με τοπικές βροχές (${modelsStatus}):</b> Ο σταθμός ISAMAR38 μετρά ${temp.toFixed(1)}°C και πίεση ${press.toFixed(1)} hPa, με ασθενή/παροδικό υετό ~${totalPrecip24.toFixed(1)} mm στη σύνθεση ICON & ECMWF. ${minTemp24 <= 0.5 ? 'Προσοχή σε παγετό τη νύχτα (ελάχ. ' + minTemp24.toFixed(1) + '°C).' : ''}`;
-        } else if (spread <= 1.5 && effectiveWindNow < 6 && hum >= 90) {
+        } else if (isLiveFog) {
           topAlert.innerText = `🌫️ ΟΜΙΧΛΗ / ΧΑΜΗΛΗ ΝΕΦΩΣΗ`;
-          diagText = `🌫️ <b>Υψηλή υγρασία κοντά σε κορεσμό (${modelsStatus}):</b> Θερμοκρασία ${temp.toFixed(1)}°C και Σημείο Δρόσου ${dew.toFixed(1)}°C (απόσταση ${spread.toFixed(1)}°C) με υγρασία ${hum}%.`;
+          diagText = `🌫️ <b>Πυκνή ομίχλη / κορεσμένος αέρας (${modelsStatus}):</b> Θερμοκρασία ${temp.toFixed(1)}°C και Σημείο Δρόσου ${dew.toFixed(1)}°C (απόσταση ${spread.toFixed(1)}°C) με υγρασία ${hum}% και ασθενή άνεμο (${effectiveWindNow} km/h).`;
         } else if (gust >= 55) {
           topAlert.classList.add('alert-storm');
           topAlert.innerText = `💨 ΙΣΧΥΡΟΙ ΑΝΕΜΟΙ (${Math.round(gust)} km/h)`;
@@ -3710,6 +3809,12 @@
         } else {
           topAlert.innerText = `☀️ ΣΤΑΘΕΡΟΣ ΚΑΙΡΟΣ (${press.toFixed(0)} hPa)`;
           diagText = `☀️ <b>Αίθριες / ήπιες συνθήκες (${modelsStatus}):</b> Ο σταθμός ISAMAR38 μετρά ${temp.toFixed(1)}°C και πίεση ${press.toFixed(1)} hPa, με περιορισμένο/μηδενικό υετό στη σύνθεση ICON & ECMWF. ${minTemp24 <= 0.5 || minChill24 <= -1.0 ? 'Προσοχή σε τοπικό παγετό τη νύχτα/πρωί (ελάχ. ' + minTemp24.toFixed(1) + '°C, αισθητή ' + minChill24.toFixed(1) + '°C).' : 'Ήπιες συνθήκες για το επόμενο 24ωρο.'}`;
+        }
+
+        // Ανεξάρτητη live σήμανση ομίχλης ώστε να μην «κρύβεται» πίσω από βροχή ή χιόνι
+        if (isLiveFog && !topAlert.innerText.includes('ΟΜΙΧΛΗ')) {
+          topAlert.innerText += ' • 🌫️ ΟΜΙΧΛΗ';
+          diagText += `<br><span style="color:#fde68a;">🌫️ <b>Σε εξέλιξη: Ομίχλη / χαμηλή ορατότητα</b> (Υγρασία ${hum}%, Απόσταση δρόσου ${spread.toFixed(1)}°C, Άνεμος ${effectiveWindNow} km/h).</span>`;
         }
 
         document.getElementById('smartDiagnosis').innerHTML = diagText;
@@ -3812,8 +3917,8 @@
 
         if (roadText) {
           ctx.fillStyle = '#fbbf24';
-          ctx.font = 'bold 22px "Segoe UI", system-ui, sans-serif';
-          ctx.fillText(roadText, 100, 418);
+          ctx.font = 'bold 21px "Segoe UI", system-ui, sans-serif';
+          ctx.fillText(roadText, 100, 418, 430);
         }
 
         // Κάθετο διαχωριστικό
@@ -3839,8 +3944,8 @@
         roundBox(64, 480, 952, 162, 20, bannerFill, bannerStroke);
 
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 29px "Segoe UI", system-ui, sans-serif';
-        ctx.fillText(alertBanner, 98, 532);
+        ctx.font = 'bold 28px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText(alertBanner, 98, 532, 880);
 
         // Αναδίπλωση κειμένου διάγνωσης σε 2 γραμμές
         ctx.fillStyle = '#e2e8f0';
@@ -3860,7 +3965,7 @@
         ctx.fillText(line1.trim(), 98, 578);
         if (line2) ctx.fillText(line2.trim() + (overflow ? '...' : ''), 98, 612);
 
-        // 5. Πρόγνωση επόμενων ωρών (+3h, +6h, +9h, +12h απευθείας από latestHourlySeries)
+        // 5. Πρόγνωση επόμενων 3ώρων (+3h, +6h, +9h, +12h αθροισμένα ανά 3ωρο)
         ctx.fillStyle = '#94a3b8';
         ctx.font = 'bold 23px "Segoe UI", system-ui, sans-serif';
         ctx.fillText('ΕΞΕΛΙΞΗ ΕΠΟΜΕΝΩΝ ΩΡΩΝ (ΥΒΡΙΔΙΚΟ ΜΟΝΤΕΛΟ)', 64, 692);
@@ -3868,33 +3973,40 @@
         const targetHours = [3, 6, 9, 12];
         targetHours.forEach((hIdx, i) => {
           const item = latestHourlySeries[hIdx] || {};
+          const winSlots = [latestHourlySeries[hIdx - 2], latestHourlySeries[hIdx - 1], item].filter(Boolean);
           const bx = 64 + i * 243;
           roundBox(bx, 714, 223, 232, 18, 'rgba(15, 23, 42, 0.92)', 'rgba(148, 163, 184, 0.28)');
 
           const hrTxt = item.time ? `${item.time} (+${hIdx}h)` : `+${hIdx}h`;
-          const iconTxt = item.icon || '❄️';
+          const snowVal = Number(winSlots.reduce((s, x) => s + (x.snow || 0), 0).toFixed(1));
+          const precipVal = Number(winSlots.reduce((s, x) => s + (x.precip || 0), 0).toFixed(1));
+          const popVal = winSlots.length ? Math.max(...winSlots.map(x => x.precipProb || 0)) : (item.precipProb || 0);
+          const hasFog = winSlots.some(x => x.isFog);
+
+          let iconTxt = item.icon || '❄️';
+          if (snowVal > 0 && !iconTxt.includes('❄️')) iconTxt = hasFog ? '❄️🌫️' : '❄️';
+          else if (precipVal > 0 && snowVal === 0 && !iconTxt.includes('🌧️')) iconTxt = hasFog ? '🌧️🌫️' : '🌧️';
+          else if (hasFog && !iconTxt.includes('🌫️') && precipVal === 0 && snowVal === 0) iconTxt = '🌫️';
+
           const tTxt = typeof item.temp === 'number' ? `${item.temp.toFixed(1)}°` : '--°';
-          const snowVal = item.snow || 0;
-          const precipVal = item.precip || 0;
-          const popVal = item.precipProb || 0;
 
           ctx.fillStyle = '#94a3b8';
           ctx.font = 'bold 21px "Segoe UI", system-ui, sans-serif';
           ctx.fillText(hrTxt, bx + 20, 754);
 
-          ctx.font = '44px "Segoe UI", system-ui, sans-serif';
-          ctx.fillText(iconTxt, bx + 20, 814);
+          ctx.font = iconTxt.length > 2 ? '36px "Segoe UI", system-ui, sans-serif' : '44px "Segoe UI", system-ui, sans-serif';
+          ctx.fillText(iconTxt, bx + 18, 814);
 
           ctx.fillStyle = '#ffffff';
           ctx.font = 'bold 34px "Segoe UI", system-ui, sans-serif';
-          ctx.fillText(tTxt, bx + 92, 812);
+          ctx.fillText(tTxt, bx + 102, 812);
 
           ctx.fillStyle = '#38bdf8';
-          ctx.font = 'bold 21px "Segoe UI", system-ui, sans-serif';
-          let precipLine = '☀️ Ξηρό';
+          ctx.font = 'bold 20px "Segoe UI", system-ui, sans-serif';
+          let precipLine = hasFog ? '🌫️ Ομίχλη' : '☀️ Ξηρό';
           if (snowVal > 0) precipLine = `❄️ Χιόνι: ${snowVal.toFixed(1)} cm`;
           else if (precipVal > 0) precipLine = `🌧️ Υετός: ${precipVal.toFixed(1)} mm`;
-          ctx.fillText(precipLine, bx + 20, 868);
+          ctx.fillText(precipLine, bx + 20, 868, 185);
 
           ctx.fillStyle = popVal >= 60 ? '#34d399' : '#94a3b8';
           ctx.font = 'bold 19px "Segoe UI", system-ui, sans-serif';
