@@ -994,9 +994,12 @@
     <div class="panel">
       <div class="panel-header">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <span><span class="live-badge" id="camLiveDot">● LIVE</span> <span id="camTitleLabel">ΚΑΜΕΡΑ ΣΑΜΑΡΙΝΑ ΒΟΥΝΟ</span></span>
-          <button type="button" class="mg-btn active" id="btnCamVouno" onclick="switchCam('vouno')">⛰️ Βουνό</button>
+          <span><span class="live-badge" id="camLiveDot">● LIVE</span> <span id="camTitleLabel">ΚΑΜΕΡΑ ΣΑΜΑΡΙΝΑ ΠΛΑΤΕΙΑ</span></span>
+          <button type="button" class="mg-btn" id="btnCamVouno" onclick="switchCam('vouno')">⛰️ Βουνό</button>
           <button type="button" class="mg-btn" id="btnCamChorio" onclick="switchCam('chorio')">🏘️ Χωριό</button>
+          <button type="button" class="mg-btn" id="btnCamGrevena" onclick="switchCam('grevena')">🏡 Σαμαρίνα</button>
+          <button type="button" class="mg-btn active" id="btnCamPlatia" onclick="switchCam('platia')">🏛️ Πλατεία</button>
+          <a id="camExternalLink" href="https://www.forecastweather.gr/kameres/makedonias/samarina-grevenon-platia.html" target="_blank" rel="noopener" class="mg-btn" style="text-decoration:none;" title="Άνοιγμα live video σε νέα καρτέλα">↗ Live Video</a>
           <a href="smolikas-3d.html" target="_blank" style="display:inline-flex; align-items:center; gap:5px; padding:2px 9px; background:rgba(56,189,248,0.16); border:1px solid rgba(56,189,248,0.45); color:#7dd3fc; border-radius:6px; text-decoration:none; font-size:0.74rem; font-weight:700;">🏔️ 3D ΣΜΟΛΙΚΑΣ</a>
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
@@ -1005,7 +1008,7 @@
         </div>
       </div>
       <div class="cam-wrapper">
-        <img id="liveCamImg" class="cam-img" referrerpolicy="no-referrer" src="https://www.forecastweather.gr/images/photo_camera/photo_303.jpg" alt="Κάμερα Σαμαρίνα Βουνό">
+        <img id="liveCamImg" class="cam-img" referrerpolicy="no-referrer" src="https://www.forecastweather.gr/images/photo_camera/photo_42.jpg" alt="Κάμερα Σαμαρίνα Πλατεία">
       </div>
     </div>
 
@@ -1461,15 +1464,31 @@
     const CAMS = {
       vouno: {
         title: "ΚΑΜΕΡΑ ΣΑΜΑΡΙΝΑ ΒΟΥΝΟ",
-        url: "https://www.forecastweather.gr/images/photo_camera/photo_303.jpg"
+        url: "https://www.forecastweather.gr/images/photo_camera/photo_303.jpg",
+        pageUrl: "https://www.forecastweather.gr/kameres/makedonias/samarina-vouno.html",
+        btnId: "btnCamVouno"
       },
       chorio: {
         title: "ΚΑΜΕΡΑ ΣΑΜΑΡΙΝΑ ΧΩΡΙΟ",
-        url: "https://www.forecastweather.gr/images/photo_camera/photo_41.jpg"
+        url: "https://www.forecastweather.gr/images/photo_camera/photo_41.jpg",
+        pageUrl: "https://www.forecastweather.gr/kameres/makedonias/samarina-grevenon-chorio.html",
+        btnId: "btnCamChorio"
+      },
+      grevena: {
+        title: "ΚΑΜΕΡΑ ΣΑΜΑΡΙΝΑ ΓΡΕΒΕΝΩΝ",
+        url: "https://www.forecastweather.gr/images/photo_camera/photo_40.jpg",
+        pageUrl: "https://www.forecastweather.gr/kameres/makedonias/samarina-grevenon.html",
+        btnId: "btnCamGrevena"
+      },
+      platia: {
+        title: "ΚΑΜΕΡΑ ΣΑΜΑΡΙΝΑ ΠΛΑΤΕΙΑ",
+        url: "https://www.forecastweather.gr/images/photo_camera/photo_42.jpg",
+        pageUrl: "https://www.forecastweather.gr/kameres/makedonias/samarina-grevenon-platia.html",
+        btnId: "btnCamPlatia"
       }
     };
 
-    let activeCamKey = 'vouno';
+    let activeCamKey = 'platia'; // Μόλις επανέλθει το switch, το ξαναλλάζεις σε 'vouno'
     let lastCamByteLength = 0;
     let unchangedCount = 0;
 
@@ -1501,11 +1520,21 @@
       lastCamByteLength = 0;
       document.getElementById('camFreezeBadge').style.display = 'none';
       document.getElementById('camTitleLabel').innerText = CAMS[key].title;
-      document.getElementById('btnCamVouno').classList.toggle('active', key === 'vouno');
-      document.getElementById('btnCamChorio').classList.toggle('active', key === 'chorio');
+
+      Object.keys(CAMS).forEach((k) => {
+        const btn = document.getElementById(CAMS[k].btnId);
+        if (btn) btn.classList.toggle('active', k === key);
+      });
+
+      const extLink = document.getElementById('camExternalLink');
+      if (extLink && CAMS[key].pageUrl) {
+        extLink.href = CAMS[key].pageUrl;
+      }
+
       const img = document.getElementById('liveCamImg');
       if (img) {
         img.referrerPolicy = 'no-referrer';
+        img.alt = CAMS[key].title;
         img.src = `${CAMS[key].url}?v=${Date.now()}`;
       }
       refreshLiveCam();
