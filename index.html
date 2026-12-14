@@ -1076,26 +1076,29 @@
 
       <div class="panel">
         <div class="panel-header">
-          <span>🎯 ΕΠΑΛΗΘΕΥΣΗ ΑΚΡΙΒΕΙΑΣ (14 ΗΜΕΡΩΝ • ISAMAR38 & ΥΒΡΙΔΙΚΟ)</span>
-          <span id="verifySample" style="font-size:0.78rem; color:#38bdf8;">ISAMAR38 + ICON + ECMWF</span>
+          <span>🎯 ΠΟΣΟ ΜΕΣΑ ΠΕΦΤΕΙ Η ΠΡΟΓΝΩΣΗ (ΕΛΕΓΧΟΣ 14 ΗΜΕΡΩΝ)</span>
+          <span id="verifySample" style="font-size:0.78rem; color:#38bdf8;">Αυτόματη σύγκριση με τον σταθμό ISAMAR38</span>
+        </div>
+        <div style="font-size:0.76rem; color:#94a3b8; margin:-4px 0 8px 0; line-height:1.35;">
+          Συγκρίνουμε κάθε ώρα την πρόγνωση με την πραγματική μέτρηση του σταθμού στη Σαμαρίνα:
         </div>
         <div class="verify-grid" id="verifyGrid">
           <div class="v-card v-primary">
             <div class="v-top-row">
-              <div class="v-horizon">📡 Τοπικός Σταθμός ISAMAR38 (+3h)</div>
-              <span class="v-badge-main">⭐ ΚΥΡΙΟΣ ΔΕΙΚΤΗΣ</span>
+              <div class="v-horizon">📡 Πρόγνωση 3 ωρών (Σταθμός + Μοντέλα)</div>
+              <span class="v-badge-main">⭐ ΑΜΕΣΗ ΠΡΟΓΝΩΣΗ</span>
             </div>
             <div class="v-acc" style="color:#38bdf8; font-size:1.05rem;">Συλλογή δεδομένων...</div>
-            <div class="v-mae">Άμεση πρόγνωση (Nowcasting ISAMAR38)</div>
+            <div class="v-mae">Πόσο ακριβής είναι η πρόβλεψη για τις επόμενες 3 ώρες</div>
           </div>
           <div class="v-card v-secondary">
-            <div class="v-horizon">🌐 Υβριδικό Μοντέλο (+6h)</div>
+            <div class="v-horizon">🌐 Πρόγνωση 6 ωρών (Υβριδικό)</div>
             <div class="v-acc" style="color:#94a3b8; font-size:0.9rem;">Συλλογή δεδομένων...</div>
-            <div class="v-mae">Σύνθεση ISAMAR38 + 65% ICON + 35% ECMWF</div>
+            <div class="v-mae">Συνδυασμός σταθμού, ICON & ECMWF</div>
           </div>
           <div class="v-card v-models">
             <div class="v-top-row">
-              <div class="v-horizon">⚔️ Μάχη Μοντέλων: ECMWF vs ICON</div>
+              <div class="v-horizon">⚔️ Ποιο μοντέλο τα πάει καλύτερα στη Σαμαρίνα;</div>
               <span style="font-size:0.75rem; color:#94a3b8;">Αναμονή πρώτων επαληθεύσεων...</span>
             </div>
           </div>
@@ -1134,6 +1137,7 @@
           <span style="color:#a78bfa;">┄</span> Σημ. Δρόσου<br>
           <span style="color:#22d3ee;">┄</span> Υγρασία (%)<br>
           <span style="color:#ef4444; font-weight:bold;">┄</span> Όριο 0°C<br>
+          <span style="display:inline-block; width:11px; height:8px; background:rgba(148,163,184,0.34); border:1px dashed #94a3b8; vertical-align:middle; margin-right:2px;"></span> Ensemble P10–90<br>
           <span style="color:#e0f2fe;">▮</span> Χιόνι (cm)<br>
           <span style="color:#facc15; font-weight:bold;">━</span> Πίεση (hPa)
         </div>
@@ -2268,10 +2272,10 @@
 
         const primaryKey = statsMap["+3h_HYB"] ? "+3h_HYB" : (statsMap["+3h"] ? "+3h" : "+12h");
         const secondaryKey = statsMap["+6h_HYB"] ? "+6h_HYB" : (statsMap["+6h"] ? "+6h" : "+24h");
-        const primaryLabel = "📡 Τοπικός Σταθμός ISAMAR38 (+3h)";
+        const primaryLabel = "📡 Πρόγνωση 3 ωρών (Σταθμός + Μοντέλα)";
         const secondaryLabel = secondaryKey.includes("+6h")
-          ? "🌐 Υβριδικό Μοντέλο (+6h)"
-          : "🌐 Υβριδικό Μοντέλο (+24h)";
+          ? "🌐 Πρόγνωση 6 ωρών (Υβριδικό)"
+          : "🌐 Πρόγνωση 24 ωρών (Υβριδικό)";
 
         let cardPrimaryHtml = '';
         let cardSecondaryHtml = '';
@@ -2283,22 +2287,22 @@
               <div class="v-card v-primary">
                 <div class="v-top-row">
                   <div class="v-horizon">${primaryLabel}</div>
-                  <span class="v-badge-main">⭐ ΚΥΡΙΟΣ ΔΕΙΚΤΗΣ</span>
+                  <span class="v-badge-main">⭐ ΑΜΕΣΗ ΠΡΟΓΝΩΣΗ</span>
                 </div>
-                <div class="v-acc" style="color:#38bdf8; font-size:1.05rem;">Συλλογή (${pData.count} δείγμ.)</div>
-                <div class="v-mae">Άμεση πρόγνωση (Nowcasting ISAMAR38)</div>
+                <div class="v-acc" style="color:#38bdf8; font-size:1.05rem;">Συλλογή (${pData.count} ώρες)</div>
+                <div class="v-mae">Πόσο ακριβής είναι η πρόβλεψη για τις επόμενες 3 ώρες</div>
               </div>
             `;
           } else {
-            const precipLine = !isNaN(pData.precipPct) ? ` • Υετός: <b>${pData.precipPct}%</b>` : '';
+            const precipLine = !isNaN(pData.precipPct) ? `<br>🌧️ Επιτυχία σε βροχή/χιόνι: <b>${pData.precipPct}%</b>` : '';
             cardPrimaryHtml = `
               <div class="v-card v-primary">
                 <div class="v-top-row">
-                  <div class="v-horizon">${primaryLabel} (${pData.count} ώρες)</div>
-                  <span class="v-badge-main">⭐ ΚΥΡΙΟΣ ΔΕΙΚΤΗΣ</span>
+                  <div class="v-horizon">${primaryLabel}</div>
+                  <span class="v-badge-main">⭐ ΑΜΕΣΗ ΠΡΟΓΝΩΣΗ</span>
                 </div>
-                <div class="v-acc">${pData.accPct}% Ακρίβεια</div>
-                <div class="v-mae">Απόκλιση Θερμ.: <b>±${pData.mae.toFixed(2)}°C</b>${precipLine}</div>
+                <div class="v-acc">${pData.accPct}% Επιτυχία</div>
+                <div class="v-mae">Μέσο σφάλμα θερμ.: <b>±${pData.mae.toFixed(2)}°C</b> (σε ${pData.count} ώρες ελέγχου)${precipLine}</div>
               </div>
             `;
           }
@@ -2310,17 +2314,17 @@
             cardSecondaryHtml = `
               <div class="v-card v-secondary">
                 <div class="v-horizon">${secondaryLabel}</div>
-                <div class="v-acc" style="color:#94a3b8; font-size:0.92rem;">Συλλογή (${sData.count} δείγμ.)</div>
-                <div class="v-mae">Σύνθεση ISAMAR38 + 65% ICON + 35% ECMWF</div>
+                <div class="v-acc" style="color:#94a3b8; font-size:0.92rem;">Συλλογή (${sData.count} ώρες)</div>
+                <div class="v-mae">Συνδυασμός σταθμού, ICON & ECMWF</div>
               </div>
             `;
           } else {
-            const precipLine = !isNaN(sData.precipPct) ? ` • Υετός: <b>${sData.precipPct}%</b>` : '';
+            const precipLine = !isNaN(sData.precipPct) ? `<br>🌧️ Επιτυχία υετού: <b>${sData.precipPct}%</b>` : '';
             cardSecondaryHtml = `
               <div class="v-card v-secondary">
-                <div class="v-horizon">${secondaryLabel} (${sData.count} ώρες)</div>
-                <div class="v-acc" style="color:#cbd5e1;">${sData.accPct}% Ακρίβεια</div>
-                <div class="v-mae">Απόκλιση: <b>±${sData.mae.toFixed(2)}°C</b>${precipLine}</div>
+                <div class="v-horizon">${secondaryLabel}</div>
+                <div class="v-acc" style="color:#cbd5e1;">${sData.accPct}% Επιτυχία</div>
+                <div class="v-mae">Μέσο σφάλμα: <b>±${sData.mae.toFixed(2)}°C</b> (${sData.count} ώρες)${precipLine}</div>
               </div>
             `;
           }
@@ -2328,7 +2332,7 @@
 
         let cardModelsHtml = '';
         const use12h = (statsMap["+12h_ECMWF"]?.count >= 1 && statsMap["+12h_ICON"]?.count >= 1);
-        const hLabel = use12h ? "+12h" : "+6h";
+        const hLabel = use12h ? "στις 12 ώρες" : "στις 6 ώρες";
         const ecmwfM = use12h ? statsMap["+12h_ECMWF"] : statsMap["+6h_ECMWF"];
         const iconM = use12h ? statsMap["+12h_ICON"] : statsMap["+6h_ICON"];
 
@@ -2336,18 +2340,18 @@
           const ecmwfWins = ecmwfM.mae < iconM.mae;
           const iconWins = iconM.mae < ecmwfM.mae;
           const winnerBadge = ecmwfWins
-            ? '<span class="model-winner">🏆 Προηγείται ECMWF</span>'
-            : (iconWins ? '<span class="model-winner">🏆 Προηγείται ICON</span>' : '<span style="color:#fbbf24;">🤝 Ισοπαλία</span>');
+            ? '<span class="model-winner">🏆 Πιο ακριβές το ECMWF</span>'
+            : (iconWins ? '<span class="model-winner">🏆 Πιο ακριβές το ICON</span>' : '<span style="color:#fbbf24;">🤝 Ισοπαλία</span>');
 
           cardModelsHtml = `
             <div class="v-card v-models">
               <div class="v-top-row">
-                <div class="v-horizon">⚔️ Μάχη Μοντέλων (${hLabel} • ${ecmwfM.count} δείγμ.)</div>
+                <div class="v-horizon">⚔️ Σύγκριση Μοντέλων (${hLabel} • ${ecmwfM.count} ώρες ελέγχου)</div>
                 ${winnerBadge}
               </div>
               <div class="model-duel-row">
-                <span class="${ecmwfWins ? 'model-winner' : ''}">🇪🇺 ECMWF: <b>${ecmwfM.accPct}%</b> (±${ecmwfM.mae.toFixed(2)}°C)</span>
-                <span class="${iconWins ? 'model-winner' : ''}">🇩🇪 ICON: <b>${iconM.accPct}%</b> (±${iconM.mae.toFixed(2)}°C)</span>
+                <span class="${ecmwfWins ? 'model-winner' : ''}">🇪🇺 Ευρωπαϊκό (ECMWF): <b>${ecmwfM.accPct}%</b> (±${ecmwfM.mae.toFixed(2)}°C)</span>
+                <span class="${iconWins ? 'model-winner' : ''}">🇩🇪 Γερμανικό (ICON): <b>${iconM.accPct}%</b> (±${iconM.mae.toFixed(2)}°C)</span>
               </div>
             </div>
           `;
@@ -2355,7 +2359,7 @@
           cardModelsHtml = `
             <div class="v-card v-models">
               <div class="v-top-row">
-                <div class="v-horizon">⚔️ Μάχη Μοντέλων: ECMWF vs ICON</div>
+                <div class="v-horizon">⚔️ Ποιο μοντέλο τα πάει καλύτερα στη Σαμαρίνα;</div>
                 <span style="font-size:0.75rem; color:#94a3b8;">Αναμονή πρώτων επαληθεύσεων...</span>
               </div>
             </div>
@@ -2364,9 +2368,9 @@
 
         if (cardPrimaryHtml || cardSecondaryHtml) {
           grid.innerHTML = cardPrimaryHtml + cardSecondaryHtml + cardModelsHtml;
-          const extra12 = statsMap["+12h_HYB"] ? ` • Υβριδικό +12h: ${statsMap["+12h_HYB"].accPct}%` : '';
-          const mosBadge = mosState.ready ? ' • MOS ✓' : '';
-          document.getElementById('verifySample').innerText = `65% ICON / 35% ECMWF${extra12}${mosBadge}`;
+          const extra12 = statsMap["+12h_HYB"] ? ` • Πρόγνωση 12ωρου: ${statsMap["+12h_HYB"].accPct}%` : '';
+          const mosBadge = mosState.ready ? ' • Αυτόματη διόρθωση ✓' : '';
+          document.getElementById('verifySample').innerText = `65% ICON + 35% ECMWF${extra12}${mosBadge}`;
           return true;
         }
         return false;
@@ -2585,6 +2589,103 @@
       const data = await res.json();
       if (!data.hourly || !Array.isArray(data.hourly.time)) throw new Error(`${modelName} missing hourly`);
       return data.hourly;
+    }
+
+    const ENSEMBLE_CACHE_TTL_MS = 30 * 60 * 1000;
+    let latestEnsembleMap = null;
+
+    function computeEnsembleStats(values) {
+      const valid = (Array.isArray(values) ? values : [])
+        .filter(v => typeof v === 'number' && !isNaN(v))
+        .sort((a, b) => a - b);
+      if (!valid.length) return null;
+      const pct = (p) => {
+        const idx = (valid.length - 1) * p;
+        const lo = Math.floor(idx);
+        const hi = Math.ceil(idx);
+        if (lo === hi) return valid[lo];
+        return valid[lo] + (valid[hi] - valid[lo]) * (idx - lo);
+      };
+      return {
+        min: valid[0],
+        max: valid[valid.length - 1],
+        p10: Number(pct(0.10).toFixed(1)),
+        p90: Number(pct(0.90).toFixed(1)),
+        median: Number(pct(0.50).toFixed(1)),
+        count: valid.length
+      };
+    }
+
+    async function fetchEnsembleWithCache() {
+      const cacheKey = "isamar38_ensemble_cache_v1";
+      try {
+        const raw = localStorage.getItem(cacheKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Date.now() - parsed.ts < ENSEMBLE_CACHE_TTL_MS && parsed.map) {
+            latestEnsembleMap = parsed.map;
+            return parsed.map;
+          }
+        }
+      } catch (e) {}
+
+      const params = new URLSearchParams({
+        latitude: LAT,
+        longitude: LON,
+        elevation: ELEV,
+        models: "icon_seamless_eps,ecmwf_ifs025_ensemble",
+        hourly: "temperature_2m,precipitation",
+        timezone: "Europe/Athens",
+        forecast_days: "3"
+      });
+
+      try {
+        const res = await fetch(`https://ensemble-api.open-meteo.com/v1/ensemble?${params.toString()}`);
+        if (!res.ok) throw new Error("Ensemble HTTP " + res.status);
+        const data = await res.json();
+        const h = data?.hourly;
+        if (!h || !Array.isArray(h.time)) return latestEnsembleMap;
+
+        const tempKeys = Object.keys(h).filter(k => k.startsWith("temperature_2m_member"));
+        const precipKeys = Object.keys(h).filter(k => k.startsWith("precipitation_member"));
+        const map = {};
+
+        for (let i = 0; i < h.time.length; i++) {
+          const tVals = tempKeys.map(k => h[k]?.[i]);
+          const pVals = precipKeys.map(k => h[k]?.[i]);
+          const tStats = computeEnsembleStats(tVals);
+          const pValid = pVals.filter(v => typeof v === 'number' && !isNaN(v));
+          const wetShare = pValid.length ? Math.round((pValid.filter(v => v >= 0.2).length / pValid.length) * 100) : null;
+          if (tStats) {
+            map[h.time[i]] = {
+              tempP10: tStats.p10,
+              tempP90: tStats.p90,
+              tempMedian: tStats.median,
+              members: tStats.count,
+              precipPop: wetShare
+            };
+          }
+        }
+
+        if (Object.keys(map).length > 0) {
+          latestEnsembleMap = map;
+          try {
+            localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), map }));
+          } catch (e) {}
+        }
+        return latestEnsembleMap;
+      } catch (e) {
+        return latestEnsembleMap;
+      }
+    }
+
+    function getEnsembleHourAt(targetDate) {
+      if (!latestEnsembleMap || !targetDate) return null;
+      const y = targetDate.getFullYear();
+      const m = String(targetDate.getMonth() + 1).padStart(2, '0');
+      const d = String(targetDate.getDate()).padStart(2, '0');
+      const h = String(targetDate.getHours()).padStart(2, '0');
+      return latestEnsembleMap[`${y}-${m}-${d}T${h}:00`] || null;
     }
 
     function getModelHourAt(hourly, targetDate) {
@@ -3324,6 +3425,10 @@
       const snowValues = filtered.map(d => d.snow);
       const maxSnow = Math.max(3, Math.ceil(Math.max(...snowValues) + 1));
 
+      const hasEnsembleBand = filtered.some(d => typeof d.ensP10 === 'number' && typeof d.ensP90 === 'number');
+      const ensP90Series = filtered.map(d => (typeof d.ensP90 === 'number' ? d.ensP90 : null));
+      const ensP10Series = filtered.map(d => (typeof d.ensP10 === 'number' ? d.ensP10 : null));
+
       const mgCtx = document.getElementById('meteogramLineChart').getContext('2d');
       if (meteogramChartInstance) meteogramChartInstance.destroy();
       meteogramChartInstance = new Chart(mgCtx, {
@@ -3331,6 +3436,31 @@
         data: {
           labels: filtered.map(d => d.time),
           datasets: [
+            ...(hasEnsembleBand ? [
+              {
+                label: 'Ensemble P90 (°C)',
+                data: ensP90Series,
+                yAxisID: 'y',
+                borderColor: 'rgba(148, 163, 184, 0.65)',
+                borderWidth: 1.4,
+                borderDash: [3, 3],
+                pointRadius: 0,
+                fill: '+1',
+                backgroundColor: 'rgba(148, 163, 184, 0.28)',
+                order: 9
+              },
+              {
+                label: 'Ensemble P10 (°C)',
+                data: ensP10Series,
+                yAxisID: 'y',
+                borderColor: 'rgba(148, 163, 184, 0.65)',
+                borderWidth: 1.4,
+                borderDash: [3, 3],
+                pointRadius: 0,
+                fill: false,
+                order: 10
+              }
+            ] : []),
             {
               label: 'Θερμοκρασία (°C)',
               data: filtered.map(d => d.temp),
@@ -3435,7 +3565,10 @@
             legend: { display: false },
             tooltip: {
               filter: function(item) {
-                return item.dataset.label !== '0°C' && !(item.dataset.yAxisID === 'ySnow' && item.parsed.y <= 0);
+                const lbl = item.dataset.label;
+                if (lbl === '0°C' || lbl === 'Ensemble P90 (°C)' || lbl === 'Ensemble P10 (°C)') return false;
+                if (item.dataset.yAxisID === 'ySnow' && item.parsed.y <= 0) return false;
+                return true;
               },
               callbacks: {
                 label: function(ctx) {
@@ -3449,7 +3582,13 @@
                   if (ctx.dataset.yAxisID === 'yHum') {
                     return ` 💦 Υγρασία: ${Math.round(val)}%`;
                   }
-                  return ` ${ctx.dataset.label}: ${val.toFixed(1)}°C`;
+                  const row = filtered[ctx.dataIndex];
+                  const base = ` ${ctx.dataset.label}: ${val.toFixed(1)}°C`;
+                  if (ctx.dataset.label === 'Θερμοκρασία (°C)' && row && typeof row.ensP10 === 'number' && typeof row.ensP90 === 'number') {
+                    const popTxt = (typeof row.ensPop === 'number') ? ` • Ens PoP: ${row.ensPop}%` : '';
+                    return `${base} (Ensemble P10–P90: ${row.ensP10.toFixed(1)}° / ${row.ensP90.toFixed(1)}°${popTxt})`;
+                  }
+                  return base;
                 }
               }
             }
@@ -3627,7 +3766,10 @@
           }
         } catch (err) {}
 
-        const { iconHourly, ecmwfHourly } = await fetchModelsWithCache();
+        const [{ iconHourly, ecmwfHourly }] = await Promise.all([
+          fetchModelsWithCache(),
+          fetchEnsembleWithCache()
+        ]);
 
         const baseDate = new Date();
         baseDate.setMinutes(0, 0, 0);
@@ -3691,6 +3833,14 @@
             }
             if (item.temp < minTemp24) minTemp24 = item.temp;
             if (item.chill < minChill24) minChill24 = item.chill;
+            const ensH = getEnsembleHourAt(futureDate);
+            if (ensH) {
+              item.ensP10 = ensH.tempP10;
+              item.ensP90 = ensH.tempP90;
+              item.ensMedian = ensH.tempMedian;
+              item.ensMembers = ensH.members;
+              item.ensPop = ensH.precipPop;
+            }
             hourlySeries.push(item);
           }
         }
