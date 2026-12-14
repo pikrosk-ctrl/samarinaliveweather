@@ -1157,7 +1157,12 @@
   <div class="panel">
     <div class="panel-header">
       <span>🗓️ 3ΗΜΕΡΗ ΠΡΟΓΝΩΣΗ ΣΑΜΑΡΙΝΑΣ (65% ICON + 35% ECMWF • ΟΡΟΓΡ. ΠΙΝΔΟΥ)</span>
-      <span id="threeDaySummary" style="font-size:0.78rem; color:#38bdf8;">Υπολογισμός 3ημέρου...</span>
+      <div class="meteogram-controls">
+        <span id="threeDaySummary" style="font-size:0.78rem; color:#38bdf8;">Υπολογισμός 3ημέρου...</span>
+        <button type="button" id="btnShare3DayCard" class="share-card-btn" style="padding:5px 11px; font-size:0.78rem;" onclick="generateThreeDayShareCard()" title="Δημιουργία κάρτας 3ημέρου 16:9 (1920×1080)">
+          🖼️ Κάρτα 3ημέρου
+        </button>
+      </div>
     </div>
     <div class="three-day-grid" id="threeDayGrid">
       <div class="d-card"><div class="d-desc">Φόρτωση 3ήμερης πρόγνωσης...</div></div>
@@ -2181,6 +2186,20 @@
       return (Math.round((avgRad * 180) / Math.PI) + 360) % 360;
     }
 
+    function weightedAngle(dirA, dirB, weightA, weightB, fallback) {
+      const hasA = (typeof dirA === 'number' && !isNaN(dirA) && weightA > 0);
+      const hasB = (typeof dirB === 'number' && !isNaN(dirB) && weightB > 0);
+      if (hasA && !hasB) return (Math.round(dirA) + 360) % 360;
+      if (!hasA && hasB) return (Math.round(dirB) + 360) % 360;
+      if (!hasA && !hasB) return fallback;
+      const radA = (dirA * Math.PI) / 180;
+      const radB = (dirB * Math.PI) / 180;
+      const sinSum = Math.sin(radA) * weightA + Math.sin(radB) * weightB;
+      const cosSum = Math.cos(radA) * weightA + Math.cos(radB) * weightB;
+      if (Math.abs(sinSum) < 1e-6 && Math.abs(cosSum) < 1e-6) return (Math.round(dirB) + 360) % 360;
+      return (Math.round((Math.atan2(sinSum, cosSum) * 180) / Math.PI) + 360) % 360;
+    }
+
     function parseCSVLine(line) {
       const result = [];
       let current = '';
@@ -2225,7 +2244,6 @@
         mosState.precipSkillPct = precipPct;
       }
     }
-
     async function loadVerificationStats(retryCount = 0) {
       if (!STATS_CSV_URL) return;
 
@@ -2872,8 +2890,9 @@
         : Math.max(predWind, Math.round(localGust * stationWeight + modelGust * modelWeight));
 
       const localDir = (station.dir + Math.round(hrs * 1.5)) % 360;
-      const modelDir = avgAngles([iconH?.dir, ecmwfH?.dir], localDir);
-      const predDir = avgAngles([localDir, modelDir], localDir);
+      const modelDir = weightedAngle(iconH?.dir, ecmwfH?.dir, 0.65, 0.35, localDir);
+      const effDirStationW = (isFrozenAnemometer || station.wind < 2) ? 0 : stationWeight;
+      const predDir = weightedAngle(localDir, modelDir, effDirStationW, 1 - effDirStationW, modelDir);
 
       // Τοπική εκτίμηση υετού σταθμού (κλιμακωμένη στον πραγματικό ρυθμό, μόνο για τις πρώτες 6 ώρες)
       let precipScore = 0;
@@ -3062,14 +3081,22 @@
 
         let minT = Infinity;
         let maxT = -Infinity;
+        let minChill = Infinity;
+        let maxChill = -Infinity;
         let sumPrecip = 0;
         let sumRainOnly = 0;
         let sumSnowPrecip = 0;
         let sumSnow = 0;
         let fogHours = 0;
+        let maxWind = 0;
         let maxGust = 0;
+        let windDirs = [];
         let maxCloud = 0;
         let maxPop = 0;
+        let minFl = Infinity;
+        let maxFl = -Infinity;
+        let minHum = Infinity;
+        let maxHum = -Infinity;
         let snowHours = [];
         let dayHoursList = [];
         let middayHrs = dayOffset * 24;
@@ -3088,19 +3115,24 @@
 
           if (pred.temp < minT) minT = pred.temp;
           if (pred.temp > maxT) maxT = pred.temp;
+          if (pred.chill < minChill) minChill = pred.chill;
+          if (pred.chill > maxChill) maxChill = pred.chill;
           sumPrecip += pred.precip;
           sumSnow += pred.snow;
           if (pred.snow > 0) sumSnowPrecip += pred.precip;
           else if (pred.precip > 0) sumRainOnly += pred.precip;
           if (pred.isFog) fogHours++;
+          if (pred.wind > maxWind) maxWind = pred.wind;
           if (pred.gust > maxGust) maxGust = pred.gust;
+          if (typeof pred.dir === 'number' && !isNaN(pred.dir)) windDirs.push(pred.dir);
           if (pred.cloud > maxCloud) maxCloud = pred.cloud;
           if (pred.precipProb > maxPop) maxPop = pred.precipProb;
+          if (pred.fl < minFl) minFl = pred.fl;
+          if (pred.fl > maxFl) maxFl = pred.fl;
+          if (pred.hum < minHum) minHum = pred.hum;
+          if (pred.hum > maxHum) maxHum = pred.hum;
           if (pred.snow >= 0.1) snowHours.push(String(h).padStart(2, '0') + ':00');
         }
-
-        const idx = dayOffset - 1;
-        threeDayDataStore.push({ dayName, dateStr, hours: dayHoursList, middayHrs });
 
         totalSnow3d += sumSnow;
         const hasSnow = sumSnow >= 0.3;
@@ -3141,6 +3173,39 @@
         if (hasFog && !desc.includes('ομίχλ')) {
           desc += ' & ομίχλη';
         }
+
+        const idx = dayOffset - 1;
+        const domDirText = degToCompass(avgAngles(windDirs, 0));
+        threeDayDataStore.push({
+          dayOffset,
+          dayName,
+          shortDayName: dayNames[dayDate.getDay()],
+          dateStr,
+          hours: dayHoursList,
+          middayHrs,
+          minT,
+          maxT,
+          minChill,
+          maxChill,
+          sumPrecip,
+          sumRainOnly,
+          sumSnow,
+          hasSnow,
+          rainDominates,
+          hasFog,
+          maxWind,
+          maxGust,
+          domDirText,
+          maxCloud,
+          maxPop,
+          minFl,
+          maxFl,
+          minHum,
+          maxHum,
+          snowHours,
+          icon,
+          desc
+        });
 
         const popSuffix = maxPop >= 20 ? ` (Πιθαν. ${maxPop}%)` : '';
         const snowPeakText = (hasSnow && rainDominates)
@@ -3189,7 +3254,6 @@
         toggleDayDetail(keptIdx);
       }
     }
-
     function renderMeteogram(series, step) {
       const filtered = series.filter((_, idx) => idx % step === 0);
       const colWidth = step === 1 ? 62 : 120;
@@ -3883,6 +3947,11 @@
 
         document.getElementById('smartDiagnosis').innerHTML = diagText;
 
+        if (!window.__autoCardDone && new URLSearchParams(window.location.search).get('autocard') === '3d') {
+          window.__autoCardDone = true;
+          setTimeout(() => generateThreeDayShareCard(), 600);
+        }
+
       } catch (e) {
         document.getElementById('smartDiagnosis').innerText = "Σφάλμα ανάγνωσης: " + e.message;
       }
@@ -4107,6 +4176,378 @@
             } catch (shareErr) {
               // Αν ακυρωθεί το native share, προχωράει κανονικά σε λήψη αρχείου
             }
+          }
+
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.download = filename;
+          link.href = url;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+        }, 'image/png');
+
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+        }
+      }
+    }
+
+    /* ============================================================
+       ΚΑΡΤΑ 3ΗΜΕΡΗΣ ΠΡΟΓΝΩΣΗΣ 1920×1080 (16:9 • 100% ΠΡΑΓΜΑΤΙΚΑ ΔΕΔΟΜΕΝΑ)
+       ============================================================ */
+    function drawVectorWeatherIcon(ctx, cx, cy, type) {
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      const drawSun = (ox, oy, r) => {
+        ctx.save();
+        ctx.translate(ox, oy);
+        const grad = ctx.createRadialGradient(-r * 0.25, -r * 0.25, r * 0.15, 0, 0, r);
+        grad.addColorStop(0, '#fef08a');
+        grad.addColorStop(0.6, '#facc15');
+        grad.addColorStop(1, '#ea580c');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 12; i++) {
+          const ang = (i * Math.PI) / 6;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(ang) * (r + 7), Math.sin(ang) * (r + 7));
+          ctx.lineTo(Math.cos(ang) * (r + 17), Math.sin(ang) * (r + 17));
+          ctx.stroke();
+        }
+        ctx.restore();
+      };
+
+      const drawCloud = (ox, oy, scale, dark = false) => {
+        ctx.save();
+        ctx.translate(ox, oy);
+        ctx.scale(scale, scale);
+        const grad = ctx.createLinearGradient(0, -35, 0, 28);
+        if (dark) {
+          grad.addColorStop(0, '#94a3b8');
+          grad.addColorStop(1, '#475569');
+        } else {
+          grad.addColorStop(0, '#ffffff');
+          grad.addColorStop(1, '#cbd5e1');
+        }
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(-28, 6, 22, Math.PI * 0.5, Math.PI * 1.45);
+        ctx.arc(-6, -12, 27, Math.PI * 1.05, Math.PI * 1.92);
+        ctx.arc(24, -2, 21, Math.PI * 1.35, Math.PI * 0.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      };
+
+      const drawFlake = (fx, fy, fr) => {
+        ctx.save();
+        ctx.translate(fx, fy);
+        ctx.strokeStyle = '#bae6fd';
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 3; i++) {
+          ctx.rotate(Math.PI / 3);
+          ctx.beginPath();
+          ctx.moveTo(-fr, 0);
+          ctx.lineTo(fr, 0);
+          ctx.stroke();
+        }
+        ctx.restore();
+      };
+
+      if (type === '☀️') {
+        drawSun(0, 0, 28);
+      } else if (type === '⛅') {
+        drawSun(24, -16, 20);
+        drawCloud(-6, 10, 1.05, false);
+      } else if (type === '❄️' || type === '🌨️') {
+        drawCloud(0, -10, 1.05, false);
+        drawFlake(-24, 30, 8);
+        drawFlake(0, 38, 9);
+        drawFlake(24, 30, 8);
+      } else if (type === '🌧️' || type === '🌦️' || type === '⛈️') {
+        if (type === '🌦️') drawSun(24, -18, 18);
+        drawCloud(0, -10, 1.05, type === '⛈️');
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = 'round';
+        [-22, -4, 14].forEach((rx, idx) => {
+          ctx.beginPath();
+          ctx.moveTo(rx, 24 + (idx % 2) * 4);
+          ctx.lineTo(rx - 7, 42 + (idx % 2) * 4);
+          ctx.stroke();
+        });
+      } else if (type === '🌫️') {
+        drawCloud(0, -12, 0.95, false);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        [-24, -32, -20].forEach((lx, i) => {
+          ctx.beginPath();
+          ctx.moveTo(lx, 22 + i * 10);
+          ctx.lineTo(-lx, 22 + i * 10);
+          ctx.stroke();
+        });
+      } else {
+        drawCloud(0, 2, 1.1, false);
+      }
+
+      ctx.restore();
+    }
+
+    async function generateThreeDayShareCard() {
+      if (!threeDayDataStore || threeDayDataStore.length < 3) {
+        alert('Περιμένετε να ολοκληρωθεί ο υπολογισμός της 3ήμερης πρόγνωσης.');
+        return;
+      }
+
+      const btn = document.getElementById('btnShare3DayCard');
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '⏳ Δημιουργία...';
+      }
+
+      try {
+        const W = 1920, H = 1080;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        // 1. Ορεινό σκούρο φόντο & σιλουέτα Πίνδου/Σμόλικα
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#0a1628');
+        bg.addColorStop(0.55, '#132744');
+        bg.addColorStop(1, '#091220');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.fillStyle = 'rgba(15, 35, 64, 0.55)';
+        ctx.beginPath();
+        ctx.moveTo(0, 820);
+        ctx.lineTo(280, 560);
+        ctx.lineTo(540, 690);
+        ctx.lineTo(940, 480);
+        ctx.lineTo(1320, 660);
+        ctx.lineTo(1660, 510);
+        ctx.lineTo(W, 700);
+        ctx.lineTo(W, H);
+        ctx.lineTo(0, H);
+        ctx.closePath();
+        ctx.fill();
+
+        const roundBox = (x, y, w, h, r, fill, stroke, lineW = 2) => {
+          ctx.beginPath();
+          ctx.roundRect(x, y, w, h, r);
+          if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+          if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineW; ctx.stroke(); }
+        };
+
+        // 2. Επάνω μπάρα (Σταθμός αριστερά • Τίτλος κέντρο • Μοντέλο δεξιά)
+        roundBox(48, 38, 390, 92, 20, 'rgba(15, 23, 42, 0.78)', 'rgba(148, 163, 184, 0.35)', 1.5);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 20px "Segoe UI", system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('📡 ΣΤΑΘΜΟΣ', 76, 76);
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 24px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText('ISAMAR38 • 1.450 μ.', 76, 110);
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 48px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText('3ΗΜΕΡΗ ΠΡΟΓΝΩΣΗ ΚΑΙΡΟΥ', W / 2, 86);
+        ctx.fillStyle = '#facc15';
+        ctx.font = 'bold 31px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText('ΣΑΜΑΡΙΝΑ (ΓΡΕΒΕΝΑ)', W / 2, 128);
+
+        const toGreekUpper = (str) => String(str || '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u0307\u0309-\u036f]/g, '')
+          .toUpperCase();
+
+        const nowStamp = new Date().toLocaleString('el-GR', {
+          day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false
+        });
+        roundBox(1420, 38, 452, 92, 20, 'rgba(15, 23, 42, 0.78)', 'rgba(148, 163, 184, 0.35)', 1.5);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = 'bold 21px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText('ΜΟΝΤΕΛΟ: 65% ICON + 35% ECMWF', 1446, 76);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '19px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText(`Έκδοση: ${nowStamp} • ΟΡΟΓΡ. ΠΙΝΔΟΥ`, 1446, 108);
+
+        // 3. Οι 3 στήλες ημερών
+        const colW = 584;
+        const colH = 772;
+        const startX = 48;
+        const gapX = 36;
+        const topY = 166;
+        const badges = ['ΑΥΡΙΟ', 'ΜΕΘΑΥΡΙΟ', '3η ΗΜΕΡΑ'];
+
+        threeDayDataStore.slice(0, 3).forEach((d, idx) => {
+          const x = startX + idx * (colW + gapX);
+          const isSnowCard = d.hasSnow && !d.rainDominates;
+          const cardFill = isSnowCard ? 'rgba(14, 48, 82, 0.84)' : 'rgba(15, 28, 48, 0.84)';
+          const cardStroke = isSnowCard ? 'rgba(56, 189, 248, 0.75)' : 'rgba(125, 211, 252, 0.38)';
+
+          roundBox(x, topY, colW, colH, 26, cardFill, cardStroke, 2.5);
+
+          // Επικεφαλίδα ημέρας + Pill
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 34px "Segoe UI", system-ui, sans-serif';
+          ctx.fillText(`${toGreekUpper(d.shortDayName)} ${d.dateStr}`, x + 32, topY + 58);
+
+          roundBox(x + colW - 178, topY + 24, 146, 42, 21, 'rgba(30, 41, 59, 0.9)', 'rgba(250, 204, 21, 0.65)', 1.8);
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#fde047';
+          ctx.font = 'bold 19px "Segoe UI", system-ui, sans-serif';
+          ctx.fillText(badges[idx] || '', x + colW - 105, topY + 51);
+
+          // Διανυσματικό εικονίδιο καιρού
+          drawVectorWeatherIcon(ctx, x + colW / 2, topY + 158, d.icon);
+
+          // Περιγραφή καιρού
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = 'bold 28px "Segoe UI", system-ui, sans-serif';
+          ctx.fillText(toGreekUpper(d.desc), x + colW / 2, topY + 258, colW - 48);
+
+          // Ελάχιστη / Μέγιστη θερμοκρασία
+          const minStr = `${d.minT >= 0 ? '+' : ''}${d.minT.toFixed(1)}°`;
+          const maxStr = `${d.maxT >= 0 ? '+' : ''}${d.maxT.toFixed(1)}°C`;
+          ctx.font = 'bold 58px "Segoe UI", system-ui, sans-serif';
+          ctx.fillStyle = '#7dd3fc';
+          ctx.fillText(`↓ ${minStr}`, x + colW * 0.29, topY + 336);
+          ctx.fillStyle = '#64748b';
+          ctx.fillText('/', x + colW * 0.51, topY + 336);
+          ctx.fillStyle = '#fca5a5';
+          ctx.fillText(`↑ ${maxStr}`, x + colW * 0.74, topY + 336);
+
+          // Αίσθηση ψύχους
+          const frostNote = d.minChill <= -6 ? ' (Ισχυρός Παγετός)' : (d.minT <= 0 ? ' (Παγετός)' : '');
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '22px "Segoe UI", system-ui, sans-serif';
+          ctx.fillText(`Αίσθηση: ${d.minChill.toFixed(1)}° έως ${d.maxChill.toFixed(1)}°C${frostNote}`, x + colW / 2, topY + 380, colW - 44);
+
+          // Κεντρικό status pill
+          let pillText = 'Ήπιος καιρός • Χωρίς φαινόμενα';
+          let pillBg = 'rgba(30, 41, 59, 0.92)';
+          let pillBorder = 'rgba(148, 163, 184, 0.45)';
+          if (isSnowCard) {
+            pillText = `Χιονόπτωση • ~${d.sumSnow.toFixed(1)} cm νέο χιόνι`;
+            pillBg = 'rgba(2, 132, 199, 0.35)';
+            pillBorder = '#38bdf8';
+          } else if (d.hasSnow && d.rainDominates) {
+            pillText = `Βροχή ${d.sumRainOnly.toFixed(1)} mm & χιόνι ~${d.sumSnow.toFixed(1)} cm`;
+            pillBg = 'rgba(2, 132, 199, 0.25)';
+            pillBorder = '#7dd3fc';
+          } else if (d.sumPrecip >= 0.3) {
+            pillText = `Βροχοπτώσεις • ${d.sumPrecip.toFixed(1)} mm υετός`;
+            pillBg = 'rgba(30, 58, 138, 0.55)';
+            pillBorder = '#60a5fa';
+          } else if (d.minT <= -3.5 && d.maxT <= 0) {
+            pillText = d.maxGust >= 35 ? 'Ολικός παγετός • Ενισχυμένοι άνεμοι' : 'Ολικός παγετός • Ξηρός καιρός';
+          } else if (d.minT <= 0 && (d.icon === '☀️' || d.maxCloud < 40)) {
+            pillText = 'Ηλιοφάνεια • Πρωινός παγετός';
+          } else if (d.minT <= 0) {
+            pillText = 'Ξηρός καιρός • Πρωινός παγετός';
+          } else if (d.icon === '☀️') {
+            pillText = 'Ηλιοφάνεια • Ήπιος καιρός';
+          }
+
+          roundBox(x + 42, topY + 412, colW - 84, 52, 26, pillBg, pillBorder, 1.6);
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = 'bold 23px "Segoe UI", system-ui, sans-serif';
+          ctx.fillText(pillText, x + colW / 2, topY + 446, colW - 110);
+
+          // 4 αναλυτικές γραμμές μετρήσεων
+          ctx.textAlign = 'left';
+          const lx = x + 52;
+          let ly = topY + 522;
+          const rowStep = 56;
+
+          const precipLine = isSnowCard
+            ? `❄️ Χιόνι: ~${d.sumSnow.toFixed(1)} cm (Πιθαν. ${d.maxPop}%)`
+            : (d.sumPrecip >= 0.3
+              ? `🌧️ Υετός: ${d.sumPrecip.toFixed(1)} mm (Πιθαν. ${d.maxPop}%)`
+              : `💧 Υετός: 0.0 mm (${d.maxPop}%)`);
+
+          const windLine = `💨 Άνεμος: ${d.domDirText} έως ${d.maxWind} km/h (Ριπές ${d.maxGust} km/h)`;
+
+          const flMinRound = Math.round(d.minFl / 50) * 50;
+          const flMaxRound = Math.round(d.maxFl / 50) * 50;
+          const flLine = (flMaxRound - flMinRound >= 500)
+            ? `🌡️ Όριο 0°C: ${flMinRound.toLocaleString('el-GR')} – ${flMaxRound.toLocaleString('el-GR')} μ.`
+            : `🌡️ Όριο 0°C: ~${Math.round((flMinRound + flMaxRound) / 2).toLocaleString('el-GR')} μ.`;
+
+          const humLine = `💦 Υγρασία: ${d.minHum}% - ${d.maxHum}%`;
+
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = '24px "Segoe UI", system-ui, sans-serif';
+          [precipLine, windLine, flLine, humLine].forEach((txt) => {
+            ctx.fillText(txt, lx, ly, colW - 96);
+            ly += rowStep;
+          });
+        });
+
+        // 4. Κάτω μπάρα αυτόματης σύνοψης (100% από τα δεδομένα)
+        const d1 = threeDayDataStore[0], d2 = threeDayDataStore[1], d3 = threeDayDataStore[2];
+        const totSnow = d1.sumSnow + d2.sumSnow + d3.sumSnow;
+        const totPrecip = d1.sumPrecip + d2.sumPrecip + d3.sumPrecip;
+        const maxAllGust = Math.max(d1.maxGust, d2.maxGust, d3.maxGust);
+        const gustDay = [d1, d2, d3].reduce((a, b) => (b.maxGust > a.maxGust ? b : a));
+
+        let summarySentence = '';
+        if (totSnow >= 2.0) {
+          summarySentence = `ΣΥΝΟΨΗ: Χειμωνιάτικο 3ήμερο με συνολική χιονόπτωση ~${totSnow.toFixed(1)} cm στη Σαμαρίνα και ριπές ανέμου έως ${maxAllGust} km/h (${gustDay.shortDayName} ${gustDay.dateStr}).`;
+        } else if (totPrecip >= 2.0) {
+          summarySentence = `ΣΥΝΟΨΗ: Άστατο 3ήμερο με συνολικό υετό ${totPrecip.toFixed(1)} mm, ελάχιστες έως ${Math.min(d1.minT, d2.minT, d3.minT).toFixed(1)}°C και ριπές έως ${maxAllGust} km/h.`;
+        } else {
+          const trendDiff = d3.maxT - d1.maxT;
+          const trendTxt = trendDiff >= 2.5
+            ? `Σταδιακή άνοδος της θερμοκρασίας έως τους ${d3.maxT >= 0 ? '+' : ''}${d3.maxT.toFixed(1)}°C την ${d3.shortDayName} ${d3.dateStr}.`
+            : `Διατήρηση του παγετού τις νυχτερινές και πρωινές ώρες (ελάχ. έως ${Math.min(d1.minT, d2.minT, d3.minT).toFixed(1)}°C).`;
+          summarySentence = `ΣΥΝΟΨΗ: Ξηρό 3ήμερο στη Σαμαρίνα με ριπές ${gustDay.domDirText} ανέμων έως ${maxAllGust} km/h (${gustDay.shortDayName} ${gustDay.dateStr}). ${trendTxt}`;
+        }
+
+        roundBox(48, 968, W - 96, 72, 18, 'rgba(15, 23, 42, 0.88)', 'rgba(56, 189, 248, 0.42)', 1.8);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#fde047';
+        ctx.font = 'bold 24px "Segoe UI", system-ui, sans-serif';
+        ctx.fillText(summarySentence, W / 2, 1012, W - 140);
+
+        // 5. Εξαγωγή PNG / Native Share σε κινητό
+        const stamp = new Date().toISOString().slice(0, 10);
+        const filename = `Samarina_3Day_Forecast_${stamp}.png`;
+
+        canvas.toBlob(async (blob) => {
+          if (!blob) return;
+          const file = new File([blob], filename, { type: 'image/png' });
+
+          if (navigator.canShare && navigator.canShare({ files: [file] }) && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
+            try {
+              await navigator.share({
+                files: [file],
+                title: '3ήμερη Πρόγνωση Καιρού Σαμαρίνας (1.450μ.)',
+                text: summarySentence
+              });
+              return;
+            } catch (err) {}
           }
 
           const url = URL.createObjectURL(blob);
