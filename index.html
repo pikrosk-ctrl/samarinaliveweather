@@ -7,7 +7,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏔️</text></svg>">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
       background-color: #0b1120;
@@ -449,33 +449,34 @@
     }
     .mg-chart-box {
       min-width: 1480px;
-      height: 195px;
-      padding: 8px 12px 6px 162px;
+      height: 235px;
+      padding: 8px 12px 6px 0;
       background: #0b1324;
       border-bottom: 2px solid #334155;
       position: relative;
-      overflow: hidden;
-      display: block;
+      display: flex;
+      align-items: stretch;
     }
     .mg-chart-label {
       position: sticky;
       left: 0;
       z-index: 4;
-      float: left;
+      flex: 0 0 162px;
       width: 162px;
-      margin-left: -162px;
-      padding: 5px 10px;
-      background: #131c31;
+      padding: 6px 10px;
+      background: rgba(19, 28, 49, 0.96);
       border-right: 2px solid #334155;
-      height: 180px;
-      font-size: 0.71rem;
-      line-height: 1.32;
-      color: #94a3b8;
+      height: 220px;
+      font-size: 0.69rem;
+      line-height: 1.34;
+      color: #cbd5e1;
+      box-shadow: 4px 0 10px rgba(0, 0, 0, 0.35);
     }
     .mg-chart-canvas-wrap {
+      flex: 1 1 auto;
+      min-width: 0;
       position: relative;
-      width: 100%;
-      height: 178px;
+      height: 216px;
       overflow: hidden;
     }
     .three-day-grid {
@@ -1131,13 +1132,15 @@
       <div class="mg-chart-box" id="mgChartBox">
         <div class="mg-chart-label">
           <b style="color:#38bdf8;">Καμπύλες 24ώρου</b><br>
-          <span style="color:#f87171;">━</span> Θερμ. (°C)<br>
-          <span style="color:#38bdf8;">┄</span> Αισθητή (°C)<br>
-          <span style="color:#34d399;">┄</span> Υγρό Θερμ. (Tw)<br>
-          <span style="color:#a78bfa;">┄</span> Σημ. Δρόσου<br>
-          <span style="color:#22d3ee;">┄</span> Υγρασία (%)<br>
+          <span style="color:#f87171; font-weight:bold;">━</span> Θερμ. (°C)<br>
+          <span style="color:#38bdf8; font-weight:bold;">┄</span> Αισθητή (°C)<br>
+          <span style="color:#34d399; font-weight:bold;">┄</span> Υγρό Θερμ. (Tw)<br>
+          <span style="color:#a78bfa; font-weight:bold;">┄</span> Σημ. Δρόσου<br>
+          <span style="color:rgba(34,211,238,0.45);">┄</span> Υγρασία (%)<br>
           <span style="color:#ef4444; font-weight:bold;">┄</span> Όριο 0°C<br>
-          <span style="display:inline-block; width:11px; height:8px; background:rgba(148,163,184,0.34); border:1px dashed #94a3b8; vertical-align:middle; margin-right:2px;"></span> Ensemble P10–90<br>
+          <span style="display:inline-block; width:11px; height:8px; background:rgba(148,163,184,0.30); border:1px dashed #94a3b8; vertical-align:middle; margin-right:2px;"></span> Ens. Θερμ. P10–90<br>
+          <span style="color:rgba(56,189,248,0.75);">▮</span> Υετός (mm/h)<br>
+          <span style="color:#0ea5e9; font-weight:bold;">┄</span> Ens. Υετός P90<br>
           <span style="color:#e0f2fe;">▮</span> Χιόνι (cm)<br>
           <span style="color:#facc15; font-weight:bold;">━</span> Πίεση (hPa)
         </div>
@@ -1375,7 +1378,6 @@
     const WORKER_CACHE_URL = "";
     const CLIENT_CACHE_TTL_MS = 5 * 60 * 1000;
 
-    // Ενοποιημένες συντεταγμένες με το Google Apps Script (Σαμαρίνα 1.450μ.)
     const LAT = 40.105;
     const LON = 21.018;
     const ELEV = 1450;
@@ -1399,9 +1401,6 @@
       stationWeightBias: 0
     };
 
-    /* ============================================================
-       ΕΝΑΛΛΑΓΗ ΧΑΡΤΗ WINDY / VENTUSKY + ΠΡΟΣΤΑΣΙΑ ΚΑΘΕΤΟΥ SCROLL
-       ============================================================ */
     const WEATHER_MAPS = {
       windy: {
         title: "🗺️ ΧΑΡΤΗΣ ΥΕΤΟΥ (WINDY • ECMWF)",
@@ -1467,9 +1466,6 @@
       ventuskyWrapEl.addEventListener('mouseleave', () => setVentuskyInteractive(false));
     }
 
-    /* ============================================================
-       ΔΙΑΧΕΙΡΙΣΗ LIVE ΚΑΜΕΡΩΝ (ΒΟΥΝΟ / ΧΩΡΙΟ + ΠΑΡΑΚΑΜΨΗ HOTLINKING)
-       ============================================================ */
     const CAMS = {
       vouno: {
         title: "ΚΑΜΕΡΑ ΣΑΜΑΡΙΝΑ ΒΟΥΝΟ",
@@ -1497,7 +1493,7 @@
       }
     };
 
-    let activeCamKey = 'platia'; // Μόλις επανέλθει το switch, το ξαναλλάζεις σε 'vouno'
+    let activeCamKey = 'platia';
     let lastCamByteLength = 0;
     let unchangedCount = 0;
 
@@ -1567,9 +1563,6 @@
       });
     }
 
-    /* ============================================================
-       ΑΥΤΟΜΑΤΗ ΑΠΟΚΡΥΨΗ ΕΝΔΕΙΞΕΩΝ ΧΑΡΤΗ ΜΕΤΑ ΑΠΟ 2 ΔΕΥΤΕΡΟΛΕΠΤΑ (ΚΙΝΗΤΟ & PC)
-       ============================================================ */
     let mapOverlayHideTimer = null;
 
     function pulseMapOverlays(delayMs = 2000) {
@@ -1590,9 +1583,6 @@
       snowMapWrapEl.addEventListener('mousemove', () => pulseMapOverlays(2000), { passive: true });
     }
 
-    /* ============================================================
-       ΒΕΛΤΙΩΜΕΝΟΣ ΤΟΠΙΚΟΣ ΔΥΝΑΜΙΚΟΣ ΧΑΡΤΗΣ (ZOOM + ZOOM 15 TILES + ΣΩΜΑΤΙΔΙΑ)
-       ============================================================ */
     const SNOW_MAP_LAT = 40.1008;
     const SNOW_MAP_LON = 21.0155;
     const SNOW_MAP_ZOOM = 14;
@@ -2248,6 +2238,7 @@
         mosState.precipSkillPct = precipPct;
       }
     }
+
     async function loadVerificationStats(retryCount = 0) {
       if (!STATS_CSV_URL) return;
 
@@ -2617,7 +2608,7 @@
     }
 
     async function fetchEnsembleWithCache() {
-      const cacheKey = "isamar38_ensemble_cache_v1";
+      const cacheKey = "isamar38_ensemble_cache_v2";
       try {
         const raw = localStorage.getItem(cacheKey);
         if (raw) {
@@ -2654,6 +2645,7 @@
           const tVals = tempKeys.map(k => h[k]?.[i]);
           const pVals = precipKeys.map(k => h[k]?.[i]);
           const tStats = computeEnsembleStats(tVals);
+          const pStats = computeEnsembleStats(pVals);
           const pValid = pVals.filter(v => typeof v === 'number' && !isNaN(v));
           const wetShare = pValid.length ? Math.round((pValid.filter(v => v >= 0.2).length / pValid.length) * 100) : null;
           if (tStats) {
@@ -2662,7 +2654,9 @@
               tempP90: tStats.p90,
               tempMedian: tStats.median,
               members: tStats.count,
-              precipPop: wetShare
+              precipPop: wetShare,
+              precipP50: pStats ? pStats.median : 0,
+              precipP90: pStats ? pStats.p90 : 0
             };
           }
         }
@@ -2718,7 +2712,6 @@
       return valid.reduce((a, b) => a + b, 0) / valid.length;
     }
 
-    // Σταθμισμένη τιμή μοντέλων: 65% ICON + 35% ECMWF (συγχρονισμένη με Apps Script)
     function weightedModelVal(iconVal, ecmwfVal, fallback) {
       const hasIcon = (typeof iconVal === 'number' && !isNaN(iconVal));
       const hasEcmwf = (typeof ecmwfVal === 'number' && !isNaN(ecmwfVal));
@@ -2728,22 +2721,18 @@
       return fallback;
     }
 
-    // Καλιμπραρισμένο κατώφλι ομίχλης Σαμαρίνας (1.450μ.) βάσει ISAMAR38
     function isFogCondition(spread, hum, wind, cloud = 100) {
       return spread <= 1.2 && hum >= 92 && wind <= 10 && cloud >= 70;
     }
 
-    // Ορογραφικός υπολογισμός υετού Πίνδου / Σαμαρίνας δεμένος με τον πραγματικό άνεμο
     function calcOrographicPrecip(hrs, targetDate, iconHourly, ecmwfHourly, iconH, ecmwfH, modelDir, modelT, modelDew, modelWind, stationWind, stationRate) {
       const hasIcon = (typeof iconH?.precip === 'number' && !isNaN(iconH.precip));
       const hasEcmwf = (typeof ecmwfH?.precip === 'number' && !isNaN(ecmwfH.precip));
       if (!hasIcon && !hasEcmwf) return null;
 
-      // Βάση 65% ICON + 35% ECMWF (χωρίς υπερβολικό φούσκωμα από max σε άπνοια)
       const baseModelP = weightedModelVal(iconH?.precip, ecmwfH?.precip, 0);
       const maxModelP = Math.max(hasIcon ? iconH.precip : 0, hasEcmwf ? ecmwfH.precip : 0);
 
-      // Ενεργός άνεμος ανύψωσης: στις πρώτες 12h συνυπολογίζει τον πραγματικό άνεμο σταθμού
       const safeModelWind = (typeof modelWind === 'number' && !isNaN(modelWind)) ? modelWind : 10;
       const safeStationWind = (typeof stationWind === 'number' && !isNaN(stationWind)) ? stationWind : safeModelWind;
       let effWind = safeModelWind;
@@ -2756,7 +2745,6 @@
       const maxBlend = effWind >= 12 ? 0.22 : 0.08;
       let effectiveP = (baseModelP * (1 - maxBlend)) + (maxModelP * maxBlend);
 
-      // Εξομάλυνση χρονικής υστέρησης μετώπου (±1h για +12h..+23h, ±2h για >=24h)
       if (hrs >= 12) {
         const winRadius = hrs >= 24 ? 2 : 1;
         let winSum = 0;
@@ -2781,7 +2769,6 @@
         }
       }
 
-      // Ορογραφικός πολλαπλασιαστής Πίνδου: μηδενική ενίσχυση κάτω από 6 km/h, πλήρης από 22 km/h+
       const dir = (typeof modelDir === 'number' && !isNaN(modelDir)) ? modelDir : 200;
       const spread = Math.max(0, modelT - modelDew);
       const windFactor = Math.max(0, Math.min(1, (effWind - 6) / 16));
@@ -2799,12 +2786,10 @@
         }
       }
 
-      // Φρένο σε άπνοια (<5 km/h) όταν δεν υπάρχει ενεργή καταγραφή υετού στον σταθμό
       if (hrs <= 12 && effWind < 5 && (!stationRate || stationRate === 0)) {
         orographicMult *= 0.80;
       }
 
-      // Κατώφλι ευαισθησίας (drizzle) μόνο με ενεργό κορεσμένο νοτιά (>=8 km/h)
       if (effectiveP >= 0.05 && effectiveP < 0.22 && dir >= 125 && dir <= 265 && spread <= 1.8 && effWind >= 8) {
         effectiveP = Math.max(effectiveP, 0.18);
       }
@@ -2812,7 +2797,6 @@
       return effectiveP * orographicMult;
     }
 
-    // Υπολογισμός ρεαλιστικής Πιθανότητας Υετού / Χιονιού (PoP %: 0%–95%)
     function calcPrecipProbability(hrs, predPr, stepSnowCm, predHum, currentSpread, predDir, stationTrend, iconH, ecmwfH) {
       const iconP = (typeof iconH?.precip === 'number' && !isNaN(iconH.precip)) ? iconH.precip : 0;
       const ecmwfP = (typeof ecmwfH?.precip === 'number' && !isNaN(ecmwfH.precip)) ? ecmwfH.precip : 0;
@@ -2910,7 +2894,6 @@
         };
       }
 
-      // Φθίνουσα καμπύλη βάρους σταθμού: +3h=0.65, +6h=0.25, +12h=0.08, +24h=0.00
       let baseStationW;
       if (hrs <= 3) baseStationW = 0.85 - (hrs / 3) * 0.20;
       else if (hrs <= 6) baseStationW = 0.65 - ((hrs - 3) / 3) * 0.40;
@@ -2929,7 +2912,6 @@
 
       const mosAdjust = (mosState.ready && hrs <= 12) ? mosState.stationWeightBias * Math.max(0, 1 - hrs / 12) : 0;
       let stationWeight = Math.max(0, Math.min(0.85, baseStationW + mosAdjust));
-      // Όταν υπάρχει μεσημεριανή υπερθέρμανση στον σταθμό, μειώνουμε το βάρος του μετά τη δύση
       if (rawBias > 1.2 && crossesIntoEvening) {
         stationWeight *= 0.60;
       }
@@ -2949,7 +2931,6 @@
       const pressTempDelta = station.trend * 0.20 * (Math.min(hrs, 12) / 12);
       const localT = station.temp + diurnalDelta + advectionDelta + pressTempDelta;
 
-      // 65% ICON + 35% ECMWF με κόφτη & ταχύτερη απόσβεση στο θετικό μεσημεριανό bias
       const rawModelT = weightedModelVal(iconH?.temp, ecmwfH?.temp, localT);
       const maxPosBias = isNowDaytime ? 1.8 : 2.5;
       const initialBias = Math.max(-2.8, Math.min(maxPosBias, rawBias));
@@ -2995,7 +2976,6 @@
       const effDirStationW = (isFrozenAnemometer || station.wind < 2) ? 0 : stationWeight;
       const predDir = weightedAngle(localDir, modelDir, effDirStationW, 1 - effDirStationW, modelDir);
 
-      // Τοπική εκτίμηση υετού σταθμού (κλιμακωμένη στον πραγματικό ρυθμό, μόνο για τις πρώτες 6 ώρες)
       let precipScore = 0;
       if (predPress <= 1004) precipScore += 35;
       else if (predPress <= 1010) precipScore += 20;
@@ -3024,14 +3004,12 @@
 
       let localPrecip = 0;
       if (hrs <= 3 && station.rate > 0) {
-        // Δέσιμο με τον πραγματικό ρυθμό του σταθμού (ώστε 0.25 mm/h να μη γίνεται 4–5 mm/h)
         const rateDecay = Math.max(0.35, 1 - (hrs * 0.20));
         localPrecip = Number(Math.min(station.rate * 1.6, Math.max(station.rate * rateDecay, (precipScore - 45) * 0.02)).toFixed(1));
       } else if (hrs <= 6 && precipScore >= 55) {
         localPrecip = Number(Math.min(1.5, (precipScore - 50) * 0.03).toFixed(1));
       }
 
-      // Ορογραφικός υετός μοντέλων Πίνδου (δεμένος με τον άνεμο)
       const effStationWind = isFrozenAnemometer ? modelWind : station.wind;
       const orogModelPrecip = calcOrographicPrecip(
         hrs, targetDate, iconHourly, ecmwfHourly, iconH, ecmwfH,
@@ -3044,7 +3022,6 @@
 
       let predPr = 0;
       if (orogModelPrecip !== null) {
-        // Μετά τις +6h (ή όταν τα μοντέλα δίνουν 0 mm μετά τις +3h), ο σταθμός δεν προσθέτει φανταστικό υετό
         if (hrs > 6 || (orogModelPrecip < 0.05 && hrs > 3)) {
           predPr = Number(orogModelPrecip.toFixed(1));
         } else {
@@ -3355,6 +3332,7 @@
         toggleDayDetail(keptIdx);
       }
     }
+
     function renderMeteogram(series, step) {
       const filtered = series.filter((_, idx) => idx % step === 0);
       const colWidth = step === 1 ? 62 : 120;
@@ -3424,6 +3402,10 @@
       const pMax = Math.ceil(Math.max(...pressValues) + 1);
       const snowValues = filtered.map(d => d.snow);
       const maxSnow = Math.max(3, Math.ceil(Math.max(...snowValues) + 1));
+      const precipValues = filtered.map(d => d.precip || 0);
+      const ensPrecipP90Series = filtered.map(d => (typeof d.ensPrecipP90 === 'number' ? d.ensPrecipP90 : null));
+      const hasPrecipEns = ensPrecipP90Series.some(v => typeof v === 'number' && v > 0);
+      const maxPrecipAxis = Math.max(4, Math.ceil(Math.max(...precipValues, ...ensPrecipP90Series.map(v => v || 0)) + 1));
 
       const hasEnsembleBand = filtered.some(d => typeof d.ensP10 === 'number' && typeof d.ensP90 === 'number');
       const ensP90Series = filtered.map(d => (typeof d.ensP90 === 'number' ? d.ensP90 : null));
@@ -3509,15 +3491,15 @@
               label: 'Υγρασία (%)',
               data: filtered.map(d => d.hum),
               yAxisID: 'yHum',
-              borderColor: 'rgba(34, 211, 238, 0.72)',
-              backgroundColor: 'rgba(34, 211, 238, 0.08)',
-              fill: true,
-              borderDash: [4, 2],
-              borderWidth: 1.6,
+              borderColor: 'rgba(34, 211, 238, 0.26)',
+              backgroundColor: 'rgba(34, 211, 238, 0.03)',
+              fill: false,
+              borderDash: [2, 4],
+              borderWidth: 1.1,
               tension: 0.35,
-              pointRadius: 1.5,
+              pointRadius: 0,
               pointBackgroundColor: '#22d3ee',
-              order: 7
+              order: 11
             },
             {
               label: 'Πίεση (hPa)',
@@ -3545,14 +3527,43 @@
             },
             {
               type: 'bar',
+              label: 'Υετός Σύνθ. (mm/h)',
+              data: precipValues,
+              yAxisID: 'yPrecip',
+              backgroundColor: 'rgba(56, 189, 248, 0.35)',
+              borderColor: 'rgba(56, 189, 248, 0.78)',
+              borderWidth: 1,
+              borderRadius: 3,
+              barPercentage: 0.62,
+              categoryPercentage: 0.78,
+              order: 7
+            },
+            ...(hasPrecipEns ? [{
+              type: 'line',
+              label: 'Ensemble Υετός P90 (mm/h)',
+              data: ensPrecipP90Series,
+              yAxisID: 'yPrecip',
+              borderColor: '#0ea5e9',
+              backgroundColor: 'rgba(14, 165, 233, 0.12)',
+              borderDash: [4, 3],
+              borderWidth: 1.6,
+              tension: 0.3,
+              pointRadius: 1.5,
+              pointBackgroundColor: '#0ea5e9',
+              fill: 'origin',
+              order: 8
+            }] : []),
+            {
+              type: 'bar',
               label: 'Νέο Χιόνι (cm)',
               data: snowValues,
               yAxisID: 'ySnow',
-              backgroundColor: 'rgba(224, 242, 254, 0.42)',
-              borderColor: '#7dd3fc',
+              backgroundColor: 'rgba(224, 242, 254, 0.52)',
+              borderColor: '#e0f2fe',
               borderWidth: 1,
               borderRadius: 3,
-              barPercentage: 0.55,
+              barPercentage: 0.48,
+              categoryPercentage: 0.78,
               order: 6
             }
           ]
@@ -3568,11 +3579,13 @@
                 const lbl = item.dataset.label;
                 if (lbl === '0°C' || lbl === 'Ensemble P90 (°C)' || lbl === 'Ensemble P10 (°C)') return false;
                 if (item.dataset.yAxisID === 'ySnow' && item.parsed.y <= 0) return false;
+                if (item.dataset.yAxisID === 'yPrecip' && item.parsed.y <= 0) return false;
                 return true;
               },
               callbacks: {
                 label: function(ctx) {
                   const val = ctx.parsed.y;
+                  const row = filtered[ctx.dataIndex];
                   if (ctx.dataset.yAxisID === 'yPressure') {
                     return ` ${ctx.dataset.label}: ${val.toFixed(1)} hPa`;
                   }
@@ -3582,7 +3595,15 @@
                   if (ctx.dataset.yAxisID === 'yHum') {
                     return ` 💦 Υγρασία: ${Math.round(val)}%`;
                   }
-                  const row = filtered[ctx.dataIndex];
+                  if (ctx.dataset.label === 'Υετός Σύνθ. (mm/h)') {
+                    const ensStr = (row && typeof row.ensPrecipP90 === 'number' && row.ensPrecipP90 > 0)
+                      ? ` (Ens. P50–P90: ${(row.ensPrecipP50 ?? 0).toFixed(1)}–${row.ensPrecipP90.toFixed(1)} mm/h)`
+                      : '';
+                    return ` 🌧️ Υετός: ${val.toFixed(1)} mm/h${ensStr}`;
+                  }
+                  if (ctx.dataset.label === 'Ensemble Υετός P90 (mm/h)') {
+                    return ` 📈 Άνω σενάριο Ens. P90: ${val.toFixed(1)} mm/h`;
+                  }
                   const base = ` ${ctx.dataset.label}: ${val.toFixed(1)}°C`;
                   if (ctx.dataset.label === 'Θερμοκρασία (°C)' && row && typeof row.ensP10 === 'number' && typeof row.ensP90 === 'number') {
                     const popTxt = (typeof row.ensPop === 'number') ? ` • Ens PoP: ${row.ensPop}%` : '';
@@ -3615,6 +3636,14 @@
               display: false,
               min: 0,
               max: 100,
+              grid: { drawOnChartArea: false }
+            },
+            yPrecip: {
+              type: 'linear',
+              position: 'right',
+              display: false,
+              min: 0,
+              max: maxPrecipAxis,
               grid: { drawOnChartArea: false }
             },
             ySnow: {
@@ -3840,6 +3869,8 @@
               item.ensMedian = ensH.tempMedian;
               item.ensMembers = ensH.members;
               item.ensPop = ensH.precipPop;
+              item.ensPrecipP50 = ensH.precipP50;
+              item.ensPrecipP90 = ensH.precipP90;
             }
             hourlySeries.push(item);
           }
@@ -3966,7 +3997,6 @@
 
         for (let hrs = 3; hrs <= 24; hrs += 3) {
           const item = hourlySeries[hrs];
-          // Αθροίζουμε όλο το 3ωρο (hrs-2, hrs-1, hrs) ώστε οι κάρτες να συμφωνούν με το 24ωρο
           const winSlots = [hourlySeries[hrs - 2], hourlySeries[hrs - 1], item].filter(Boolean);
           const winPrecip = Number(winSlots.reduce((s, x) => s + (x.precip || 0), 0).toFixed(1));
           const winSnow = Number(winSlots.reduce((s, x) => s + (x.snow || 0), 0).toFixed(1));
@@ -4089,7 +4119,6 @@
           diagText = `☀️ <b>Αίθριες / ήπιες συνθήκες (${modelsStatus}):</b> Ο σταθμός ISAMAR38 μετρά ${temp.toFixed(1)}°C και πίεση ${press.toFixed(1)} hPa, με περιορισμένο/μηδενικό υετό στη σύνθεση ICON & ECMWF. ${minTemp24 <= 0.5 || minChill24 <= -1.0 ? 'Προσοχή σε τοπικό παγετό τη νύχτα/πρωί (ελάχ. ' + minTemp24.toFixed(1) + '°C, αισθητή ' + minChill24.toFixed(1) + '°C).' : 'Ήπιες συνθήκες για το επόμενο 24ωρο.'}`;
         }
 
-        // Ανεξάρτητη live σήμανση ομίχλης ώστε να μην «κρύβεται» πίσω από βροχή ή χιόνι
         if (isLiveFog && !topAlert.innerText.includes('ΟΜΙΧΛΗ')) {
           topAlert.innerText += ' • 🌫️ ΟΜΙΧΛΗ';
           diagText += `<br><span style="color:#fde68a;">🌫️ <b>Σε εξέλιξη: Ομίχλη / χαμηλή ορατότητα</b> (Υγρασία ${hum}%, Απόσταση δρόσου ${spread.toFixed(1)}°C, Άνεμος ${effectiveWindNow} km/h).</span>`;
@@ -4107,9 +4136,6 @@
       }
     }
 
-    /* ============================================================
-       ΚΑΡΤΑ ΚΟΙΝΟΠΟΙΗΣΗΣ ΚΑΙΡΟΥ 1080×1080 (SHARE CARD GENERATOR)
-       ============================================================ */
     async function generateWeatherShareCard() {
       const btn = document.getElementById('btnShareCard');
       const origHtml = btn ? btn.innerHTML : '';
@@ -4125,7 +4151,6 @@
         canvas.height = H;
         const ctx = canvas.getContext('2d');
 
-        // 1. Σκούρο ορεινό φόντο + διακριτικό glow
         const bg = ctx.createLinearGradient(0, 0, W, H);
         bg.addColorStop(0, '#070d19');
         bg.addColorStop(0.5, '#0f1f3a');
@@ -4139,7 +4164,6 @@
         ctx.fillStyle = glow;
         ctx.fillRect(0, 0, W, H);
 
-        // Εξωτερικό πλαίσιο
         ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
         ctx.lineWidth = 3;
         ctx.strokeRect(26, 26, W - 52, H - 52);
@@ -4151,7 +4175,6 @@
           if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineW; ctx.stroke(); }
         };
 
-        // 2. Κεφαλίδα Σταθμού
         ctx.fillStyle = '#38bdf8';
         ctx.font = 'bold 31px "Segoe UI", system-ui, sans-serif';
         ctx.fillText('🏔️ ΣΑΜΑΡΙΝΑ ΓΡΕΒΕΝΩΝ • 1.450 μ.', 64, 96);
@@ -4164,13 +4187,11 @@
         ctx.font = '23px "Segoe UI", system-ui, sans-serif';
         ctx.fillText(`Σταθμός ISAMAR38 • ${nowStr}`, 64, 134);
 
-        // Badge σύνθεσης μοντέλων πάνω δεξιά
         roundBox(724, 62, 292, 54, 14, 'rgba(16, 185, 129, 0.14)', 'rgba(52, 211, 153, 0.48)');
         ctx.fillStyle = '#34d399';
         ctx.font = 'bold 21px "Segoe UI", system-ui, sans-serif';
         ctx.fillText('65% ICON / 35% ECMWF', 746, 96);
 
-        // 3. Ανάγνωση Live τιμών από το DOM & το latestHourlySeries
         const getTxt = (id, fb = '--') => {
           const el = document.getElementById(id);
           return el ? el.innerText.trim() : fb;
@@ -4187,7 +4208,6 @@
         const diagRaw = getTxt('smartDiagnosis', 'Ζωντανά δεδομένα από τον σταθμό ISAMAR38 στα 1.450 μ.')
           .replace(/\s+/g, ' ').trim();
 
-        // Κεντρική κάρτα Live Μετρήσεων
         roundBox(64, 168, 952, 286, 22, 'rgba(15, 23, 42, 0.88)', 'rgba(56, 189, 248, 0.32)');
 
         ctx.fillStyle = '#7dd3fc';
@@ -4204,7 +4224,6 @@
           ctx.fillText(roadText, 100, 418, 430);
         }
 
-        // Κάθετο διαχωριστικό
         ctx.strokeStyle = 'rgba(51, 65, 85, 0.75)';
         ctx.lineWidth = 2;
         ctx.beginPath();
@@ -4212,7 +4231,6 @@
         ctx.lineTo(545, 422);
         ctx.stroke();
 
-        // Δεξιά στήλη με δευτερεύοντα live στοιχεία
         ctx.fillStyle = '#cbd5e1';
         ctx.font = '25px "Segoe UI", system-ui, sans-serif';
         ctx.fillText(`🌡️ Υγρό Θερμ. Tw:  ${twSub}`, 578, 240);
@@ -4220,7 +4238,6 @@
         ctx.fillText(`💨 Άνεμος:               ${windNow}${dirSub ? ' (' + dirSub + ')' : ''}`, 578, 348);
         ctx.fillText(`🧭 Πίεση:                 ${pressNow}`, 578, 402);
 
-        // 4. Πλαίσιο Ειδοποίησης / 24ώρου
         const isSnowBanner = alertBanner.includes('ΧΙΟΝ') || alertBanner.includes('❄️') || alertBanner.includes('🌨️');
         const bannerFill = isSnowBanner ? 'rgba(2, 132, 199, 0.26)' : 'rgba(30, 41, 59, 0.85)';
         const bannerStroke = isSnowBanner ? 'rgba(56, 189, 248, 0.65)' : 'rgba(148, 163, 184, 0.4)';
@@ -4230,7 +4247,6 @@
         ctx.font = 'bold 28px "Segoe UI", system-ui, sans-serif';
         ctx.fillText(alertBanner, 98, 532, 880);
 
-        // Αναδίπλωση κειμένου διάγνωσης σε 2 γραμμές
         ctx.fillStyle = '#e2e8f0';
         ctx.font = '22px "Segoe UI", system-ui, sans-serif';
         const words = diagRaw.split(' ');
@@ -4248,7 +4264,6 @@
         ctx.fillText(line1.trim(), 98, 578);
         if (line2) ctx.fillText(line2.trim() + (overflow ? '...' : ''), 98, 612);
 
-        // 5. Πρόγνωση επόμενων 3ώρων (+3h, +6h, +9h, +12h αθροισμένα ανά 3ωρο)
         ctx.fillStyle = '#94a3b8';
         ctx.font = 'bold 23px "Segoe UI", system-ui, sans-serif';
         ctx.fillText('ΕΞΕΛΙΞΗ ΕΠΟΜΕΝΩΝ ΩΡΩΝ (ΥΒΡΙΔΙΚΟ ΜΟΝΤΕΛΟ)', 64, 692);
@@ -4266,7 +4281,6 @@
           const popVal = winSlots.length ? Math.max(...winSlots.map(x => x.precipProb || 0)) : (item.precipProb || 0);
           const hasFog = winSlots.some(x => x.isFog);
 
-          // Ένα καθαρό εικονίδιο δίπλα στη θερμοκρασία ώστε να μην ακουμπάει ποτέ στους αριθμούς
           let iconTxt = (item.icon || '❄️').replace('🌫️', '') || '🌫️';
           if (snowVal > 0) iconTxt = '❄️';
           else if (precipVal > 0) iconTxt = '🌧️';
@@ -4299,7 +4313,6 @@
           ctx.fillText(hasSignal ? `Πιθαν. φαιν.: ${badgeVal}%` : `Βεβαιότ.: ${badgeVal}%`, bx + 20, 908);
         });
 
-        // 6. Υποσέλιδο (Branding & Επαλήθευση 14 ημερών)
         const accSuffix = (mosState.ready && mosState.acc3h)
           ? ` • Ακρίβεια σταθμού: ${mosState.acc3h}% (MOS ✓)`
           : ' • Ορογραφική διόρθωση Πίνδου';
@@ -4307,7 +4320,6 @@
         ctx.font = '21px "Segoe UI", system-ui, sans-serif';
         ctx.fillText(`📡 samarinaliveweather.github.io${accSuffix}`, 64, 1006);
 
-        // 7. Αποθήκευση PNG ή Native Share σε κινητό
         const stamp = new Date().toISOString().slice(0, 13).replace('T', '_');
         const filename = `Samarina_Weather_${stamp}.png`;
 
@@ -4323,9 +4335,7 @@
                 text: `${alertBanner} — Ζωντανά δεδομένα & πρόγνωση Σαμαρίνας (ISAMAR38)`
               });
               return;
-            } catch (shareErr) {
-              // Αν ακυρωθεί το native share, προχωράει κανονικά σε λήψη αρχείου
-            }
+            } catch (shareErr) {}
           }
 
           const url = URL.createObjectURL(blob);
@@ -4346,9 +4356,6 @@
       }
     }
 
-    /* ============================================================
-       ΚΑΡΤΑ 3ΗΜΕΡΗΣ ΠΡΟΓΝΩΣΗΣ 1920×1080 (16:9 • 100% ΠΡΑΓΜΑΤΙΚΑ ΔΕΔΟΜΕΝΑ)
-       ============================================================ */
     function drawVectorWeatherIcon(ctx, cx, cy, type) {
       ctx.save();
       ctx.translate(cx, cy);
@@ -4476,7 +4483,6 @@
         canvas.height = H;
         const ctx = canvas.getContext('2d');
 
-        // 1. Ορεινό σκούρο φόντο & σιλουέτα Πίνδου/Σμόλικα
         const bg = ctx.createLinearGradient(0, 0, 0, H);
         bg.addColorStop(0, '#0a1628');
         bg.addColorStop(0.55, '#132744');
@@ -4505,7 +4511,6 @@
           if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineW; ctx.stroke(); }
         };
 
-        // 2. Επάνω μπάρα (Σταθμός αριστερά • Τίτλος κέντρο • Μοντέλο δεξιά)
         roundBox(48, 38, 390, 92, 20, 'rgba(15, 23, 42, 0.78)', 'rgba(148, 163, 184, 0.35)', 1.5);
         ctx.fillStyle = '#94a3b8';
         ctx.font = 'bold 20px "Segoe UI", system-ui, sans-serif';
@@ -4540,7 +4545,6 @@
         ctx.font = '19px "Segoe UI", system-ui, sans-serif';
         ctx.fillText(`Έκδοση: ${nowStamp} • ΟΡΟΓΡ. ΠΙΝΔΟΥ`, 1446, 108);
 
-        // 3. Οι 3 στήλες ημερών
         const colW = 584;
         const colH = 772;
         const startX = 48;
@@ -4556,7 +4560,6 @@
 
           roundBox(x, topY, colW, colH, 26, cardFill, cardStroke, 2.5);
 
-          // Επικεφαλίδα ημέρας + Pill
           ctx.textAlign = 'left';
           ctx.fillStyle = '#ffffff';
           ctx.font = 'bold 34px "Segoe UI", system-ui, sans-serif';
@@ -4568,16 +4571,13 @@
           ctx.font = 'bold 19px "Segoe UI", system-ui, sans-serif';
           ctx.fillText(badges[idx] || '', x + colW - 105, topY + 51);
 
-          // Διανυσματικό εικονίδιο καιρού
           drawVectorWeatherIcon(ctx, x + colW / 2, topY + 158, d.icon);
 
-          // Περιγραφή καιρού
           ctx.textAlign = 'center';
           ctx.fillStyle = '#e2e8f0';
           ctx.font = 'bold 28px "Segoe UI", system-ui, sans-serif';
           ctx.fillText(toGreekUpper(d.desc), x + colW / 2, topY + 258, colW - 48);
 
-          // Ελάχιστη / Μέγιστη θερμοκρασία
           const minStr = `${d.minT >= 0 ? '+' : ''}${d.minT.toFixed(1)}°`;
           const maxStr = `${d.maxT >= 0 ? '+' : ''}${d.maxT.toFixed(1)}°C`;
           ctx.font = 'bold 58px "Segoe UI", system-ui, sans-serif';
@@ -4588,13 +4588,11 @@
           ctx.fillStyle = '#fca5a5';
           ctx.fillText(`↑ ${maxStr}`, x + colW * 0.74, topY + 336);
 
-          // Αίσθηση ψύχους
           const frostNote = d.minChill <= -6 ? ' (Ισχυρός Παγετός)' : (d.minT <= 0 ? ' (Παγετός)' : '');
           ctx.fillStyle = '#cbd5e1';
           ctx.font = '22px "Segoe UI", system-ui, sans-serif';
           ctx.fillText(`Αίσθηση: ${d.minChill.toFixed(1)}° έως ${d.maxChill.toFixed(1)}°C${frostNote}`, x + colW / 2, topY + 380, colW - 44);
 
-          // Κεντρικό status pill
           let pillText = 'Ήπιος καιρός • Χωρίς φαινόμενα';
           let pillBg = 'rgba(30, 41, 59, 0.92)';
           let pillBorder = 'rgba(148, 163, 184, 0.45)';
@@ -4625,7 +4623,6 @@
           ctx.font = 'bold 23px "Segoe UI", system-ui, sans-serif';
           ctx.fillText(pillText, x + colW / 2, topY + 446, colW - 110);
 
-          // 4 αναλυτικές γραμμές μετρήσεων
           ctx.textAlign = 'left';
           const lx = x + 52;
           let ly = topY + 522;
@@ -4655,7 +4652,6 @@
           });
         });
 
-        // 4. Κάτω μπάρα αυτόματης σύνοψης (100% από τα δεδομένα)
         const d1 = threeDayDataStore[0], d2 = threeDayDataStore[1], d3 = threeDayDataStore[2];
         const totSnow = d1.sumSnow + d2.sumSnow + d3.sumSnow;
         const totPrecip = d1.sumPrecip + d2.sumPrecip + d3.sumPrecip;
@@ -4681,7 +4677,6 @@
         ctx.font = 'bold 24px "Segoe UI", system-ui, sans-serif';
         ctx.fillText(summarySentence, W / 2, 1012, W - 140);
 
-        // 5. Εξαγωγή PNG / Native Share σε κινητό
         const stamp = new Date().toISOString().slice(0, 10);
         const filename = `Samarina_3Day_Forecast_${stamp}.png`;
 
