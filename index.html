@@ -7,7 +7,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏔️</text></svg>">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
       background-color: #0b1120;
@@ -269,6 +269,109 @@
     .prob-high { color: #34d399; border: 1px solid rgba(52, 211, 153, 0.35); }
     .prob-med { color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
     .prob-low { color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.35); }
+
+    /* ΜΕΣΟΠΡΟΘΕΣΜΗ ΤΑΣΗ 10 ΗΜΕΡΩΝ (ΟΡΙΖΟΝΤΙΟ SCROLLING) */
+    .outlook-scroll-cards {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      gap: 10px;
+      margin-top: 10px;
+      padding-bottom: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: #38bdf8 #0f172a;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+    }
+    .outlook-scroll-cards::-webkit-scrollbar { height: 7px; }
+    .outlook-scroll-cards::-webkit-scrollbar-track { background: #0f172a; border-radius: 4px; }
+    .outlook-scroll-cards::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    .outlook-scroll-cards::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+    .o-card {
+      flex: 0 0 185px;
+      min-width: 185px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .o-card.o-snow {
+      background: linear-gradient(180deg, rgba(2, 132, 199, 0.18) 0%, #0f172a 100%);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+    .o-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 4px;
+    }
+    .o-date { font-size: 0.75rem; color: #94a3b8; font-weight: 600; }
+    .o-temp-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .o-temps { font-size: 1.05rem; font-weight: 700; color: #38bdf8; }
+    .o-spread { font-size: 0.72rem; color: #94a3b8; }
+    .o-metrics {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.65);
+      border-radius: 6px;
+      padding: 5px 7px;
+      border: 1px solid rgba(51, 65, 85, 0.55);
+    }
+    .o-metrics b { color: #e2e8f0; }
+    .conf-badge {
+      display: inline-block;
+      margin-top: 2px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+    .conf-high { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.4); }
+    .conf-med { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .conf-low { background: rgba(251, 191, 36, 0.18); color: #fde047; border: 1px solid rgba(251, 191, 36, 0.4); }
+    .outlook-chart-wrap {
+      position: relative;
+      height: 220px;
+      width: 100%;
+      background: #0f172a;
+      border-radius: 8px;
+      padding: 10px;
+      border: 1px solid #334155;
+    }
+    .outlook-notice {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+
+    /* ΕΠΑΛΗΘΕΥΣΗ ΠΡΟΓΝΩΣΕΩΝ */
+    .verify-split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 980px) {
+      .verify-split-grid { grid-template-columns: 1fr; }
+    }
     .verify-grid {
       display: grid;
       grid-template-columns: 1.45fr 1fr;
@@ -341,6 +444,7 @@
     .v-card.v-primary .v-acc { font-size: 1.45rem; color: #34d399; margin: 5px 0; }
     .v-mae { font-size: 0.76rem; color: #cbd5e1; }
     .v-card.v-primary .v-mae { font-size: 0.82rem; color: #e2e8f0; }
+
     .meteogram-controls {
       display: flex;
       align-items: center;
@@ -356,6 +460,8 @@
       font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
       transition: all 0.15s ease;
     }
     .mg-btn:hover:not(:disabled) { background: #334155; color: #fff; }
@@ -482,7 +588,7 @@
     .three-day-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
+      gap: 10px;
     }
     @media (max-width: 760px) {
       .three-day-grid { grid-template-columns: 1fr; }
@@ -491,12 +597,12 @@
       background: #0f172a;
       border: 1px solid #334155;
       border-radius: 9px;
-      padding: 12px 14px;
+      padding: 10px 11px;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 5px;
+      gap: 4px;
       cursor: pointer;
       transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
       user-select: none;
@@ -519,20 +625,20 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       font-weight: 700;
       color: #e2e8f0;
       border-bottom: 1px solid #1e293b;
-      padding-bottom: 5px;
+      padding-bottom: 4px;
     }
-    .d-date { font-size: 0.78rem; color: #94a3b8; font-weight: 500; }
-    .d-icon { font-size: 2rem; margin: 3px 0; }
-    .d-desc { font-size: 0.84rem; color: #cbd5e1; font-weight: 600; }
+    .d-date { font-size: 0.75rem; color: #94a3b8; font-weight: 500; }
+    .d-icon { font-size: 1.7rem; margin: 2px 0; }
+    .d-desc { font-size: 0.8rem; color: #cbd5e1; font-weight: 600; }
     .d-temps {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 1.05rem;
+      gap: 8px;
+      font-size: 0.98rem;
       font-weight: 700;
       margin: 2px 0;
     }
@@ -542,39 +648,39 @@
       background: rgba(2, 132, 199, 0.28);
       color: #e0f2fe;
       border: 1px solid rgba(56, 189, 248, 0.55);
-      padding: 4px 10px;
+      padding: 3px 8px;
       border-radius: 6px;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 700;
       width: 100%;
     }
     .d-rain-badge {
       background: rgba(51, 65, 85, 0.45);
       color: #cbd5e1;
-      padding: 4px 10px;
+      padding: 3px 8px;
       border-radius: 6px;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       width: 100%;
     }
     .d-meta {
-      font-size: 0.76rem;
+      font-size: 0.73rem;
       color: #94a3b8;
-      line-height: 1.4;
+      line-height: 1.35;
       margin-top: 2px;
     }
     .d-toggle-hint {
-      margin-top: 4px;
-      font-size: 0.72rem;
+      margin-top: 3px;
+      font-size: 0.7rem;
       font-weight: 600;
       color: #38bdf8;
       background: rgba(56, 189, 248, 0.1);
       border: 1px solid rgba(56, 189, 248, 0.28);
-      padding: 2px 9px;
+      padding: 2px 8px;
       border-radius: 12px;
     }
     .day-detail-box {
       display: none;
-      margin-top: 12px;
+      margin-top: 10px;
       background: #0f172a;
       border: 1px solid #38bdf8;
       border-radius: 9px;
@@ -976,7 +1082,7 @@
   <div class="top-bar">
     <div class="title">
       <h1>🏔️ ΣΑΜΑΡΙΝΑ ΓΡΕΒΕΝΩΝ (1.450μ.) — LIVE WEATHER</h1>
-      <span>Σταθμός: Bresser 5-in-1 (ISAMAR38) | Κάμερες: Σαμαρίνα Βουνό & Χωριό | Σύνθεση: ISAMAR38 + 65% ICON + 35% ECMWF (Ορογρ. Πίνδου & Wet-Bulb)</span>
+      <span>Σταθμός: Bresser 5-in-1 (ISAMAR38) | Κάμερες: Σαμαρίνα Βουνό & Χωριό | Σύνθεση: ISAMAR38 + 65% ICON + 35% ECMWF + 10ήμερο Ensemble Outlook</span>
     </div>
     <div class="top-badges">
       <div id="roadStatus" class="alert-box">🛣️ Έλεγχος δρόμου...</div>
@@ -984,6 +1090,7 @@
       <button type="button" id="btnShareCard" class="share-card-btn" onclick="generateWeatherShareCard()" title="Δημιουργία έτοιμης κάρτας 1080×1080 για Facebook / Instagram">
         📸 Κάρτα Καιρού
       </button>
+      <a href="#outlook-10d" class="top-biz-pill">📊 Τάση 10ημέρου</a>
       <a href="#local-businesses" class="top-biz-pill">🏪 Τοπικοί Επαγγελματίες</a>
       <div class="visitor-badge" title="Συνολικές επισκέψεις σελίδας">
         <img src="https://visitor-badge.laobi.icu/badge?page_id=samarinaliveweather&left_color=%230f172a&right_color=%230284c7&left_text=Visits" alt="Επισκέψεις">
@@ -991,6 +1098,7 @@
     </div>
   </div>
 
+  <!-- 1. ΚΥΡΙΑ ΖΩΝΗ: ΑΡΙΣΤΕΡΑ ΚΑΜΕΡΕΣ • ΔΕΞΙΑ: LIVE ΣΤΑΘΜΟΣ -> 24ΩΡΗ ΠΡΟΓΝΩΣΗ -> 3ΗΜΕΡΗ ΠΡΟΓΝΩΣΗ -->
   <div class="main-grid">
     <div class="panel">
       <div class="panel-header">
@@ -1014,18 +1122,7 @@
     </div>
 
     <div class="right-col">
-      <div class="panel">
-        <div class="panel-header">
-          <span>❄️ 24ΩΡΗ ΠΡΟΓΝΩΣΗ ISAMAR38 + ICON + ECMWF</span>
-          <div class="meteogram-controls">
-            <button type="button" class="mg-btn" id="btnForecastPrev" onclick="scrollEl('forecastGrid', -240)" title="Προηγούμενες ώρες">◀</button>
-            <button type="button" class="mg-btn" id="btnForecastNext" onclick="scrollEl('forecastGrid', 240)" title="Επόμενες ώρες">▶</button>
-          </div>
-        </div>
-        <div class="forecast-cards" id="forecastGrid"></div>
-        <div class="smart-box" id="smartDiagnosis">Σύνδεση με σταθμό ISAMAR38, ICON & ECMWF...</div>
-      </div>
-
+      <!-- ΠΡΩΤΟ ΑΠΟ ΠΑΝΩ: LIVE ΔΕΔΟΜΕΝΑ ΣΤΑΘΜΟΥ -->
       <div class="panel">
         <div class="panel-header">
           <span>📡 LIVE ΔΕΔΟΜΕΝΑ ΣΤΑΘΜΟΥ (ISAMAR38)</span>
@@ -1075,49 +1172,45 @@
         </div>
       </div>
 
+      <!-- ΔΕΥΤΕΡΟ: 24ΩΡΗ ΠΡΟΓΝΩΣΗ -->
       <div class="panel">
         <div class="panel-header">
-          <span>🎯 ΠΟΣΟ ΜΕΣΑ ΠΕΦΤΕΙ Η ΠΡΟΓΝΩΣΗ (ΕΛΕΓΧΟΣ 14 ΗΜΕΡΩΝ)</span>
-          <span id="verifySample" style="font-size:0.78rem; color:#38bdf8;">Αυτόματη σύγκριση με τον σταθμό ISAMAR38</span>
-        </div>
-        <div style="font-size:0.76rem; color:#94a3b8; margin:-4px 0 8px 0; line-height:1.35;">
-          Συγκρίνουμε κάθε ώρα την πρόγνωση με την πραγματική μέτρηση του σταθμού στη Σαμαρίνα:
-        </div>
-        <div class="verify-grid" id="verifyGrid">
-          <div class="v-card v-primary">
-            <div class="v-top-row">
-              <div class="v-horizon">📡 Πρόγνωση 3 ωρών (Σταθμός + Μοντέλα)</div>
-              <span class="v-badge-main">⭐ ΑΜΕΣΗ ΠΡΟΓΝΩΣΗ</span>
-            </div>
-            <div class="v-acc" style="color:#38bdf8; font-size:1.05rem;">Συλλογή δεδομένων...</div>
-            <div class="v-mae">Πόσο ακριβής είναι η πρόβλεψη για τις επόμενες 3 ώρες</div>
-          </div>
-          <div class="v-card v-secondary">
-            <div class="v-horizon">🌐 Πρόγνωση 6 ωρών (Υβριδικό)</div>
-            <div class="v-acc" style="color:#94a3b8; font-size:0.9rem;">Συλλογή δεδομένων...</div>
-            <div class="v-mae">Συνδυασμός σταθμού, ICON & ECMWF</div>
-          </div>
-          <div class="v-card v-models">
-            <div class="v-top-row">
-              <div class="v-horizon">⚔️ Ποιο μοντέλο τα πάει καλύτερα στη Σαμαρίνα;</div>
-              <span style="font-size:0.75rem; color:#94a3b8;">Αναμονή πρώτων επαληθεύσεων...</span>
-            </div>
+          <span>❄️ 24ΩΡΗ ΠΡΟΓΝΩΣΗ ISAMAR38 + ICON + ECMWF</span>
+          <div class="meteogram-controls">
+            <button type="button" class="mg-btn" id="btnForecastPrev" onclick="scrollEl('forecastGrid', -240)" title="Προηγούμενες ώρες">◀</button>
+            <button type="button" class="mg-btn" id="btnForecastNext" onclick="scrollEl('forecastGrid', 240)" title="Επόμενες ώρες">▶</button>
           </div>
         </div>
+        <div class="forecast-cards" id="forecastGrid"></div>
+        <div class="smart-box" id="smartDiagnosis">Σύνδεση με σταθμό ISAMAR38, ICON & ECMWF...</div>
       </div>
 
+      <!-- ΤΡΙΤΟ: 3ΗΜΕΡΗ ΠΡΟΓΝΩΣΗ -->
       <div class="panel">
         <div class="panel-header">
-          <span>🌧️ ΕΠΑΛΗΘΕΥΣΗ ΥΕΤΟΥ (ΠΡΟΒΛΕΨΗ VS ΠΡΑΓΜΑΤΙΚΟΤΗΤΑ)</span>
-          <span id="precipVerifySummary" style="font-size:0.78rem; color:#38bdf8;">Φόρτωση...</span>
+          <span>🗓️ 3ΗΜΕΡΗ ΠΡΟΓΝΩΣΗ ΣΑΜΑΡΙΝΑΣ (65% ICON + 35% ECMWF)</span>
+          <div class="meteogram-controls">
+            <span id="threeDaySummary" style="font-size:0.78rem; color:#38bdf8;">Υπολογισμός 3ημέρου...</span>
+            <button type="button" id="btnShare3DayCard" class="share-card-btn" style="padding:5px 11px; font-size:0.78rem;" onclick="generateThreeDayShareCard()" title="Δημιουργία κάρτας 3ημέρου 16:9 (1920×1080)">
+              🖼️ Κάρτα 3ημέρου
+            </button>
+          </div>
         </div>
-        <div style="position:relative; height:190px; width:100%; background:#0f172a; border-radius:8px; padding:8px; border:1px solid #334155;">
-          <canvas id="precipVerifyChart"></canvas>
+        <div class="three-day-grid" id="threeDayGrid">
+          <div class="d-card"><div class="d-desc">Φόρτωση 3ήμερης πρόγνωσης...</div></div>
+        </div>
+        <div class="day-detail-box" id="dayDetailBox">
+          <div class="day-detail-header">
+            <span id="dayDetailTitle">Ωριαία ανάλυση</span>
+            <button type="button" class="mg-btn" onclick="closeDayDetail()">✕ Κλείσιμο</button>
+          </div>
+          <div class="day-detail-scroll" id="dayDetailContent"></div>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- 2. ΔΥΝΑΜΙΚΟ ΜΕΤΕΩΓΡΑΜΜΑ 24ΩΡΟΥ (ΞΕΧΩΡΙΣΤΟ ΠΑΝΕΛ) -->
   <div class="panel">
     <div class="panel-header">
       <span>📊 ΔΥΝΑΜΙΚΟ 24ΩΡΟ ΜΕΤΕΩΓΡΑΜΜΑ (ISAMAR38 + 65% ICON + 35% ECMWF)</span>
@@ -1161,29 +1254,74 @@
     </div>
   </div>
 
-  <div class="panel">
+  <!-- 3. 10ΗΜΕΡΗ ΤΑΣΗ ΜΕ ΟΡΙΖΟΝΤΙΟ SCROLLING (ΘΕΡΜΟΚΡΑΣΙΑ • ΥΕΤΟΣ • ΧΙΟΝΙ) -->
+  <section id="outlook-10d" class="panel">
     <div class="panel-header">
-      <span>🗓️ 3ΗΜΕΡΗ ΠΡΟΓΝΩΣΗ ΣΑΜΑΡΙΝΑΣ (65% ICON + 35% ECMWF • ΟΡΟΓΡ. ΠΙΝΔΟΥ)</span>
+      <span>📈 ΜΕΣΟΠΡΟΘΕΣΜΗ ΤΑΣΗ 10 ΗΜΕΡΩΝ (ENSEMBLE P10–P50–P90 • ΘΕΡΜΟΚΡΑΣΙΑ, ΥΕΤΟΣ & ΧΙΟΝΙ)</span>
       <div class="meteogram-controls">
-        <span id="threeDaySummary" style="font-size:0.78rem; color:#38bdf8;">Υπολογισμός 3ημέρου...</span>
-        <button type="button" id="btnShare3DayCard" class="share-card-btn" style="padding:5px 11px; font-size:0.78rem;" onclick="generateThreeDayShareCard()" title="Δημιουργία κάρτας 3ημέρου 16:9 (1920×1080)">
-          🖼️ Κάρτα 3ημέρου
-        </button>
+        <span id="outlookStatusBadge" style="font-size:0.78rem; color:#38bdf8;">Φόρτωση ensemble...</span>
+        <button type="button" class="mg-btn" id="btnOutlookPrev" onclick="scrollEl('outlook10dGrid', -380)" title="Προηγούμενες ημέρες">◀</button>
+        <button type="button" class="mg-btn" id="btnOutlookNext" onclick="scrollEl('outlook10dGrid', 380)" title="Επόμενες ημέρες">▶</button>
+        <button type="button" class="mg-btn" onclick="refreshOutlook10d()">🔄 Ανανέωση</button>
       </div>
     </div>
-    <div class="three-day-grid" id="threeDayGrid">
-      <div class="d-card"><div class="d-desc">Φόρτωση 3ήμερης πρόγνωσης...</div></div>
+    <div class="smart-box" id="outlookBrief" style="margin-top:0; margin-bottom:10px;">
+      Υπολογισμός μεσοπρόθεσμης εκτίμησης για τη Σαμαρίνα (1.450 μ.)...
     </div>
-    <div class="day-detail-box" id="dayDetailBox">
-      <div class="day-detail-header">
-        <span id="dayDetailTitle">Ωριαία ανάλυση</span>
-        <button type="button" class="mg-btn" onclick="closeDayDetail()">✕ Κλείσιμο</button>
+    <div class="outlook-chart-wrap">
+      <canvas id="outlook10dChart"></canvas>
+    </div>
+    <div class="outlook-scroll-cards" id="outlook10dGrid"></div>
+    <div class="outlook-notice">
+      ℹ️ <b>Μεθοδολογική σημείωση:</b> Οι εκτιμήσεις πέραν των 5 ημερών προέρχονται από μέλη ensemble (Open-Meteo Ensemble API με διόρθωση υψομέτρου/lapse rate) και παρουσιάζονται ως <b>τάσεις &amp; εύρος αβεβαιότητας (P10–P90)</b>, όχι ως ντετερμινιστική πρόγνωση χιλιοστών.
+    </div>
+  </section>
+
+  <!-- 4. ΠΑΝΕΛ ΕΠΑΛΗΘΕΥΣΗΣ ΠΡΟΓΝΩΣΕΩΝ -->
+  <div class="verify-split-grid">
+    <div class="panel">
+      <div class="panel-header">
+        <span>🎯 ΠΟΣΟ ΜΕΣΑ ΠΕΦΤΕΙ Η ΠΡΟΓΝΩΣΗ (ΕΛΕΓΧΟΣ 14 ΗΜΕΡΩΝ)</span>
+        <span id="verifySample" style="font-size:0.78rem; color:#38bdf8;">Αυτόματη σύγκριση με τον σταθμό ISAMAR38</span>
       </div>
-      <div class="day-detail-scroll" id="dayDetailContent"></div>
+      <div style="font-size:0.76rem; color:#94a3b8; margin:-4px 0 8px 0; line-height:1.35;">
+        Συγκρίνουμε κάθε ώρα την πρόγνωση με την πραγματική μέτρηση του σταθμού στη Σαμαρίνα:
+      </div>
+      <div class="verify-grid" id="verifyGrid">
+        <div class="v-card v-primary">
+          <div class="v-top-row">
+            <div class="v-horizon">📡 Πρόγνωση 3 ωρών (Σταθμός + Μοντέλα)</div>
+            <span class="v-badge-main">⭐ ΑΜΕΣΗ ΠΡΟΓΝΩΣΗ</span>
+          </div>
+          <div class="v-acc" style="color:#38bdf8; font-size:1.05rem;">Συλλογή δεδομένων...</div>
+          <div class="v-mae">Πόσο ακριβής είναι η πρόβλεψη για τις επόμενες 3 ώρες</div>
+        </div>
+        <div class="v-card v-secondary">
+          <div class="v-horizon">🌐 Πρόγνωση 6 ωρών (Υβριδικό)</div>
+          <div class="v-acc" style="color:#94a3b8; font-size:0.9rem;">Συλλογή δεδομένων...</div>
+          <div class="v-mae">Συνδυασμός σταθμού, ICON & ECMWF</div>
+        </div>
+        <div class="v-card v-models">
+          <div class="v-top-row">
+            <div class="v-horizon">⚔️ Ποιο μοντέλο τα πάει καλύτερα στη Σαμαρίνα;</div>
+            <span style="font-size:0.75rem; color:#94a3b8;">Αναμονή πρώτων επαληθεύσεων...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <span>🌧️ ΕΠΑΛΗΘΕΥΣΗ ΥΕΤΟΥ (ΠΡΟΒΛΕΨΗ VS ΠΡΑΓΜΑΤΙΚΟΤΗΤΑ)</span>
+        <span id="precipVerifySummary" style="font-size:0.78rem; color:#38bdf8;">Φόρτωση...</span>
+      </div>
+      <div style="position:relative; height:190px; width:100%; background:#0f172a; border-radius:8px; padding:8px; border:1px solid #334155;">
+        <canvas id="precipVerifyChart"></canvas>
+      </div>
     </div>
   </div>
 
-  <!-- ΤΟΠΙΚΟΣ ΔΥΝΑΜΙΚΟΣ ΧΑΡΤΗΣ ΧΙΟΝΟΚΑΛΥΨΗΣ ΣΑΜΑΡΙΝΑΣ -->
+  <!-- 5. ΤΟΠΙΚΟΣ ΔΥΝΑΜΙΚΟΣ ΧΑΡΤΗΣ ΧΙΟΝΟΚΑΛΥΨΗΣ ΣΑΜΑΡΙΝΑΣ -->
   <div class="panel">
     <div class="panel-header">
       <span>❄️ ΤΟΠΙΚΟΣ ΔΥΝΑΜΙΚΟΣ ΧΑΡΤΗΣ ΧΙΟΝΟΚΑΛΥΨΗΣ: ΣΑΜΑΡΙΝΑ (1.450μ.)</span>
@@ -1263,7 +1401,7 @@
     </div>
   </div>
 
-  <!-- ΧΑΡΤΗΣ ΠΡΟΓΝΩΣΗΣ ΜΕ ΕΝΑΛΛΑΓΗ WINDY / VENTUSKY -->
+  <!-- 6. ΧΑΡΤΗΣ ΠΡΟΓΝΩΣΗΣ ΜΕ ΕΝΑΛΛΑΓΗ WINDY / VENTUSKY -->
   <div class="panel">
     <div class="panel-header">
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -1290,7 +1428,7 @@
     </div>
   </div>
 
-  <!-- ΤΟΠΙΚΟΙ ΕΠΑΓΓΕΛΜΑΤΙΕΣ ΣΑΜΑΡΙΝΑΣ -->
+  <!-- 7. ΤΟΠΙΚΟΙ ΕΠΑΓΓΕΛΜΑΤΙΕΣ ΣΑΜΑΡΙΝΑΣ -->
   <section id="local-businesses" class="panel">
     <div class="panel-header">
       <span>🏪 ΤΟΠΙΚΟΙ ΕΠΑΓΓΕΛΜΑΤΙΕΣ ΣΑΜΑΡΙΝΑΣ</span>
@@ -1369,6 +1507,7 @@
     Σαμαρίνα Live Weather Dashboard (1.450μ.) • Σταθμός Bresser 5-in-1 (ISAMAR38) + 65% ICON + 35% ECMWF (Ορογρ. Πίνδου & Wet-Bulb)
   </div>
 
+  <script src="outlook-10d.js"></script>
   <script>
     const WU_STATION_ID = "ISAMAR38";
     const WU_API_KEY = "5c94ee0c13f240ec94ee0c13f2b0ecd9";
@@ -2107,6 +2246,7 @@
       syncScrollButtons('forecastGrid', 'btnForecastPrev', 'btnForecastNext');
       syncScrollButtons('stationScroll', 'btnStationPrev', 'btnStationNext');
       syncScrollButtons('mgScrollContainer', 'btnMgPrev', 'btnMgNext');
+      syncScrollButtons('outlook10dGrid', 'btnOutlookPrev', 'btnOutlookNext');
     }
 
     function setupScrollHelpers(containerId, prevBtnId, nextBtnId) {
@@ -4716,6 +4856,7 @@
     setupScrollHelpers('forecastGrid', 'btnForecastPrev', 'btnForecastNext');
     setupScrollHelpers('stationScroll', 'btnStationPrev', 'btnStationNext');
     setupScrollHelpers('mgScrollContainer', 'btnMgPrev', 'btnMgNext');
+    setupScrollHelpers('outlook10dGrid', 'btnOutlookPrev', 'btnOutlookNext');
     window.addEventListener('resize', () => {
       updateAllScrollButtons();
       drawLocalSnowMap(currentSnowHourIdx, false);
@@ -4729,9 +4870,13 @@
       updateDashboard();
     });
     renderPrecipVerificationChart();
-    setInterval(updateDashboard, 300000);
+    setInterval(updateDashboard, 180000);
     setInterval(loadVerificationStats, 600000);
     setInterval(renderPrecipVerificationChart, 600000);
+    window.addEventListener('online', () => {
+      updateDashboard();
+      if (typeof window.refreshOutlook10d === 'function') window.refreshOutlook10d();
+    });
   </script>
 </body>
 </html>
