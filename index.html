@@ -711,7 +711,8 @@
     .day-detail-table {
       width: 100%;
       min-width: 980px;
-      border-collapse: collapse;
+      border-collapse: separate;
+      border-spacing: 0;
       text-align: center;
       font-size: 0.76rem;
     }
@@ -725,6 +726,21 @@
       background: #162036;
       color: #94a3b8;
       font-weight: 700;
+    }
+    .day-detail-table th:first-child,
+    .day-detail-table td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      background: #131c31;
+      text-align: left;
+      padding: 5px 10px;
+      border-right: 2px solid #334155;
+      box-shadow: 4px 0 8px rgba(0, 0, 0, 0.35);
+    }
+    .day-detail-table th:first-child {
+      background: #162036;
+      z-index: 4;
     }
 
     /* ΤΟΠΙΚΟΣ ΔΥΝΑΜΙΚΟΣ ΧΑΡΤΗΣ ΧΙΟΝΟΚΑΛΥΨΗΣ ΣΑΜΑΡΙΝΑΣ */
