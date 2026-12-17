@@ -1086,6 +1086,341 @@
       background: #166fe5;
     }
 
+
+    /* BORDEAUX GAPS (#4a1c24) + WARM ORANGE PANELS + DARK TILES + SLIGHTLY THICKER ORANGE BORDERS */
+    body {
+      background-color: #4a1c24 !important;
+      color: #fffaf3;
+      padding: 12px !important;
+      gap: 12px !important;
+    }
+    @media (max-width: 768px) {
+      body {
+        background-color: #4a1c24 !important;
+        padding: 8px !important;
+        gap: 10px !important;
+      }
+    }
+
+    /* CAMERA SOLO AT TOP -> LIVE STATION (WU GAUGE STYLE) -> 24H SINGLE ROW -> 3-DAY */
+    .main-grid {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 12px !important;
+    }
+    .cam-panel-solo {
+      width: 100%;
+    }
+    .cam-wrapper {
+      min-height: 440px !important;
+      max-height: 620px;
+    }
+    @media (max-width: 768px) {
+      .cam-wrapper {
+        min-height: 240px !important;
+        max-height: 360px;
+      }
+    }
+    .right-col {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 12px !important;
+      width: 100% !important;
+    }
+
+    /* WARM ORANGE PANEL ALTERNATION WITH THICKER ORANGE BORDERS */
+    .panel,
+    .panel-cam,
+    .panel-live,
+    .panel-24h,
+    .panel-3d {
+      color: #fffaf3 !important;
+      border-radius: 10px !important;
+      box-shadow: 0 3px 12px rgba(15, 6, 8, 0.30);
+    }
+    .panel-cam {
+      background: linear-gradient(180deg, #744020 0%, #5f3318 100%) !important;
+      border: 2.5px solid #fb923c !important;
+    }
+    .panel-live {
+      background: linear-gradient(180deg, #6b3a1d 0%, #572e15 100%) !important;
+      border: 2.5px solid #fb923c !important;
+    }
+    .panel-24h {
+      background: linear-gradient(180deg, #713e1f 0%, #5c3117 100%) !important;
+      border: 2.5px solid #fb923c !important;
+    }
+    .panel-3d {
+      background: linear-gradient(180deg, #65361a 0%, #522b13 100%) !important;
+      border: 2.5px solid #f97316 !important;
+    }
+    .panel-header {
+      color: #fff6ea !important;
+      border-bottom: 1.5px solid rgba(253, 186, 116, 0.34) !important;
+    }
+    .top-bar {
+      background: linear-gradient(180deg, #713e1f 0%, #5c3117 100%) !important;
+      border: 2.5px solid #fb923c !important;
+      border-left: 6px solid #fdba74 !important;
+      color: #fffaf3 !important;
+      box-shadow: 0 3px 12px rgba(15, 6, 8, 0.30);
+    }
+    .title h1 {
+      color: #ffedd5 !important;
+    }
+    .title span {
+      color: #fde6c4 !important;
+    }
+
+    /* WEATHER UNDERGROUND STYLE LIVE TILES (DARK INTERIOR + THICKER LIGHTER ORANGE BORDER) */
+    .station-grid {
+      display: grid !important;
+      grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+      overflow-x: visible !important;
+      overflow-y: visible !important;
+      gap: 10px !important;
+      padding-bottom: 0 !important;
+    }
+    @media (max-width: 1180px) {
+      .station-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      }
+    }
+    @media (max-width: 640px) {
+      .station-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+      }
+    }
+    .s-tile {
+      flex: unset !important;
+      min-width: 0 !important;
+      width: 100% !important;
+      background: #24140b !important;
+      border: 2.5px solid #fb923c !important;
+      box-shadow: 0 0 0 1px rgba(253, 186, 116, 0.22), 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+      border-radius: 10px !important;
+      padding: 10px 8px 8px 8px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 3px !important;
+    }
+    .s-label {
+      font-size: 0.72rem !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.04em !important;
+      text-transform: uppercase !important;
+      color: #fed7aa !important;
+    }
+    .wu-gauge-svg {
+      width: 66px;
+      height: 42px;
+      display: block;
+      margin: 1px auto;
+    }
+    .s-val {
+      font-size: 1.24rem !important;
+      font-weight: 800 !important;
+      color: #ffffff !important;
+      margin-top: 0 !important;
+      line-height: 1.15 !important;
+    }
+    @media (max-width: 480px) {
+      .s-val {
+        font-size: 1.08rem !important;
+      }
+    }
+    .s-sub {
+      font-size: 0.72rem !important;
+      color: #fde6c4 !important;
+      margin-top: 1px !important;
+      line-height: 1.25 !important;
+    }
+    .extremes-bar,
+    .smart-box,
+    .d-card,
+    .o-card,
+    .v-card,
+    .biz-card {
+      background: #24140b !important;
+      border: 2.5px solid #fb923c !important;
+      box-shadow: 0 0 0 1px rgba(253, 186, 116, 0.18) !important;
+      color: #fff6ea !important;
+    }
+    .extremes-bar b {
+      color: #fdba74 !important;
+    }
+    .smart-box {
+      border-left: 5px solid #fdba74 !important;
+    }
+
+    /* 24H FORECAST IN ONE CLEAN HORIZONTAL ROW ON DESKTOP (DARK INTERIOR + THICKER ORANGE BORDER) */
+    .forecast-cards {
+      display: grid !important;
+      grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+      overflow-x: visible !important;
+      overflow-y: visible !important;
+      gap: 6px !important;
+      padding-bottom: 0 !important;
+      margin-top: 2px !important;
+    }
+    @media (max-width: 980px) {
+      .forecast-cards {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      }
+    }
+    @media (max-width: 640px) {
+      .forecast-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+      }
+    }
+    .f-card {
+      flex: unset !important;
+      min-width: 0 !important;
+      width: 100% !important;
+      background: #24140b !important;
+      border: 2.5px solid #fb923c !important;
+      box-shadow: 0 0 0 1px rgba(253, 186, 116, 0.18), 0 2px 6px rgba(0, 0, 0, 0.32) !important;
+      padding: 7px 5px !important;
+      border-radius: 8px !important;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+    }
+    .f-time {
+      font-size: 0.75rem !important;
+      color: #fed7aa !important;
+      font-weight: 700 !important;
+    }
+    .f-icon {
+      font-size: 1.25rem !important;
+      margin: 1px 0 !important;
+      line-height: 1.15;
+      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.45));
+    }
+    .f-temp {
+      font-size: 0.98rem !important;
+      font-weight: 800 !important;
+      color: #fdba74 !important;
+      line-height: 1.15;
+    }
+    .f-snow {
+      font-size: 0.68rem !important;
+      color: #fde6c4 !important;
+      white-space: nowrap !important;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      line-height: 1.2;
+    }
+    .f-prob {
+      display: inline-block !important;
+      margin-top: 2px !important;
+      padding: 1px 6px !important;
+      border-radius: 4px !important;
+      font-size: 0.64rem !important;
+      font-weight: 700 !important;
+      white-space: nowrap;
+      background: #1a0d06 !important;
+    }
+
+    /* 3-DAY FORECAST NO HORIZONTAL SCROLL + CRISP ICON BADGE */
+    .three-day-grid {
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+    @media (max-width: 760px) {
+      .three-day-grid {
+        grid-template-columns: 1fr !important;
+      }
+    }
+    .d-icon {
+      font-size: 1.75rem !important;
+      line-height: 1.2 !important;
+      margin: 3px 0 !important;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 250, 243, 0.16);
+      border: 1.5px solid rgba(253, 186, 116, 0.65);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* EXPANDABLE MENUS IN WARM ORANGE TONES WITH THICKER ORANGE BORDER */
+    .details-accordion {
+      background: linear-gradient(180deg, #6e3c1e 0%, #582f16 100%);
+      border-radius: 10px;
+      border: 2.5px solid #fb923c;
+      overflow: hidden;
+      box-shadow: 0 3px 12px rgba(15, 6, 8, 0.30);
+    }
+    .details-accordion:nth-of-type(even) {
+      background: linear-gradient(180deg, #65361a 0%, #502a13 100%);
+      border-color: #f97316;
+    }
+    .details-accordion > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #fffaf3;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      user-select: none;
+      background: transparent;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .details-accordion > summary::-webkit-details-marker {
+      display: none;
+    }
+    .details-accordion > summary:hover {
+      background: rgba(253, 186, 116, 0.12);
+      color: #ffedd5;
+    }
+    .details-summary-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: #fde6c4;
+      font-weight: 600;
+    }
+    .details-chevron {
+      display: inline-block;
+      transition: transform 0.2s ease;
+      color: #fdba74;
+      font-size: 0.85rem;
+    }
+    .details-accordion[open] > summary {
+      border-bottom: 1.5px solid rgba(253, 186, 116, 0.34);
+      color: #ffedd5;
+    }
+    .details-accordion[open] > summary .details-chevron {
+      transform: rotate(180deg);
+    }
+    .details-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .footer-bar {
+      color: #f5d0d6 !important;
+      font-weight: 600;
+    }
+
     .footer-bar {
       text-align: center;
       font-size: 0.8rem;
@@ -1116,7 +1451,7 @@
 
   <!-- 1. ΚΥΡΙΑ ΖΩΝΗ: ΑΡΙΣΤΕΡΑ ΚΑΜΕΡΕΣ • ΔΕΞΙΑ: LIVE ΣΤΑΘΜΟΣ -> 24ΩΡΗ ΠΡΟΓΝΩΣΗ -> 3ΗΜΕΡΗ ΠΡΟΓΝΩΣΗ -->
   <div class="main-grid">
-    <div class="panel">
+    <div class="panel cam-panel-solo panel-cam">
       <div class="panel-header">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <span><span class="live-badge" id="camLiveDot">● LIVE</span> <span id="camTitleLabel">ΚΑΜΕΡΑ ΣΑΜΑΡΙΝΑ ΠΛΑΤΕΙΑ</span></span>
@@ -1139,43 +1474,87 @@
 
     <div class="right-col">
       <!-- ΠΡΩΤΟ ΑΠΟ ΠΑΝΩ: LIVE ΔΕΔΟΜΕΝΑ ΣΤΑΘΜΟΥ -->
-      <div class="panel">
+      <div class="panel panel-live">
         <div class="panel-header">
           <span>📡 LIVE ΔΕΔΟΜΕΝΑ ΣΤΑΘΜΟΥ (ISAMAR38)</span>
           <div class="meteogram-controls">
             <span id="lastUpdate" style="font-size:0.78rem; color:#94a3b8;">--:--</span>
-            <button type="button" class="mg-btn" id="btnStationPrev" onclick="scrollEl('stationScroll', -220)" title="Αριστερά">◀</button>
-            <button type="button" class="mg-btn" id="btnStationNext" onclick="scrollEl('stationScroll', 220)" title="Δεξιά">▶</button>
           </div>
         </div>
         <div class="station-grid" id="stationScroll">
           <div class="s-tile">
-            <div class="s-label">Θερμοκρασία</div>
+            <div class="s-label">TEMPERATURE</div>
+            <svg class="wu-gauge-svg" viewBox="0 0 80 48">
+              <defs>
+                <linearGradient id="wuTempGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#38bdf8"/>
+                  <stop offset="55%" stop-color="#facc15"/>
+                  <stop offset="100%" stop-color="#ef4444"/>
+                </linearGradient>
+              </defs>
+              <path d="M 10 42 A 30 30 0 0 1 70 42" fill="none" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+              <path id="wuTempArc" d="M 10 42 A 30 30 0 0 1 70 42" fill="none" stroke="url(#wuTempGrad)" stroke-width="7" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="47"/>
+            </svg>
             <div class="s-val" id="stTemp">--°C</div>
-            <div class="s-sub" id="stDew">Σημ. Δρόσου: --°C</div>
+            <div class="s-sub" id="stDew">Δρόσος: --°C</div>
           </div>
+
           <div class="s-tile">
-            <div class="s-label">Πίεση</div>
-            <div class="s-val" id="stPress">-- hPa</div>
-            <div class="s-sub" id="stTrend">Τάση: --</div>
-          </div>
-          <div class="s-tile">
-            <div class="s-label">Υγρασία</div>
+            <div class="s-label">HUMIDITY</div>
+            <svg class="wu-gauge-svg" viewBox="0 0 80 48">
+              <circle cx="40" cy="24" r="17" fill="none" stroke="#1e293b" stroke-width="6"/>
+              <circle id="wuHumRing" cx="40" cy="24" r="17" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" stroke-dasharray="106.8" stroke-dashoffset="53" transform="rotate(-90 40 24)"/>
+            </svg>
             <div class="s-val" id="stHum">--%</div>
             <div class="s-sub" id="stSpread">Απόσταση: --°C</div>
           </div>
+
           <div class="s-tile">
-            <div class="s-label">Άνεμος</div>
+            <div class="s-label">WIND</div>
+            <svg class="wu-gauge-svg" viewBox="0 0 80 48">
+              <circle cx="40" cy="24" r="18" fill="none" stroke="#334155" stroke-width="1.5"/>
+              <text x="40" y="10" text-anchor="middle" fill="#94a3b8" font-size="6.5" font-weight="700">N</text>
+              <text x="40" y="42" text-anchor="middle" fill="#64748b" font-size="6" font-weight="700">S</text>
+              <text x="16" y="26" text-anchor="middle" fill="#64748b" font-size="6" font-weight="700">W</text>
+              <text x="64" y="26" text-anchor="middle" fill="#64748b" font-size="6" font-weight="700">E</text>
+              <g id="wuWindArrow" transform="translate(40,24) rotate(0)">
+                <line x1="0" y1="10" x2="0" y2="-11" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+                <polygon points="0,-14 -4,-7 4,-7" fill="#38bdf8"/>
+              </g>
+            </svg>
             <div class="s-val" id="stWind">-- km/h</div>
-            <div class="s-sub" id="stDir">Διεύθυνση: --</div>
+            <div class="s-sub" id="stDir">Διεύθ.: --</div>
           </div>
+
           <div class="s-tile">
-            <div class="s-label">Υετός Ημέρας</div>
+            <div class="s-label">PRECIPITATION</div>
+            <svg class="wu-gauge-svg" viewBox="0 0 80 48">
+              <rect x="27" y="6" width="26" height="34" rx="4" fill="#131c31" stroke="#475569" stroke-width="1.6"/>
+              <rect id="wuRainFill" x="28.5" y="39" width="23" height="0" rx="2.5" fill="#38bdf8" opacity="0.8"/>
+            </svg>
             <div class="s-val" id="stRain">-- mm</div>
             <div class="s-sub" id="stRate">Ρυθμός: -- mm/h</div>
           </div>
+
           <div class="s-tile">
-            <div class="s-label">Αίσθηση Ψύχους</div>
+            <div class="s-label">PRESSURE</div>
+            <svg class="wu-gauge-svg" viewBox="0 0 80 48">
+              <circle cx="40" cy="24" r="18" fill="none" stroke="#475569" stroke-width="1.6"/>
+              <circle cx="40" cy="24" r="2.2" fill="#facc15"/>
+              <g id="wuPressNeedle" transform="translate(40,24) rotate(-40)">
+                <line x1="0" y1="4" x2="0" y2="-13" stroke="#facc15" stroke-width="2" stroke-linecap="round"/>
+              </g>
+            </svg>
+            <div class="s-val" id="stPress">-- hPa</div>
+            <div class="s-sub" id="stTrend">Τάση: --</div>
+          </div>
+
+          <div class="s-tile">
+            <div class="s-label">FEELS LIKE</div>
+            <svg class="wu-gauge-svg" viewBox="0 0 80 48">
+              <path d="M 12 41 A 28 28 0 0 1 68 41" fill="none" stroke="#1e293b" stroke-width="6.5" stroke-linecap="round"/>
+              <path id="wuChillArc" d="M 12 41 A 28 28 0 0 1 68 41" fill="none" stroke="#34d399" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="87.96" stroke-dashoffset="44"/>
+            </svg>
             <div class="s-val" id="stChill">--°C</div>
             <div class="s-sub" id="stFl">Υγρό Θερμ.: --°C</div>
           </div>
@@ -1189,20 +1568,16 @@
       </div>
 
       <!-- ΔΕΥΤΕΡΟ: 24ΩΡΗ ΠΡΟΓΝΩΣΗ -->
-      <div class="panel">
+      <div class="panel panel-24h">
         <div class="panel-header">
           <span>❄️ 24ΩΡΗ ΠΡΟΓΝΩΣΗ ISAMAR38 + ICON + ECMWF</span>
-          <div class="meteogram-controls">
-            <button type="button" class="mg-btn" id="btnForecastPrev" onclick="scrollEl('forecastGrid', -240)" title="Προηγούμενες ώρες">◀</button>
-            <button type="button" class="mg-btn" id="btnForecastNext" onclick="scrollEl('forecastGrid', 240)" title="Επόμενες ώρες">▶</button>
-          </div>
         </div>
         <div class="forecast-cards" id="forecastGrid"></div>
         <div class="smart-box" id="smartDiagnosis">Σύνδεση με σταθμό ISAMAR38, ICON & ECMWF...</div>
       </div>
 
       <!-- ΤΡΙΤΟ: 3ΗΜΕΡΗ ΠΡΟΓΝΩΣΗ -->
-      <div class="panel">
+      <div class="panel panel-3d">
         <div class="panel-header">
           <span>🗓️ 3ΗΜΕΡΗ ΠΡΟΓΝΩΣΗ ΣΑΜΑΡΙΝΑΣ (65% ICON + 35% ECMWF)</span>
           <div class="meteogram-controls">
@@ -1226,8 +1601,15 @@
     </div>
   </div>
 
+  <!-- ΑΝΑΠΤΥΣΣΟΜΕΝΑ ΜΕΝΟΥ ΓΙΑ ΕΠΙΠΛΕΟΝ ΣΤΟΙΧΕΙΑ -->
+  <details class="details-accordion" id="menu-meteogram">
+    <summary>
+      <span>📊 Αναλυτικό Μετεωγράφημα 24ώρου (Καμπύλες &amp; Ωριαίος Πίνακας)</span>
+      <span class="details-summary-right">Επιπλέον στοιχεία <span class="details-chevron">▼</span></span>
+    </summary>
+    <div class="details-body">
   <!-- 2. ΔΥΝΑΜΙΚΟ ΜΕΤΕΩΓΡΑΜΜΑ 24ΩΡΟΥ (ΞΕΧΩΡΙΣΤΟ ΠΑΝΕΛ) -->
-  <div class="panel">
+  <div style="display:flex; flex-direction:column; gap:10px;">
     <div class="panel-header">
       <span>📊 ΔΥΝΑΜΙΚΟ 24ΩΡΟ ΜΕΤΕΩΓΡΑΜΜΑ (ISAMAR38 + 65% ICON + 35% ECMWF)</span>
       <div class="meteogram-controls">
@@ -1268,10 +1650,18 @@
         </tbody>
       </table>
     </div>
-  </div>
 
+    </div>
+  </details>
+
+  <details class="details-accordion" id="outlook-10d">
+    <summary>
+      <span>📈 Μεσοπρόθεσμη Τάση 10 Ημερών (Ensemble P10–P50–P90)</span>
+      <span class="details-summary-right">Επιπλέον στοιχεία <span class="details-chevron">▼</span></span>
+    </summary>
+    <div class="details-body">
   <!-- 3. 10ΗΜΕΡΗ ΤΑΣΗ ΜΕ ΟΡΙΖΟΝΤΙΟ SCROLLING (ΘΕΡΜΟΚΡΑΣΙΑ • ΥΕΤΟΣ • ΧΙΟΝΙ) -->
-  <section id="outlook-10d" class="panel">
+  <div style="display:flex; flex-direction:column; gap:10px;">
     <div class="panel-header">
       <span>📈 ΜΕΣΟΠΡΟΘΕΣΜΗ ΤΑΣΗ 10 ΗΜΕΡΩΝ (ENSEMBLE P10–P50–P90 • ΘΕΡΜΟΚΡΑΣΙΑ, ΥΕΤΟΣ & ΧΙΟΝΙ)</span>
       <div class="meteogram-controls">
@@ -1291,8 +1681,18 @@
     <div class="outlook-notice">
       ℹ️ <b>Μεθοδολογική σημείωση:</b> Οι εκτιμήσεις πέραν των 5 ημερών προέρχονται από μέλη ensemble (Open-Meteo Ensemble API με διόρθωση υψομέτρου/lapse rate) και παρουσιάζονται ως <b>τάσεις &amp; εύρος αβεβαιότητας (P10–P90)</b>, όχι ως ντετερμινιστική πρόγνωση χιλιοστών.
     </div>
-  </section>
+  </div>
 
+
+    </div>
+  </details>
+
+  <details class="details-accordion" id="menu-verify">
+    <summary>
+      <span>🎯 Επαλήθευση Προγνώσεων &amp; Υετού (14 Ημέρες)</span>
+      <span class="details-summary-right">Επιπλέον στοιχεία <span class="details-chevron">▼</span></span>
+    </summary>
+    <div class="details-body">
   <!-- 4. ΠΑΝΕΛ ΕΠΑΛΗΘΕΥΣΗΣ ΠΡΟΓΝΩΣΕΩΝ -->
   <div class="verify-split-grid">
     <div class="panel">
@@ -1335,10 +1735,18 @@
         <canvas id="precipVerifyChart"></canvas>
       </div>
     </div>
-  </div>
 
+    </div>
+  </details>
+
+  <details class="details-accordion" id="menu-snowmap">
+    <summary>
+      <span>❄️ Τοπικός Χάρτης Χιονοκάλυψης Σαμαρίνας (72h)</span>
+      <span class="details-summary-right">Επιπλέον στοιχεία <span class="details-chevron">▼</span></span>
+    </summary>
+    <div class="details-body">
   <!-- 5. ΤΟΠΙΚΟΣ ΔΥΝΑΜΙΚΟΣ ΧΑΡΤΗΣ ΧΙΟΝΟΚΑΛΥΨΗΣ ΣΑΜΑΡΙΝΑΣ -->
-  <div class="panel">
+  <div style="display:flex; flex-direction:column; gap:10px;">
     <div class="panel-header">
       <span>❄️ ΤΟΠΙΚΟΣ ΔΥΝΑΜΙΚΟΣ ΧΑΡΤΗΣ ΧΙΟΝΟΚΑΛΥΨΗΣ: ΣΑΜΑΡΙΝΑ (1.450μ.)</span>
       <div class="meteogram-controls">
@@ -1417,8 +1825,18 @@
     </div>
   </div>
 
+
+    </div>
+  </details>
+
+  <details class="details-accordion" id="menu-windy">
+    <summary>
+      <span>🗺️ Χάρτης Υετού &amp; Ανέμου (Windy / Ventusky)</span>
+      <span class="details-summary-right">Επιπλέον στοιχεία <span class="details-chevron">▼</span></span>
+    </summary>
+    <div class="details-body">
   <!-- 6. ΧΑΡΤΗΣ ΠΡΟΓΝΩΣΗΣ ΜΕ ΕΝΑΛΛΑΓΗ WINDY / VENTUSKY -->
-  <div class="panel">
+  <div style="display:flex; flex-direction:column; gap:10px;">
     <div class="panel-header">
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <span id="weatherMapTitle">🗺️ ΧΑΡΤΗΣ ΥΕΤΟΥ (WINDY • ECMWF)</span>
@@ -1444,8 +1862,18 @@
     </div>
   </div>
 
+
+    </div>
+  </details>
+
+  <details class="details-accordion" id="local-businesses">
+    <summary>
+      <span>🏪 Τοπικοί Επαγγελματίες Σαμαρίνας</span>
+      <span class="details-summary-right">Διαμονή &amp; Εστίαση <span class="details-chevron">▼</span></span>
+    </summary>
+    <div class="details-body">
   <!-- 7. ΤΟΠΙΚΟΙ ΕΠΑΓΓΕΛΜΑΤΙΕΣ ΣΑΜΑΡΙΝΑΣ -->
-  <section id="local-businesses" class="panel">
+  <div style="display:flex; flex-direction:column; gap:10px;">
     <div class="panel-header">
       <span>🏪 ΤΟΠΙΚΟΙ ΕΠΑΓΓΕΛΜΑΤΙΕΣ ΣΑΜΑΡΙΝΑΣ</span>
       <span style="font-size:0.78rem; color:#38bdf8;">Διαμονή • Εστίαση • Εξυπηρέτηση επισκεπτών</span>
@@ -1517,7 +1945,11 @@
         </a>
       </article>
     </div>
-  </section>
+  </div>
+
+
+    </div>
+  </details>
 
   <div class="footer-bar">
     Σαμαρίνα Live Weather Dashboard (1.450μ.) • Σταθμός Bresser 5-in-1 (ISAMAR38) + 65% ICON + 35% ECMWF (Ορογρ. Πίνδου & Wet-Bulb)
@@ -3460,7 +3892,7 @@
               <span>${dayName}</span>
               <span class="d-date">${dateStr}</span>
             </div>
-            <div class="d-icon">${icon}</div>
+            <div class="d-icon"><span style="font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif;">${icon}</span></div>
             <div class="d-desc">${desc}</div>
             <div class="d-temps">
               <span class="d-min">↓ ${minT.toFixed(1)}°</span>
@@ -3883,6 +4315,39 @@
         } catch (err) {
           trend = 0;
           trendLabel = "--";
+        }
+
+
+        const tArc = document.getElementById('wuTempArc');
+        if (tArc) {
+          const tRatio = Math.max(0, Math.min(1, (temp + 15) / 40));
+          tArc.style.strokeDashoffset = (94.25 * (1 - tRatio)).toFixed(1);
+        }
+        const hRing = document.getElementById('wuHumRing');
+        if (hRing) {
+          const hRatio = Math.max(0, Math.min(1, hum / 100));
+          hRing.style.strokeDashoffset = (106.8 * (1 - hRatio)).toFixed(1);
+        }
+        const wArrow = document.getElementById('wuWindArrow');
+        if (wArrow) {
+          wArrow.setAttribute('transform', `translate(40,24) rotate(${(dir + 180) % 360})`);
+        }
+        const rFill = document.getElementById('wuRainFill');
+        if (rFill) {
+          const rRatio = Math.max(0, Math.min(1, rain / 25));
+          const fillH = rain > 0 ? Math.max(4, rRatio * 31) : 0;
+          rFill.setAttribute('height', fillH.toFixed(1));
+          rFill.setAttribute('y', (39 - fillH).toFixed(1));
+        }
+        const pNeedle = document.getElementById('wuPressNeedle');
+        if (pNeedle) {
+          const pDeg = Math.max(-125, Math.min(125, ((press - 1013) / 30) * 125));
+          pNeedle.setAttribute('transform', `translate(40,24) rotate(${pDeg.toFixed(1)})`);
+        }
+        const cArc = document.getElementById('wuChillArc');
+        if (cArc) {
+          const cRatio = Math.max(0, Math.min(1, (chill + 15) / 40));
+          cArc.style.strokeDashoffset = (87.96 * (1 - cRatio)).toFixed(1);
         }
 
         document.getElementById('stTemp').innerText = `${temp.toFixed(1)}°C`;
@@ -4868,6 +5333,32 @@
         }
       }
     }
+
+
+    document.querySelectorAll('details.details-accordion').forEach((det) => {
+      det.addEventListener('toggle', () => {
+        if (!det.open) return;
+        setTimeout(() => {
+          updateAllScrollButtons();
+          if (det.id === 'menu-snowmap') drawLocalSnowMap(currentSnowHourIdx, false);
+          if (det.id === 'menu-meteogram' && meteogramChartInstance) meteogramChartInstance.resize();
+          if (det.id === 'menu-verify' && precipChartInstance) precipChartInstance.resize();
+          if (det.id === 'outlook-10d' && typeof window.refreshOutlook10d === 'function') {
+            window.refreshOutlook10d();
+          }
+        }, 60);
+      });
+    });
+
+    document.querySelectorAll('a[href^="#"]').forEach((link) => {
+      link.addEventListener('click', () => {
+        const id = link.getAttribute('href').slice(1);
+        const target = document.getElementById(id);
+        if (target && target.tagName === 'DETAILS') {
+          target.open = true;
+        }
+      });
+    });
 
     setupScrollHelpers('forecastGrid', 'btnForecastPrev', 'btnForecastNext');
     setupScrollHelpers('stationScroll', 'btnStationPrev', 'btnStationNext');
