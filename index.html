@@ -1588,6 +1588,107 @@
       }
     }
 
+  
+    /* === ΔΥΝΑΜΙΚΟ ΘΕΜΑ ΩΡΑΣ (ΑΥΓΗ / ΗΜΕΡΑ / ΣΟΥΡΟΥΠΟ / ΝΥΧΤΑ ΒΑΣΕΙ ΑΝΑΤΟΛΗΣ–ΔΥΣΗΣ) === */
+    body,
+    .panel, .panel-cam, .panel-live, .panel-24h, .panel-3d,
+    .top-bar, .s-tile, .f-card, .d-card, .o-card, .v-card, .biz-card,
+    .extremes-bar, .smart-box, .details-accordion {
+      transition: background 1.2s ease, background-color 1.2s ease, border-color 1.2s ease, color 0.8s ease;
+    }
+
+    /* Desktop theme overrides (> 768px) */
+    @media (min-width: 769px) {
+      :root[data-time-theme="dawn"] body { background-color: #161d34 !important; }
+      :root[data-time-theme="dawn"] .top-bar {
+        background: linear-gradient(180deg, #2b2a4c 0%, #1e2240 100%) !important;
+        border-color: #fb923c !important;
+        border-left-color: #fdba74 !important;
+      }
+      :root[data-time-theme="dawn"] .panel-cam,
+      :root[data-time-theme="dawn"] .panel-live,
+      :root[data-time-theme="dawn"] .panel-24h,
+      :root[data-time-theme="dawn"] .panel-3d,
+      :root[data-time-theme="dawn"] .details-accordion {
+        background: linear-gradient(180deg, #272947 0%, #1a1f38 100%) !important;
+        border-color: rgba(251, 146, 60, 0.72) !important;
+      }
+      :root[data-time-theme="dawn"] .s-tile,
+      :root[data-time-theme="dawn"] .f-card,
+      :root[data-time-theme="dawn"] .d-card,
+      :root[data-time-theme="dawn"] .o-card,
+      :root[data-time-theme="dawn"] .v-card,
+      :root[data-time-theme="dawn"] .biz-card,
+      :root[data-time-theme="dawn"] .extremes-bar,
+      :root[data-time-theme="dawn"] .smart-box {
+        background: #14192d !important;
+        border-color: rgba(251, 146, 60, 0.65) !important;
+      }
+      :root[data-time-theme="dawn"] .smart-box { border-left-color: #fdba74 !important; }
+
+      :root[data-time-theme="day"] body { background-color: #102a43 !important; }
+      :root[data-time-theme="day"] .top-bar {
+        background: linear-gradient(180deg, #224b73 0%, #193b5c 100%) !important;
+        border-color: #7dd3fc !important;
+        border-left-color: #bae6fd !important;
+      }
+      :root[data-time-theme="day"] .panel-cam,
+      :root[data-time-theme="day"] .panel-live,
+      :root[data-time-theme="day"] .panel-24h,
+      :root[data-time-theme="day"] .panel-3d,
+      :root[data-time-theme="day"] .details-accordion {
+        background: linear-gradient(180deg, #1f4468 0%, #173552 100%) !important;
+        border-color: #7dd3fc !important;
+      }
+      :root[data-time-theme="day"] .s-tile,
+      :root[data-time-theme="day"] .f-card,
+      :root[data-time-theme="day"] .d-card,
+      :root[data-time-theme="day"] .o-card,
+      :root[data-time-theme="day"] .v-card,
+      :root[data-time-theme="day"] .biz-card,
+      :root[data-time-theme="day"] .extremes-bar,
+      :root[data-time-theme="day"] .smart-box {
+        background: #0f253a !important;
+        border-color: #38bdf8 !important;
+      }
+
+      :root[data-time-theme="dusk"] body { background-color: #1a152e !important; }
+      :root[data-time-theme="dusk"] .top-bar {
+        background: linear-gradient(180deg, #3b2442 0%, #271b36 100%) !important;
+        border-color: #f59e0b !important;
+        border-left-color: #fbbf24 !important;
+      }
+      :root[data-time-theme="dusk"] .panel-cam,
+      :root[data-time-theme="dusk"] .panel-live,
+      :root[data-time-theme="dusk"] .panel-24h,
+      :root[data-time-theme="dusk"] .panel-3d,
+      :root[data-time-theme="dusk"] .details-accordion {
+        background: linear-gradient(180deg, #35213d 0%, #231830 100%) !important;
+        border-color: rgba(245, 158, 11, 0.78) !important;
+      }
+      :root[data-time-theme="dusk"] .s-tile,
+      :root[data-time-theme="dusk"] .f-card,
+      :root[data-time-theme="dusk"] .d-card,
+      :root[data-time-theme="dusk"] .o-card,
+      :root[data-time-theme="dusk"] .v-card,
+      :root[data-time-theme="dusk"] .biz-card,
+      :root[data-time-theme="dusk"] .extremes-bar,
+      :root[data-time-theme="dusk"] .smart-box {
+        background: #191224 !important;
+        border-color: rgba(245, 158, 11, 0.68) !important;
+      }
+      :root[data-time-theme="dusk"] .smart-box { border-left-color: #fbbf24 !important; }
+    }
+
+    /* Night stays the default crisp navy on desktop (and bordeaux on mobile).
+       Add subtle darker tint for mobile at night so the change is visible there too. */
+    @media (max-width: 768px) {
+      :root[data-time-theme="night"] body { background-color: #2f1118 !important; }
+      :root[data-time-theme="dawn"] body { background-color: #5c2730 !important; }
+      :root[data-time-theme="day"] body { background-color: #6b2c36 !important; }
+      :root[data-time-theme="dusk"] body { background-color: #3f1826 !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -3371,6 +3472,51 @@
       return { iconHourly, ecmwfHourly, source: "live-api" };
     }
 
+    let latestSunTimes = null;
+
+    function applySunTimeTheme(sunTimes) {
+      if (sunTimes && sunTimes.sunrise && sunTimes.sunset) {
+        latestSunTimes = sunTimes;
+      } else {
+        try {
+          const cached = JSON.parse(localStorage.getItem('isamar38_sun_times') || 'null');
+          if (cached && cached.sunrise && cached.sunset) latestSunTimes = cached;
+        } catch (e) {}
+      }
+
+      const nowMs = Date.now();
+      let theme = 'night';
+
+      if (latestSunTimes && latestSunTimes.sunrise && latestSunTimes.sunset) {
+        const srMs = new Date(latestSunTimes.sunrise).getTime();
+        const ssMs = new Date(latestSunTimes.sunset).getTime();
+        const windowMs = 45 * 60 * 1000; // ±45 λεπτά γύρω από ανατολή/δύση
+
+        if (nowMs >= srMs - windowMs && nowMs < srMs + windowMs) {
+          theme = 'dawn';
+        } else if (nowMs >= srMs + windowMs && nowMs < ssMs - windowMs) {
+          theme = 'day';
+        } else if (nowMs >= ssMs - windowMs && nowMs < ssMs + windowMs) {
+          theme = 'dusk';
+        } else {
+          theme = 'night';
+        }
+      } else {
+        // Fallback με ώρα Ελλάδας αν δεν έχουν φορτώσει ακόμη τα sunrise/sunset
+        const h = Number(new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Europe/Athens',
+          hour: '2-digit',
+          hour12: false
+        }).format(new Date()));
+        if (h >= 6 && h < 8) theme = 'dawn';
+        else if (h >= 8 && h < 17) theme = 'day';
+        else if (h >= 17 && h < 19) theme = 'dusk';
+        else theme = 'night';
+      }
+
+      document.documentElement.setAttribute('data-time-theme', theme);
+    }
+
     async function fetchModelHourly(modelName) {
       const params = new URLSearchParams({
         latitude: LAT,
@@ -3378,6 +3524,7 @@
         elevation: ELEV,
         models: modelName,
         hourly: "temperature_2m,dew_point_2m,relative_humidity_2m,precipitation,snowfall,cloud_cover,wind_speed_10m,wind_gusts_10m,wind_direction_10m,pressure_msl",
+        daily: "sunrise,sunset",
         wind_speed_unit: "kmh",
         timezone: "Europe/Athens",
         forecast_days: "4"
@@ -3387,6 +3534,11 @@
       if (!res.ok) throw new Error(`${modelName} HTTP ${res.status}`);
       const data = await res.json();
       if (!data.hourly || !Array.isArray(data.hourly.time)) throw new Error(`${modelName} missing hourly`);
+      if (data.daily && Array.isArray(data.daily.sunrise) && data.daily.sunrise[0] && data.daily.sunset?.[0]) {
+        const sunObj = { sunrise: data.daily.sunrise[0], sunset: data.daily.sunset[0] };
+        try { localStorage.setItem('isamar38_sun_times', JSON.stringify(sunObj)); } catch (e) {}
+        applySunTimeTheme(sunObj);
+      }
       return data.hourly;
     }
 
@@ -4488,6 +4640,8 @@
     }
     updateClock();
     setInterval(updateClock, 1000);
+    applySunTimeTheme();
+    setInterval(() => applySunTimeTheme(), 2 * 60 * 1000);
 
     refreshLiveCam();
     setInterval(refreshLiveCam, 15000);
