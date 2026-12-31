@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>15ήμερη Σύγκριση ECMWF vs GFS — Σαμαρίνα (1.450μ.)</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌍</text></svg>">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #0b1526;
+      color: #f1f5f9;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      gap: 14px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: linear-gradient(180deg, #1a345a 0%, #132642 100%);
+      border: 1.5px solid #38bdf8;
+      border-left: 6px solid #7dd3fc;
+      padding: 12px 18px;
+      border-radius: 10px;
+      box-shadow: 0 3px 12px rgba(3, 8, 18, 0.35);
+    }
+    .title h1 { font-size: 1.25rem; color: #e0f2fe; }
+    .title span { display: block; font-size: 0.84rem; color: #bae6fd; margin-top: 3px; }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #e0f2fe;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .nav-pill:hover {
+      background: rgba(56, 189, 248, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .panel {
+      background: linear-gradient(180deg, #193156 0%, #12243f 100%);
+      border: 1.5px solid #38bdf8;
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 3px 12px rgba(3, 8, 18, 0.35);
+    }
+    .panel-header {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #e0f2fe;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid rgba(125, 211, 252, 0.32);
+      padding-bottom: 8px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mg-btn {
+      background: #0b1626;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mg-btn:hover { background: #1e293b; color: #fff; }
+    .mg-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #38bdf8;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+    .kpi-card {
+      background: #0b1626;
+      border: 1.5px solid #38bdf8;
+      border-radius: 9px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .kpi-label { font-size: 0.75rem; color: #bae6fd; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-val { font-size: 1.25rem; font-weight: 800; color: #ffffff; }
+    .kpi-sub { font-size: 0.78rem; color: #cbd5e1; }
+
+    .chart-wrap {
+      position: relative;
+      height: 360px;
+      width: 100%;
+      background: #0b1324;
+      border-radius: 8px;
+      padding: 12px;
+      border: 1px solid #334155;
+    }
+    @media (max-width: 768px) {
+      .chart-wrap { height: 290px; }
+    }
+
+    .cards-scroll {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 10px;
+      padding-bottom: 8px;
+      scrollbar-width: thin;
+      scrollbar-color: #38bdf8 #0f172a;
+      -webkit-overflow-scrolling: touch;
+    }
+    .cards-scroll::-webkit-scrollbar { height: 7px; }
+    .cards-scroll::-webkit-scrollbar-track { background: #0f172a; border-radius: 4px; }
+    .cards-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    .cards-scroll::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+
+    .o-card {
+      flex: 0 0 192px;
+      min-width: 192px;
+      background: #0b1626;
+      border: 1.5px solid #38bdf8;
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .o-card.o-snow {
+      background: linear-gradient(180deg, rgba(2, 132, 199, 0.24) 0%, #0b1626 100%);
+      border-color: #7dd3fc;
+    }
+    .o-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #f8fafc;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 4px;
+    }
+    .o-date { font-size: 0.76rem; color: #94a3b8; }
+    .o-metrics {
+      font-size: 0.77rem;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.75);
+      border-radius: 6px;
+      padding: 6px 8px;
+      border: 1px solid rgba(51, 65, 85, 0.55);
+      line-height: 1.45;
+    }
+    .o-metrics b { color: #f8fafc; }
+
+    .conf-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+    .conf-high { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.45); }
+    .conf-med { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45); }
+    .conf-low { background: rgba(251, 191, 36, 0.18); color: #fde047; border: 1px solid rgba(251, 191, 36, 0.45); }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: #0b1626;
+      border: 1px solid #334155;
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      text-align: center;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #1e293b;
+      white-space: nowrap;
+    }
+    th {
+      background: #13223b;
+      color: #bae6fd;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+    }
+    tr:hover td { background: rgba(56, 189, 248, 0.08); }
+    .td-left { text-align: left; font-weight: 700; color: #f8fafc; }
+    .ecmwf-c { color: #7dd3fc; font-weight: 600; }
+    .gfs-c { color: #fdba74; font-weight: 600; }
+
+    .notice {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      background: rgba(11, 22, 38, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 8px;
+      padding: 10px 14px;
+      line-height: 1.5;
+    }
+
+    /* Mobile warm bordeaux/orange palette (matching index.html) */
+    @media (max-width: 768px) {
+      body { background-color: #4a1c24; color: #fffaf3; padding: 10px; }
+      .top-bar, .panel {
+        background: linear-gradient(180deg, #713e1f 0%, #5c3117 100%);
+        border-color: #fb923c;
+      }
+      .top-bar { border-left-color: #fdba74; }
+      .title h1 { color: #ffedd5; }
+      .title span { color: #fde6c4; }
+      .panel-header { color: #fff6ea; border-bottom-color: rgba(253, 186, 116, 0.34); }
+      .kpi-card, .o-card, .table-wrap, .notice {
+        background: #24140b;
+        border-color: #fb923c;
+      }
+      .kpi-label { color: #fed7aa; }
+      th { background: #3b1f10; color: #fed7aa; }
+      .nav-pill {
+        background: rgba(251, 146, 60, 0.2);
+        border-color: rgba(253, 186, 116, 0.55);
+        color: #ffedd5;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-bar">
+    <div class="title">
+      <h1>🌍 ΣΑΜΑΡΙΝΑ (1.450μ.) — 15ΗΜΕΡΗ ΣΥΓΚΡΙΣΗ ECMWF vs GFS</h1>
+      <span>Ευρωπαϊκό (ECMWF IFS 0.25°) vs Αμερικανικό (GFS Seamless) • Ζωντανή ενημέρωση μέσω Open-Meteo API</span>
+    </div>
+    <div class="top-actions">
+      <a href="index.html" class="nav-pill">← Επιστροφή στο Live Dashboard</a>
+      <button type="button" class="nav-pill" onclick="refreshData(true)">🔄 Ανανέωση</button>
+    </div>
+  </header>
+
+  <section class="panel">
+    <div class="panel-header">
+      <span>📊 ΣΥΝΟΨΗ 15ΗΜΕΡΟΥ &amp; ΔΕΙΚΤΗΣ ΣΥΜΦΩΝΙΑΣ</span>
+      <span id="statusText" style="font-size:0.8rem; color:#7dd3fc;">Φόρτωση δεδομένων...</span>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">🇪🇺 ECMWF (15 ημέρες)</div>
+        <div class="kpi-val" id="kpiEcmwfSnow">-- cm χιόνι</div>
+        <div class="kpi-sub" id="kpiEcmwfPrecip">Συνολικός υετός: -- mm</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">🇺🇸 GFS (15 ημέρες)</div>
+        <div class="kpi-val" id="kpiGfsSnow">-- cm χιόνι</div>
+        <div class="kpi-sub" id="kpiGfsPrecip">Συνολικός υετός: -- mm</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">🎯 Συμφωνία Μοντέλων</div>
+        <div class="kpi-val" id="kpiAgree">--</div>
+        <div class="kpi-sub" id="kpiAgreeSub">Μέση διαφορά μέγιστης θερμ.</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">🥶 Ψυχρότερη / Θερμότερη</div>
+        <div class="kpi-val" id="kpiMinMax">--°C / --°C</div>
+        <div class="kpi-sub" id="kpiMinMaxSub">Εύρος 15ημέρου (Μ.Ο. μοντέλων)</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <span>📈 ΔΙΑΔΡΑΣΤΙΚΟ ΓΡΑΦΗΜΑ 15 ΗΜΕΡΩΝ</span>
+      <div class="controls">
+        <button type="button" class="mg-btn active" id="btnMode_temp" onclick="setMode('temp')">🌡️ Θερμοκρασία (Min/Max)</button>
+        <button type="button" class="mg-btn" id="btnMode_precip" onclick="setMode('precip')">❄️ Χιόνι &amp; Υετός</button>
+        <button type="button" class="mg-btn" id="btnMode_wind" onclick="setMode('wind')">💨 Μέγιστες Ριπές</button>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="comparisonChart"></canvas>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <span>🗓️ ΗΜΕΡΗΣΙΕΣ ΚΑΡΤΕΣ ΣΥΓΚΡΙΣΗΣ (15 ΗΜΕΡΕΣ)</span>
+      <span style="font-size:0.78rem; color:#94a3b8;">Σύρε οριζόντια για όλες τις ημέρες →</span>
+    </div>
+    <div class="cards-scroll" id="cardsGrid"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <span>📋 ΑΝΑΛΥΤΙΚΟΣ ΠΙΝΑΚΑΣ ECMWF vs GFS</span>
+      <span style="font-size:0.78rem; color:#94a3b8;">Υψόμετρο αναφοράς: 1.450 μ.</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Ημέρα</th>
+            <th>🇪🇺 ECMWF Θερμ.</th>
+            <th>🇺🇸 GFS Θερμ.</th>
+            <th>🇪🇺 ECMWF Υετός / Χιόνι</th>
+            <th>🇺🇸 GFS Υετός / Χιόνι</th>
+            <th>💨 Ριπές (EC / GFS)</th>
+            <th>Συμφωνία</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr><td colspan="7">Φόρτωση...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="notice">
+      ℹ️ <b>Μεθοδολογική σημείωση:</b> Τα δεδομένα προέρχονται από το Open-Meteo API (<code>ecmwf_ifs025</code> &amp; <code>gfs_seamless</code>) για τις συντεταγμένες της Σαμαρίνας (40.105°N, 21.018°E, 1.450μ.). Μετά την 7η ημέρα τα αριθμητικά μοντέλα αποτυπώνουν τη <b>γενική τάση</b> και όχι ακριβή χιλιοστά υετού ή εκατοστά χιονιού.
+    </div>
+  </section>
+
+  <script>
+    const LAT = 40.105;
+    const LON = 21.018;
+    const ELEV = 1450;
+    const CACHE_KEY = 'samarina_subpage_ecmwf_gfs_15d_v1';
+    const CACHE_TTL = 30 * 60 * 1000;
+    const DAY_NAMES = ['Κυριακή', 'Δευτέρα', 'Τρίτη', 'Τετάρτη', 'Πέμπτη', 'Παρασκευή', 'Σάββατο'];
+    const DAY_SHORT = ['Κυρ', 'Δευ', 'Τρι', 'Τετ', 'Πεμ', 'Παρ', 'Σαβ'];
+
+    let chartInstance = null;
+    let currentMode = 'temp';
+    let currentRows = [];
+
+    function formatGrDate(iso) {
+      const d = new Date(iso + 'T12:00:00');
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      return {
+        short: `${DAY_SHORT[d.getDay()]} ${dd}/${mm}`,
+        dayFull: DAY_NAMES[d.getDay()],
+        dayShort: DAY_SHORT[d.getDay()],
+        date: `${dd}/${mm}`
+      };
+    }
+
+    async function fetchModel(modelName) {
+      const params = new URLSearchParams({
+        latitude: LAT,
+        longitude: LON,
+        elevation: ELEV,
+        models: modelName,
+        daily: 'temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,wind_gusts_10m_max',
+        wind_speed_unit: 'kmh',
+        timezone: 'Europe/Athens',
+        forecast_days: '15'
+      });
+      const res = await fetch(`https://api.open-meteo.com/v1/forecast?${params.toString()}`);
+      if (!res.ok) throw new Error(`${modelName} HTTP ${res.status}`);
+      const json = await res.json();
+      if (!json.daily || !Array.isArray(json.daily.time)) throw new Error(`Ελλιπή δεδομένα ${modelName}`);
+      return json.daily;
+    }
+
+    async function loadData(force = false) {
+      if (!force) {
+        try {
+          const raw = localStorage.getItem(CACHE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Date.now() - parsed.ts < CACHE_TTL && (parsed.ecmwf || parsed.gfs)) {
+              return parsed;
+            }
+          }
+        } catch (e) {}
+      }
+
+      const [ecRes, gfsRes] = await Promise.allSettled([
+        fetchModel('ecmwf_ifs025'),
+        fetchModel('gfs_seamless')
+      ]);
+
+      const ecmwf = ecRes.status === 'fulfilled' ? ecRes.value : null;
+      const gfs = gfsRes.status === 'fulfilled' ? gfsRes.value : null;
+      if (!ecmwf && !gfs) throw new Error('Αδυναμία σύνδεσης με Open-Meteo API');
+
+      const payload = { ts: Date.now(), ecmwf, gfs };
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(payload)); } catch (e) {}
+      return payload;
+    }
+
+    function buildRows(ecmwf, gfs) {
+      const times = (ecmwf?.time?.length >= (gfs?.time?.length || 0)) ? ecmwf.time : gfs.time;
+      const eMap = {}, gMap = {};
+      if (ecmwf?.time) {
+        ecmwf.time.forEach((t, i) => {
+          eMap[t] = {
+            tmax: ecmwf.temperature_2m_max?.[i] ?? null,
+            tmin: ecmwf.temperature_2m_min?.[i] ?? null,
+            precip: ecmwf.precipitation_sum?.[i] ?? 0,
+            snow: ecmwf.snowfall_sum?.[i] ?? 0,
+            gust: ecmwf.wind_gusts_10m_max?.[i] ?? null
+          };
+        });
+      }
+      if (gfs?.time) {
+        gfs.time.forEach((t, i) => {
+          gMap[t] = {
+            tmax: gfs.temperature_2m_max?.[i] ?? null,
+            tmin: gfs.temperature_2m_min?.[i] ?? null,
+            precip: gfs.precipitation_sum?.[i] ?? 0,
+            snow: gfs.snowfall_sum?.[i] ?? 0,
+            gust: gfs.wind_gusts_10m_max?.[i] ?? null
+          };
+        });
+      }
+
+      return times.slice(0, 15).map((iso) => {
+        const meta = formatGrDate(iso);
+        const e = eMap[iso] || null;
+        const g = gMap[iso] || null;
+        const diff = (e && g && e.tmax != null && g.tmax != null) ? Math.abs(e.tmax - g.tmax) : null;
+        return { iso, ...meta, e, g, diff };
+      });
+    }
+
+    function renderKPIs(rows) {
+      const eSnow = rows.reduce((s, r) => s + (r.e?.snow || 0), 0);
+      const ePrecip = rows.reduce((s, r) => s + (r.e?.precip || 0), 0);
+      const gSnow = rows.reduce((s, r) => s + (r.g?.snow || 0), 0);
+      const gPrecip = rows.reduce((s, r) => s + (r.g?.precip || 0), 0);
+
+      document.getElementById('kpiEcmwfSnow').textContent = `~${eSnow.toFixed(1)} cm χιόνι`;
+      document.getElementById('kpiEcmwfPrecip').textContent = `Συνολικός υετός: ${ePrecip.toFixed(1)} mm`;
+      document.getElementById('kpiGfsSnow').textContent = `~${gSnow.toFixed(1)} cm χιόνι`;
+      document.getElementById('kpiGfsPrecip').textContent = `Συνολικός υετός: ${gPrecip.toFixed(1)} mm`;
+
+      const diffs = rows.filter(r => r.diff !== null).map(r => r.diff);
+      const avgDiff = diffs.length ? diffs.reduce((a, b) => a + b, 0) / diffs.length : 0;
+      const agreeEl = document.getElementById('kpiAgree');
+      if (avgDiff <= 1.8) { agreeEl.textContent = 'Υψηλή'; agreeEl.style.color = '#34d399'; }
+      else if (avgDiff <= 3.2) { agreeEl.textContent = 'Μέτρια'; agreeEl.style.color = '#7dd3fc'; }
+      else { agreeEl.textContent = 'Χαμηλή'; agreeEl.style.color = '#fde047'; }
+      document.getElementById('kpiAgreeSub').textContent = `Μέση απόκλιση μέγιστης: ±${avgDiff.toFixed(1)}°C`;
+
+      let minT = Infinity, maxT = -Infinity;
+      rows.forEach((r) => {
+        const mins = [r.e?.tmin, r.g?.tmin].filter(v => typeof v === 'number');
+        const maxs = [r.e?.tmax, r.g?.tmax].filter(v => typeof v === 'number');
+        if (mins.length) minT = Math.min(minT, mins.reduce((a, b) => a + b, 0) / mins.length);
+        if (maxs.length) maxT = Math.max(maxT, maxs.reduce((a, b) => a + b, 0) / maxs.length);
+      });
+      if (isFinite(minT) && isFinite(maxT)) {
+        document.getElementById('kpiMinMax').textContent = `${minT.toFixed(1)}°C / ${maxT.toFixed(1)}°C`;
+      }
+    }
+
+    function renderChart(rows, mode) {
+      const ctx = document.getElementById('comparisonChart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+
+      const labels = rows.map(r => r.short);
+      let datasets = [];
+      let yTitle = '';
+
+      if (mode === 'temp') {
+        yTitle = 'Θερμοκρασία (°C)';
+        datasets = [
+          { label: 'ECMWF Μέγιστη (°C)', data: rows.map(r => r.e?.tmax ?? null), borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.12)', borderWidth: 2.6, tension: 0.3, pointRadius: 3.5 },
+          { label: 'ECMWF Ελάχιστη (°C)', data: rows.map(r => r.e?.tmin ?? null), borderColor: '#0284c7', borderDash: [5, 4], borderWidth: 2, tension: 0.3, pointRadius: 2.5 },
+          { label: 'GFS Μέγιστη (°C)', data: rows.map(r => r.g?.tmax ?? null), borderColor: '#fb923c', backgroundColor: 'rgba(251,146,60,0.12)', borderWidth: 2.6, tension: 0.3, pointRadius: 3.5 },
+          { label: 'GFS Ελάχιστη (°C)', data: rows.map(r => r.g?.tmin ?? null), borderColor: '#ea580c', borderDash: [5, 4], borderWidth: 2, tension: 0.3, pointRadius: 2.5 }
+        ];
+      } else if (mode === 'precip') {
+        yTitle = 'Υετός (mm) / Χιόνι (cm)';
+        datasets = [
+          { type: 'bar', label: 'ECMWF Υετός (mm)', data: rows.map(r => r.e?.precip ?? 0), backgroundColor: 'rgba(56,189,248,0.65)', borderColor: '#38bdf8', borderWidth: 1, borderRadius: 4 },
+          { type: 'bar', label: 'GFS Υετός (mm)', data: rows.map(r => r.g?.precip ?? 0), backgroundColor: 'rgba(251,146,60,0.65)', borderColor: '#fb923c', borderWidth: 1, borderRadius: 4 },
+          { type: 'line', label: 'ECMWF Χιόνι (cm)', data: rows.map(r => r.e?.snow ?? 0), borderColor: '#e0f2fe', backgroundColor: '#e0f2fe', borderWidth: 2.4, tension: 0.25, pointRadius: 3.5 },
+          { type: 'line', label: 'GFS Χιόνι (cm)', data: rows.map(r => r.g?.snow ?? 0), borderColor: '#fde047', backgroundColor: '#fde047', borderDash: [4, 3], borderWidth: 2.4, tension: 0.25, pointRadius: 3.5 }
+        ];
+      } else {
+        yTitle = 'Μέγιστες Ριπές Ανέμου (km/h)';
+        datasets = [
+          { label: 'ECMWF Ριπές (km/h)', data: rows.map(r => r.e?.gust ?? null), borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.16)', fill: true, borderWidth: 2.6, tension: 0.3, pointRadius: 3.5 },
+          { label: 'GFS Ριπές (km/h)', data: rows.map(r => r.g?.gust ?? null), borderColor: '#fb923c', backgroundColor: 'rgba(251,146,60,0.14)', fill: true, borderWidth: 2.6, tension: 0.3, pointRadius: 3.5 }
+        ];
+      }
+
+      chartInstance = new Chart(ctx, {
+        type: mode === 'precip' ? 'bar' : 'line',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: '#e2e8f0', font: { size: 12 } } },
+            tooltip: {
+              backgroundColor: 'rgba(11, 22, 38, 0.96)',
+              titleColor: '#7dd3fc',
+              bodyColor: '#f1f5f9',
+              borderColor: '#38bdf8',
+              borderWidth: 1
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: '#cbd5e1', font: { size: 11 } },
+              grid: { color: 'rgba(51, 65, 85, 0.35)' }
+            },
+            y: {
+              title: { display: true, text: yTitle, color: '#94a3b8', font: { size: 12 } },
+              ticks: { color: '#cbd5e1', font: { size: 11 } },
+              grid: {
+                color: (c) => (mode === 'temp' && c.tick.value === 0)
+                  ? 'rgba(239, 68, 68, 0.8)'
+                  : 'rgba(51, 65, 85, 0.35)',
+                lineWidth: (c) => (mode === 'temp' && c.tick.value === 0) ? 1.8 : 1
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function getBadge(diff) {
+      if (diff === null) return { cls: 'conf-med', txt: 'Μονό μοντέλο' };
+      if (diff <= 1.8) return { cls: 'conf-high', txt: `Συμφωνία (±${diff.toFixed(1)}°)` };
+      if (diff <= 3.5) return { cls: 'conf-med', txt: `Μέτρια (±${diff.toFixed(1)}°)` };
+      return { cls: 'conf-low', txt: `Απόκλιση (±${diff.toFixed(1)}°)` };
+    }
+
+    function renderCardsAndTable(rows) {
+      const cardsGrid = document.getElementById('cardsGrid');
+      const tableBody = document.getElementById('tableBody');
+
+      cardsGrid.innerHTML = rows.map((r) => {
+        const hasSnow = (r.e?.snow || 0) >= 0.5 || (r.g?.snow || 0) >= 0.5;
+        const badge = getBadge(r.diff);
+        const eT = r.e ? `${r.e.tmin?.toFixed(0) ?? '--'}° / ${r.e.tmax?.toFixed(0) ?? '--'}°` : '--';
+        const gT = r.g ? `${r.g.tmin?.toFixed(0) ?? '--'}° / ${r.g.tmax?.toFixed(0) ?? '--'}°` : '--';
+        return `
+          <div class="o-card ${hasSnow ? 'o-snow' : ''}">
+            <div class="o-head">
+              <span>${r.dayShort}</span>
+              <span class="o-date">${r.date}</span>
+            </div>
+            <div class="o-metrics">
+              <div>🇪🇺 <b>ECMWF:</b> ${eT}</div>
+              <div>💧 ${(r.e?.precip ?? 0).toFixed(1)}mm • ❄️ ${(r.e?.snow ?? 0).toFixed(1)}cm</div>
+            </div>
+            <div class="o-metrics">
+              <div>🇺🇸 <b>GFS:</b> ${gT}</div>
+              <div>💧 ${(r.g?.precip ?? 0).toFixed(1)}mm • ❄️ ${(r.g?.snow ?? 0).toFixed(1)}cm</div>
+            </div>
+            <span class="conf-badge ${badge.cls}">${badge.txt}</span>
+          </div>
+        `;
+      }).join('');
+
+      tableBody.innerHTML = rows.map((r) => {
+        const badge = getBadge(r.diff);
+        const eT = r.e ? `${r.e.tmin?.toFixed(1) ?? '--'}° / ${r.e.tmax?.toFixed(1) ?? '--'}°` : '--';
+        const gT = r.g ? `${r.g.tmin?.toFixed(1) ?? '--'}° / ${r.g.tmax?.toFixed(1) ?? '--'}°` : '--';
+        const eP = r.e ? `${r.e.precip.toFixed(1)} mm${r.e.snow >= 0.2 ? ' • ❄️ ' + r.e.snow.toFixed(1) + ' cm' : ''}` : '--';
+        const gP = r.g ? `${r.g.precip.toFixed(1)} mm${r.g.snow >= 0.2 ? ' • ❄️ ' + r.g.snow.toFixed(1) + ' cm' : ''}` : '--';
+        const gusts = `${r.e?.gust != null ? Math.round(r.e.gust) : '--'} / ${r.g?.gust != null ? Math.round(r.g.gust) : '--'} km/h`;
+        return `
+          <tr>
+            <td class="td-left">${r.dayFull} ${r.date}</td>
+            <td class="ecmwf-c">${eT}</td>
+            <td class="gfs-c">${gT}</td>
+            <td class="ecmwf-c">${eP}</td>
+            <td class="gfs-c">${gP}</td>
+            <td>${gusts}</td>
+            <td><span class="conf-badge ${badge.cls}">${badge.txt}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      ['temp', 'precip', 'wind'].forEach((m) => {
+        document.getElementById('btnMode_' + m)?.classList.toggle('active', m === mode);
+      });
+      if (currentRows.length) renderChart(currentRows, currentMode);
+    }
+
+    async function refreshData(force = false) {
+      const statusEl = document.getElementById('statusText');
+      statusEl.textContent = 'Φόρτωση ECMWF & GFS...';
+      try {
+        const data = await loadData(force);
+        currentRows = buildRows(data.ecmwf, data.gfs);
+        renderKPIs(currentRows);
+        renderChart(currentRows, currentMode);
+        renderCardsAndTable(currentRows);
+        statusEl.textContent = `Ενημερώθηκε: ${new Date().toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit' })}`;
+      } catch (err) {
+        statusEl.textContent = 'Σφάλμα: ' + err.message;
+      }
+    }
+
+    refreshData(false);
+  </script>
+</body>
+</html>
