@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>15ήμερη Σύγκριση ECMWF vs GFS — Σαμαρίνα (1.450μ.)</title>
+  <title>15ήμερη Σύγκριση ICON-EU (5ημ.) • ECMWF • GFS — Σαμαρίνα (1.450μ.)</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌍</text></svg>">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
@@ -129,13 +129,18 @@
       flex-direction: column;
       gap: 4px;
     }
+    .kpi-card.kpi-icon {
+      border-color: #34d399;
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.14) 0%, #0b1626 100%);
+    }
     .kpi-label { font-size: 0.75rem; color: #bae6fd; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-card.kpi-icon .kpi-label { color: #6ee7b7; }
     .kpi-val { font-size: 1.25rem; font-weight: 800; color: #ffffff; }
     .kpi-sub { font-size: 0.78rem; color: #cbd5e1; }
 
     .chart-wrap {
       position: relative;
-      height: 360px;
+      height: 380px;
       width: 100%;
       background: #0b1324;
       border-radius: 8px;
@@ -143,7 +148,7 @@
       border: 1px solid #334155;
     }
     @media (max-width: 768px) {
-      .chart-wrap { height: 290px; }
+      .chart-wrap { height: 300px; }
     }
 
     .cards-scroll {
@@ -162,8 +167,8 @@
     .cards-scroll::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
 
     .o-card {
-      flex: 0 0 192px;
-      min-width: 192px;
+      flex: 0 0 205px;
+      min-width: 205px;
       background: #0b1626;
       border: 1.5px solid #38bdf8;
       border-radius: 9px;
@@ -188,13 +193,17 @@
     }
     .o-date { font-size: 0.76rem; color: #94a3b8; }
     .o-metrics {
-      font-size: 0.77rem;
+      font-size: 0.76rem;
       color: #cbd5e1;
       background: rgba(15, 23, 42, 0.75);
       border-radius: 6px;
-      padding: 6px 8px;
+      padding: 5px 8px;
       border: 1px solid rgba(51, 65, 85, 0.55);
-      line-height: 1.45;
+      line-height: 1.42;
+    }
+    .o-metrics.m-icon {
+      border-color: rgba(52, 211, 153, 0.45);
+      background: rgba(16, 185, 129, 0.08);
     }
     .o-metrics b { color: #f8fafc; }
 
@@ -219,13 +228,13 @@
     }
     table {
       width: 100%;
-      min-width: 760px;
+      min-width: 960px;
       border-collapse: collapse;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       text-align: center;
     }
     th, td {
-      padding: 8px 10px;
+      padding: 8px 9px;
       border-bottom: 1px solid #1e293b;
       white-space: nowrap;
     }
@@ -238,8 +247,10 @@
     }
     tr:hover td { background: rgba(56, 189, 248, 0.08); }
     .td-left { text-align: left; font-weight: 700; color: #f8fafc; }
+    .icon-c { color: #34d399; font-weight: 600; }
     .ecmwf-c { color: #7dd3fc; font-weight: 600; }
     .gfs-c { color: #fdba74; font-weight: 600; }
+    .muted-c { color: #64748b; }
 
     .notice {
       font-size: 0.8rem;
@@ -266,6 +277,10 @@
         background: #24140b;
         border-color: #fb923c;
       }
+      .kpi-card.kpi-icon {
+        border-color: #34d399;
+        background: linear-gradient(180deg, rgba(16, 185, 129, 0.16) 0%, #24140b 100%);
+      }
       .kpi-label { color: #fed7aa; }
       th { background: #3b1f10; color: #fed7aa; }
       .nav-pill {
@@ -280,8 +295,8 @@
 
   <header class="top-bar">
     <div class="title">
-      <h1>🌍 ΣΑΜΑΡΙΝΑ (1.450μ.) — 15ΗΜΕΡΗ ΣΥΓΚΡΙΣΗ ECMWF vs GFS</h1>
-      <span>Ευρωπαϊκό (ECMWF IFS 0.25°) vs Αμερικανικό (GFS Seamless) • Ζωντανή ενημέρωση μέσω Open-Meteo API</span>
+      <h1>🌍 ΣΑΜΑΡΙΝΑ (1.450μ.) — ΣΥΓΚΡΙΣΗ ICON-EU (5ημ.) • ECMWF • GFS</h1>
+      <span>Γερμανικό ICON-EU (~7km, 5 ημέρες) vs Ευρωπαϊκό ECMWF (15ημ.) vs Αμερικανικό GFS (15ημ.) • Open-Meteo API</span>
     </div>
     <div class="top-actions">
       <a href="index.html" class="nav-pill">← Επιστροφή στο Live Dashboard</a>
@@ -291,36 +306,36 @@
 
   <section class="panel">
     <div class="panel-header">
-      <span>📊 ΣΥΝΟΨΗ 15ΗΜΕΡΟΥ &amp; ΔΕΙΚΤΗΣ ΣΥΜΦΩΝΙΑΣ</span>
+      <span>📊 ΣΥΝΟΨΗ ΜΟΝΤΕΛΩΝ &amp; ΔΕΙΚΤΗΣ ΣΥΜΦΩΝΙΑΣ</span>
       <span id="statusText" style="font-size:0.8rem; color:#7dd3fc;">Φόρτωση δεδομένων...</span>
     </div>
     <div class="kpi-grid">
+      <div class="kpi-card kpi-icon">
+        <div class="kpi-label">🇩🇪 ICON-EU (5 ημέρες)</div>
+        <div class="kpi-val" id="kpiIconSnow">-- cm χιόνι</div>
+        <div class="kpi-sub" id="kpiIconPrecip">Συνολικός υετός 5ημ.: -- mm</div>
+      </div>
       <div class="kpi-card">
         <div class="kpi-label">🇪🇺 ECMWF (15 ημέρες)</div>
         <div class="kpi-val" id="kpiEcmwfSnow">-- cm χιόνι</div>
-        <div class="kpi-sub" id="kpiEcmwfPrecip">Συνολικός υετός: -- mm</div>
+        <div class="kpi-sub" id="kpiEcmwfPrecip">Υετός 15ημ.: -- mm</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">🇺🇸 GFS (15 ημέρες)</div>
         <div class="kpi-val" id="kpiGfsSnow">-- cm χιόνι</div>
-        <div class="kpi-sub" id="kpiGfsPrecip">Συνολικός υετός: -- mm</div>
+        <div class="kpi-sub" id="kpiGfsPrecip">Υετός 15ημ.: -- mm</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">🎯 Συμφωνία Μοντέλων</div>
         <div class="kpi-val" id="kpiAgree">--</div>
-        <div class="kpi-sub" id="kpiAgreeSub">Μέση διαφορά μέγιστης θερμ.</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">🥶 Ψυχρότερη / Θερμότερη</div>
-        <div class="kpi-val" id="kpiMinMax">--°C / --°C</div>
-        <div class="kpi-sub" id="kpiMinMaxSub">Εύρος 15ημέρου (Μ.Ο. μοντέλων)</div>
+        <div class="kpi-sub" id="kpiAgreeSub">Μέση απόκλιση μέγιστης θερμ.</div>
       </div>
     </div>
   </section>
 
   <section class="panel">
     <div class="panel-header">
-      <span>📈 ΔΙΑΔΡΑΣΤΙΚΟ ΓΡΑΦΗΜΑ 15 ΗΜΕΡΩΝ</span>
+      <span>📈 ΔΙΑΔΡΑΣΤΙΚΟ ΓΡΑΦΗΜΑ (ICON-EU 5ΗΜ. + ECMWF &amp; GFS 15ΗΜ.)</span>
       <div class="controls">
         <button type="button" class="mg-btn active" id="btnMode_temp" onclick="setMode('temp')">🌡️ Θερμοκρασία (Min/Max)</button>
         <button type="button" class="mg-btn" id="btnMode_precip" onclick="setMode('precip')">❄️ Χιόνι &amp; Υετός</button>
@@ -335,14 +350,14 @@
   <section class="panel">
     <div class="panel-header">
       <span>🗓️ ΗΜΕΡΗΣΙΕΣ ΚΑΡΤΕΣ ΣΥΓΚΡΙΣΗΣ (15 ΗΜΕΡΕΣ)</span>
-      <span style="font-size:0.78rem; color:#94a3b8;">Σύρε οριζόντια για όλες τις ημέρες →</span>
+      <span style="font-size:0.78rem; color:#94a3b8;">Σύρε οριζόντια • Πράσινο = ICON-EU (πρώτες 5 ημέρες) →</span>
     </div>
     <div class="cards-scroll" id="cardsGrid"></div>
   </section>
 
   <section class="panel">
     <div class="panel-header">
-      <span>📋 ΑΝΑΛΥΤΙΚΟΣ ΠΙΝΑΚΑΣ ECMWF vs GFS</span>
+      <span>📋 ΑΝΑΛΥΤΙΚΟΣ ΠΙΝΑΚΑΣ ICON-EU vs ECMWF vs GFS</span>
       <span style="font-size:0.78rem; color:#94a3b8;">Υψόμετρο αναφοράς: 1.450 μ.</span>
     </div>
     <div class="table-wrap">
@@ -350,21 +365,23 @@
         <thead>
           <tr>
             <th>Ημέρα</th>
+            <th>🇩🇪 ICON-EU Θερμ.</th>
             <th>🇪🇺 ECMWF Θερμ.</th>
             <th>🇺🇸 GFS Θερμ.</th>
+            <th>🇩🇪 ICON Υετός / Χιόνι</th>
             <th>🇪🇺 ECMWF Υετός / Χιόνι</th>
             <th>🇺🇸 GFS Υετός / Χιόνι</th>
-            <th>💨 Ριπές (EC / GFS)</th>
+            <th>💨 Ριπές (IC / EC / GFS)</th>
             <th>Συμφωνία</th>
           </tr>
         </thead>
         <tbody id="tableBody">
-          <tr><td colspan="7">Φόρτωση...</td></tr>
+          <tr><td colspan="9">Φόρτωση...</td></tr>
         </tbody>
       </table>
     </div>
     <div class="notice">
-      ℹ️ <b>Μεθοδολογική σημείωση:</b> Τα δεδομένα προέρχονται από το Open-Meteo API (<code>ecmwf_ifs025</code> &amp; <code>gfs_seamless</code>) για τις συντεταγμένες της Σαμαρίνας (40.105°N, 21.018°E, 1.450μ.). Μετά την 7η ημέρα τα αριθμητικά μοντέλα αποτυπώνουν τη <b>γενική τάση</b> και όχι ακριβή χιλιοστά υετού ή εκατοστά χιονιού.
+      ℹ️ <b>Μεθοδολογική σημείωση:</b> Το <b>ICON-EU</b> (~7 km ανάλυση) καλύπτει τις πρώτες <b>5 ημέρες</b> και αποτυπώνει καλύτερα την ορογραφία της Πίνδου και το όριο χιονόπτωσης. Για το διάστημα 6–15 ημερών συγκρίνονται τα παγκόσμια <code>ecmwf_ifs025</code> &amp; <code>gfs_seamless</code> (γενική τάση).
     </div>
   </section>
 
@@ -372,7 +389,7 @@
     const LAT = 40.105;
     const LON = 21.018;
     const ELEV = 1450;
-    const CACHE_KEY = 'samarina_subpage_ecmwf_gfs_15d_v1';
+    const CACHE_KEY = 'samarina_subpage_icon_ecmwf_gfs_v2';
     const CACHE_TTL = 30 * 60 * 1000;
     const DAY_NAMES = ['Κυριακή', 'Δευτέρα', 'Τρίτη', 'Τετάρτη', 'Πέμπτη', 'Παρασκευή', 'Σάββατο'];
     const DAY_SHORT = ['Κυρ', 'Δευ', 'Τρι', 'Τετ', 'Πεμ', 'Παρ', 'Σαβ'];
@@ -393,7 +410,7 @@
       };
     }
 
-    async function fetchModel(modelName) {
+    async function fetchModel(modelName, days) {
       const params = new URLSearchParams({
         latitude: LAT,
         longitude: LON,
@@ -402,7 +419,7 @@
         daily: 'temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,wind_gusts_10m_max',
         wind_speed_unit: 'kmh',
         timezone: 'Europe/Athens',
-        forecast_days: '15'
+        forecast_days: String(days)
       });
       const res = await fetch(`https://api.open-meteo.com/v1/forecast?${params.toString()}`);
       if (!res.ok) throw new Error(`${modelName} HTTP ${res.status}`);
@@ -417,91 +434,91 @@
           const raw = localStorage.getItem(CACHE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (Date.now() - parsed.ts < CACHE_TTL && (parsed.ecmwf || parsed.gfs)) {
+            if (Date.now() - parsed.ts < CACHE_TTL && (parsed.icon || parsed.ecmwf || parsed.gfs)) {
               return parsed;
             }
           }
         } catch (e) {}
       }
 
-      const [ecRes, gfsRes] = await Promise.allSettled([
-        fetchModel('ecmwf_ifs025'),
-        fetchModel('gfs_seamless')
+      const [iconRes, ecRes, gfsRes] = await Promise.allSettled([
+        fetchModel('icon_eu', 5),
+        fetchModel('ecmwf_ifs025', 15),
+        fetchModel('gfs_seamless', 15)
       ]);
 
+      const icon = iconRes.status === 'fulfilled' ? iconRes.value : null;
       const ecmwf = ecRes.status === 'fulfilled' ? ecRes.value : null;
       const gfs = gfsRes.status === 'fulfilled' ? gfsRes.value : null;
-      if (!ecmwf && !gfs) throw new Error('Αδυναμία σύνδεσης με Open-Meteo API');
+      if (!icon && !ecmwf && !gfs) throw new Error('Αδυναμία σύνδεσης με Open-Meteo API');
 
-      const payload = { ts: Date.now(), ecmwf, gfs };
+      const payload = { ts: Date.now(), icon, ecmwf, gfs };
       try { localStorage.setItem(CACHE_KEY, JSON.stringify(payload)); } catch (e) {}
       return payload;
     }
 
-    function buildRows(ecmwf, gfs) {
-      const times = (ecmwf?.time?.length >= (gfs?.time?.length || 0)) ? ecmwf.time : gfs.time;
-      const eMap = {}, gMap = {};
-      if (ecmwf?.time) {
-        ecmwf.time.forEach((t, i) => {
-          eMap[t] = {
-            tmax: ecmwf.temperature_2m_max?.[i] ?? null,
-            tmin: ecmwf.temperature_2m_min?.[i] ?? null,
-            precip: ecmwf.precipitation_sum?.[i] ?? 0,
-            snow: ecmwf.snowfall_sum?.[i] ?? 0,
-            gust: ecmwf.wind_gusts_10m_max?.[i] ?? null
-          };
-        });
-      }
-      if (gfs?.time) {
-        gfs.time.forEach((t, i) => {
-          gMap[t] = {
-            tmax: gfs.temperature_2m_max?.[i] ?? null,
-            tmin: gfs.temperature_2m_min?.[i] ?? null,
-            precip: gfs.precipitation_sum?.[i] ?? 0,
-            snow: gfs.snowfall_sum?.[i] ?? 0,
-            gust: gfs.wind_gusts_10m_max?.[i] ?? null
-          };
-        });
-      }
+    function toMap(daily) {
+      const m = {};
+      if (!daily?.time) return m;
+      daily.time.forEach((t, i) => {
+        const tmax = daily.temperature_2m_max?.[i];
+        const tmin = daily.temperature_2m_min?.[i];
+        if (tmax == null && tmin == null) return;
+        m[t] = {
+          tmax: tmax ?? null,
+          tmin: tmin ?? null,
+          precip: daily.precipitation_sum?.[i] ?? 0,
+          snow: daily.snowfall_sum?.[i] ?? 0,
+          gust: daily.wind_gusts_10m_max?.[i] ?? null
+        };
+      });
+      return m;
+    }
+
+    function buildRows(icon, ecmwf, gfs) {
+      const times = (ecmwf?.time?.length >= (gfs?.time?.length || 0))
+        ? ecmwf.time
+        : (gfs?.time || icon?.time || []);
+
+      const iMap = toMap(icon);
+      const eMap = toMap(ecmwf);
+      const gMap = toMap(gfs);
 
       return times.slice(0, 15).map((iso) => {
         const meta = formatGrDate(iso);
+        const ic = iMap[iso] || null;
         const e = eMap[iso] || null;
         const g = gMap[iso] || null;
-        const diff = (e && g && e.tmax != null && g.tmax != null) ? Math.abs(e.tmax - g.tmax) : null;
-        return { iso, ...meta, e, g, diff };
+
+        const maxVals = [ic?.tmax, e?.tmax, g?.tmax].filter(v => typeof v === 'number');
+        const diff = maxVals.length >= 2 ? (Math.max(...maxVals) - Math.min(...maxVals)) : null;
+
+        return { iso, ...meta, ic, e, g, diff };
       });
     }
 
     function renderKPIs(rows) {
+      const iSnow = rows.reduce((s, r) => s + (r.ic?.snow || 0), 0);
+      const iPrecip = rows.reduce((s, r) => s + (r.ic?.precip || 0), 0);
       const eSnow = rows.reduce((s, r) => s + (r.e?.snow || 0), 0);
       const ePrecip = rows.reduce((s, r) => s + (r.e?.precip || 0), 0);
       const gSnow = rows.reduce((s, r) => s + (r.g?.snow || 0), 0);
       const gPrecip = rows.reduce((s, r) => s + (r.g?.precip || 0), 0);
 
+      document.getElementById('kpiIconSnow').textContent = `~${iSnow.toFixed(1)} cm χιόνι`;
+      document.getElementById('kpiIconPrecip').textContent = `Συνολικός υετός 5ημ.: ${iPrecip.toFixed(1)} mm`;
       document.getElementById('kpiEcmwfSnow').textContent = `~${eSnow.toFixed(1)} cm χιόνι`;
-      document.getElementById('kpiEcmwfPrecip').textContent = `Συνολικός υετός: ${ePrecip.toFixed(1)} mm`;
+      document.getElementById('kpiEcmwfPrecip').textContent = `Συνολικός υετός 15ημ.: ${ePrecip.toFixed(1)} mm`;
       document.getElementById('kpiGfsSnow').textContent = `~${gSnow.toFixed(1)} cm χιόνι`;
-      document.getElementById('kpiGfsPrecip').textContent = `Συνολικός υετός: ${gPrecip.toFixed(1)} mm`;
+      document.getElementById('kpiGfsPrecip').textContent = `Συνολικός υετός 15ημ.: ${gPrecip.toFixed(1)} mm`;
 
-      const diffs = rows.filter(r => r.diff !== null).map(r => r.diff);
-      const avgDiff = diffs.length ? diffs.reduce((a, b) => a + b, 0) / diffs.length : 0;
+      const diffs5d = rows.slice(0, 5).filter(r => r.diff !== null).map(r => r.diff);
+      const avgDiff5d = diffs5d.length ? diffs5d.reduce((a, b) => a + b, 0) / diffs5d.length : 0;
       const agreeEl = document.getElementById('kpiAgree');
-      if (avgDiff <= 1.8) { agreeEl.textContent = 'Υψηλή'; agreeEl.style.color = '#34d399'; }
-      else if (avgDiff <= 3.2) { agreeEl.textContent = 'Μέτρια'; agreeEl.style.color = '#7dd3fc'; }
-      else { agreeEl.textContent = 'Χαμηλή'; agreeEl.style.color = '#fde047'; }
-      document.getElementById('kpiAgreeSub').textContent = `Μέση απόκλιση μέγιστης: ±${avgDiff.toFixed(1)}°C`;
-
-      let minT = Infinity, maxT = -Infinity;
-      rows.forEach((r) => {
-        const mins = [r.e?.tmin, r.g?.tmin].filter(v => typeof v === 'number');
-        const maxs = [r.e?.tmax, r.g?.tmax].filter(v => typeof v === 'number');
-        if (mins.length) minT = Math.min(minT, mins.reduce((a, b) => a + b, 0) / mins.length);
-        if (maxs.length) maxT = Math.max(maxT, maxs.reduce((a, b) => a + b, 0) / maxs.length);
-      });
-      if (isFinite(minT) && isFinite(maxT)) {
-        document.getElementById('kpiMinMax').textContent = `${minT.toFixed(1)}°C / ${maxT.toFixed(1)}°C`;
-      }
+      if (avgDiff5d <= 1.8) { agreeEl.textContent = 'Υψηλή (5ημ.)'; agreeEl.style.color = '#34d399'; }
+      else if (avgDiff5d <= 3.2) { agreeEl.textContent = 'Μέτρια (5ημ.)'; agreeEl.style.color = '#7dd3fc'; }
+      else { agreeEl.textContent = 'Χαμηλή (5ημ.)'; agreeEl.style.color = '#fde047'; }
+      document.getElementById('kpiAgreeSub').textContent = `Μέσο εύρος 5ημέρου (3 μοντέλα): ±${avgDiff5d.toFixed(1)}°C`;
     }
 
     function renderChart(rows, mode) {
@@ -515,24 +532,29 @@
       if (mode === 'temp') {
         yTitle = 'Θερμοκρασία (°C)';
         datasets = [
-          { label: 'ECMWF Μέγιστη (°C)', data: rows.map(r => r.e?.tmax ?? null), borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.12)', borderWidth: 2.6, tension: 0.3, pointRadius: 3.5 },
-          { label: 'ECMWF Ελάχιστη (°C)', data: rows.map(r => r.e?.tmin ?? null), borderColor: '#0284c7', borderDash: [5, 4], borderWidth: 2, tension: 0.3, pointRadius: 2.5 },
-          { label: 'GFS Μέγιστη (°C)', data: rows.map(r => r.g?.tmax ?? null), borderColor: '#fb923c', backgroundColor: 'rgba(251,146,60,0.12)', borderWidth: 2.6, tension: 0.3, pointRadius: 3.5 },
-          { label: 'GFS Ελάχιστη (°C)', data: rows.map(r => r.g?.tmin ?? null), borderColor: '#ea580c', borderDash: [5, 4], borderWidth: 2, tension: 0.3, pointRadius: 2.5 }
+          { label: 'ICON-EU Μέγιστη (5ημ.)', data: rows.map(r => r.ic?.tmax ?? null), borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,0.14)', borderWidth: 3.2, tension: 0.3, pointRadius: 4.5 },
+          { label: 'ICON-EU Ελάχιστη (5ημ.)', data: rows.map(r => r.ic?.tmin ?? null), borderColor: '#10b981', borderDash: [5, 4], borderWidth: 2.4, tension: 0.3, pointRadius: 3 },
+          { label: 'ECMWF Μέγιστη (°C)', data: rows.map(r => r.e?.tmax ?? null), borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.10)', borderWidth: 2.4, tension: 0.3, pointRadius: 3 },
+          { label: 'ECMWF Ελάχιστη (°C)', data: rows.map(r => r.e?.tmin ?? null), borderColor: '#0284c7', borderDash: [5, 4], borderWidth: 1.8, tension: 0.3, pointRadius: 2 },
+          { label: 'GFS Μέγιστη (°C)', data: rows.map(r => r.g?.tmax ?? null), borderColor: '#fb923c', backgroundColor: 'rgba(251,146,60,0.10)', borderWidth: 2.4, tension: 0.3, pointRadius: 3 },
+          { label: 'GFS Ελάχιστη (°C)', data: rows.map(r => r.g?.tmin ?? null), borderColor: '#ea580c', borderDash: [5, 4], borderWidth: 1.8, tension: 0.3, pointRadius: 2 }
         ];
       } else if (mode === 'precip') {
         yTitle = 'Υετός (mm) / Χιόνι (cm)';
         datasets = [
-          { type: 'bar', label: 'ECMWF Υετός (mm)', data: rows.map(r => r.e?.precip ?? 0), backgroundColor: 'rgba(56,189,248,0.65)', borderColor: '#38bdf8', borderWidth: 1, borderRadius: 4 },
-          { type: 'bar', label: 'GFS Υετός (mm)', data: rows.map(r => r.g?.precip ?? 0), backgroundColor: 'rgba(251,146,60,0.65)', borderColor: '#fb923c', borderWidth: 1, borderRadius: 4 },
-          { type: 'line', label: 'ECMWF Χιόνι (cm)', data: rows.map(r => r.e?.snow ?? 0), borderColor: '#e0f2fe', backgroundColor: '#e0f2fe', borderWidth: 2.4, tension: 0.25, pointRadius: 3.5 },
-          { type: 'line', label: 'GFS Χιόνι (cm)', data: rows.map(r => r.g?.snow ?? 0), borderColor: '#fde047', backgroundColor: '#fde047', borderDash: [4, 3], borderWidth: 2.4, tension: 0.25, pointRadius: 3.5 }
+          { type: 'bar', label: 'ICON-EU Υετός (mm)', data: rows.map(r => r.ic ? r.ic.precip : null), backgroundColor: 'rgba(52,211,153,0.75)', borderColor: '#34d399', borderWidth: 1, borderRadius: 4 },
+          { type: 'bar', label: 'ECMWF Υετός (mm)', data: rows.map(r => r.e?.precip ?? 0), backgroundColor: 'rgba(56,189,248,0.62)', borderColor: '#38bdf8', borderWidth: 1, borderRadius: 4 },
+          { type: 'bar', label: 'GFS Υετός (mm)', data: rows.map(r => r.g?.precip ?? 0), backgroundColor: 'rgba(251,146,60,0.62)', borderColor: '#fb923c', borderWidth: 1, borderRadius: 4 },
+          { type: 'line', label: 'ICON-EU Χιόνι (cm)', data: rows.map(r => r.ic ? r.ic.snow : null), borderColor: '#6ee7b7', backgroundColor: '#6ee7b7', borderWidth: 3, tension: 0.25, pointRadius: 4.5 },
+          { type: 'line', label: 'ECMWF Χιόνι (cm)', data: rows.map(r => r.e?.snow ?? 0), borderColor: '#e0f2fe', backgroundColor: '#e0f2fe', borderWidth: 2.2, tension: 0.25, pointRadius: 3 },
+          { type: 'line', label: 'GFS Χιόνι (cm)', data: rows.map(r => r.g?.snow ?? 0), borderColor: '#fde047', backgroundColor: '#fde047', borderDash: [4, 3], borderWidth: 2.2, tension: 0.25, pointRadius: 3 }
         ];
       } else {
         yTitle = 'Μέγιστες Ριπές Ανέμου (km/h)';
         datasets = [
-          { label: 'ECMWF Ριπές (km/h)', data: rows.map(r => r.e?.gust ?? null), borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.16)', fill: true, borderWidth: 2.6, tension: 0.3, pointRadius: 3.5 },
-          { label: 'GFS Ριπές (km/h)', data: rows.map(r => r.g?.gust ?? null), borderColor: '#fb923c', backgroundColor: 'rgba(251,146,60,0.14)', fill: true, borderWidth: 2.6, tension: 0.3, pointRadius: 3.5 }
+          { label: 'ICON-EU Ριπές (5ημ.)', data: rows.map(r => r.ic?.gust ?? null), borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,0.16)', fill: true, borderWidth: 3, tension: 0.3, pointRadius: 4 },
+          { label: 'ECMWF Ριπές (km/h)', data: rows.map(r => r.e?.gust ?? null), borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.12)', fill: true, borderWidth: 2.4, tension: 0.3, pointRadius: 3 },
+          { label: 'GFS Ριπές (km/h)', data: rows.map(r => r.g?.gust ?? null), borderColor: '#fb923c', backgroundColor: 'rgba(251,146,60,0.12)', fill: true, borderWidth: 2.4, tension: 0.3, pointRadius: 3 }
         ];
       }
 
@@ -544,7 +566,7 @@
           maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
           plugins: {
-            legend: { labels: { color: '#e2e8f0', font: { size: 12 } } },
+            legend: { labels: { color: '#e2e8f0', font: { size: 11.5 } } },
             tooltip: {
               backgroundColor: 'rgba(11, 22, 38, 0.96)',
               titleColor: '#7dd3fc',
@@ -585,16 +607,25 @@
       const tableBody = document.getElementById('tableBody');
 
       cardsGrid.innerHTML = rows.map((r) => {
-        const hasSnow = (r.e?.snow || 0) >= 0.5 || (r.g?.snow || 0) >= 0.5;
+        const hasSnow = (r.ic?.snow || 0) >= 0.5 || (r.e?.snow || 0) >= 0.5 || (r.g?.snow || 0) >= 0.5;
         const badge = getBadge(r.diff);
+        const iT = r.ic ? `${r.ic.tmin?.toFixed(0) ?? '--'}° / ${r.ic.tmax?.toFixed(0) ?? '--'}°` : null;
         const eT = r.e ? `${r.e.tmin?.toFixed(0) ?? '--'}° / ${r.e.tmax?.toFixed(0) ?? '--'}°` : '--';
         const gT = r.g ? `${r.g.tmin?.toFixed(0) ?? '--'}° / ${r.g.tmax?.toFixed(0) ?? '--'}°` : '--';
+
+        const iconBlock = r.ic ? `
+          <div class="o-metrics m-icon">
+            <div>🇩🇪 <b style="color:#6ee7b7;">ICON-EU:</b> ${iT}</div>
+            <div>💧 ${r.ic.precip.toFixed(1)}mm • ❄️ ${r.ic.snow.toFixed(1)}cm</div>
+          </div>` : '';
+
         return `
           <div class="o-card ${hasSnow ? 'o-snow' : ''}">
             <div class="o-head">
               <span>${r.dayShort}</span>
               <span class="o-date">${r.date}</span>
             </div>
+            ${iconBlock}
             <div class="o-metrics">
               <div>🇪🇺 <b>ECMWF:</b> ${eT}</div>
               <div>💧 ${(r.e?.precip ?? 0).toFixed(1)}mm • ❄️ ${(r.e?.snow ?? 0).toFixed(1)}cm</div>
@@ -610,19 +641,28 @@
 
       tableBody.innerHTML = rows.map((r) => {
         const badge = getBadge(r.diff);
-        const eT = r.e ? `${r.e.tmin?.toFixed(1) ?? '--'}° / ${r.e.tmax?.toFixed(1) ?? '--'}°` : '--';
-        const gT = r.g ? `${r.g.tmin?.toFixed(1) ?? '--'}° / ${r.g.tmax?.toFixed(1) ?? '--'}°` : '--';
-        const eP = r.e ? `${r.e.precip.toFixed(1)} mm${r.e.snow >= 0.2 ? ' • ❄️ ' + r.e.snow.toFixed(1) + ' cm' : ''}` : '--';
-        const gP = r.g ? `${r.g.precip.toFixed(1)} mm${r.g.snow >= 0.2 ? ' • ❄️ ' + r.g.snow.toFixed(1) + ' cm' : ''}` : '--';
-        const gusts = `${r.e?.gust != null ? Math.round(r.e.gust) : '--'} / ${r.g?.gust != null ? Math.round(r.g.gust) : '--'} km/h`;
+        const iT = r.ic ? `${r.ic.tmin?.toFixed(1) ?? '--'}° / ${r.ic.tmax?.toFixed(1) ?? '--'}°` : '—';
+        const eT = r.e ? `${r.e.tmin?.toFixed(1) ?? '--'}° / ${r.e.tmax?.toFixed(1) ?? '--'}°` : '—';
+        const gT = r.g ? `${r.g.tmin?.toFixed(1) ?? '--'}° / ${r.g.tmax?.toFixed(1) ?? '--'}°` : '—';
+
+        const fmtP = (obj) => obj
+          ? `${obj.precip.toFixed(1)} mm${obj.snow >= 0.2 ? ' • ❄️ ' + obj.snow.toFixed(1) + ' cm' : ''}`
+          : '—';
+
+        const iG = r.ic?.gust != null ? Math.round(r.ic.gust) : '—';
+        const eG = r.e?.gust != null ? Math.round(r.e.gust) : '—';
+        const gG = r.g?.gust != null ? Math.round(r.g.gust) : '—';
+
         return `
           <tr>
             <td class="td-left">${r.dayFull} ${r.date}</td>
+            <td class="${r.ic ? 'icon-c' : 'muted-c'}">${iT}</td>
             <td class="ecmwf-c">${eT}</td>
             <td class="gfs-c">${gT}</td>
-            <td class="ecmwf-c">${eP}</td>
-            <td class="gfs-c">${gP}</td>
-            <td>${gusts}</td>
+            <td class="${r.ic ? 'icon-c' : 'muted-c'}">${fmtP(r.ic)}</td>
+            <td class="ecmwf-c">${fmtP(r.e)}</td>
+            <td class="gfs-c">${fmtP(r.g)}</td>
+            <td>${iG} / ${eG} / ${gG} km/h</td>
             <td><span class="conf-badge ${badge.cls}">${badge.txt}</span></td>
           </tr>
         `;
@@ -639,10 +679,10 @@
 
     async function refreshData(force = false) {
       const statusEl = document.getElementById('statusText');
-      statusEl.textContent = 'Φόρτωση ECMWF & GFS...';
+      statusEl.textContent = 'Φόρτωση ICON-EU, ECMWF & GFS...';
       try {
         const data = await loadData(force);
-        currentRows = buildRows(data.ecmwf, data.gfs);
+        currentRows = buildRows(data.icon, data.ecmwf, data.gfs);
         renderKPIs(currentRows);
         renderChart(currentRows, currentMode);
         renderCardsAndTable(currentRows);
