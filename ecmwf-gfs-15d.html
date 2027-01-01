@@ -401,7 +401,8 @@
       <span>📈 ΔΙΑΔΡΑΣΤΙΚΟ ΓΡΑΦΗΜΑ (ICON-EU 5ΗΜ. + ECMWF &amp; GFS 15ΗΜ.)</span>
       <div class="controls">
         <button type="button" class="mg-btn active" id="btnMode_temp" onclick="setMode('temp')">🌡️ Θερμοκρασία (Min/Max)</button>
-        <button type="button" class="mg-btn" id="btnMode_precip" onclick="setMode('precip')">❄️ Χιόνι &amp; Υετός</button>
+        <button type="button" class="mg-btn" id="btnMode_snow" onclick="setMode('snow')">❄️ Χιόνι (cm)</button>
+        <button type="button" class="mg-btn" id="btnMode_precip" onclick="setMode('precip')">💧 Υετός (mm)</button>
         <button type="button" class="mg-btn" id="btnMode_wind" onclick="setMode('wind')">💨 Μέγιστες Ριπές</button>
       </div>
     </div>
@@ -605,78 +606,60 @@
           { label: 'GFS Μέγιστη (°C)', data: rows.map(r => r.g?.tmax ?? null), borderColor: '#fb923c', backgroundColor: 'rgba(251,146,60,0.10)', borderWidth: 2.4, tension: 0.3, pointRadius: 3 },
           { label: 'GFS Ελάχιστη (°C)', data: rows.map(r => r.g?.tmin ?? null), borderColor: '#ea580c', borderDash: [5, 4], borderWidth: 1.8, tension: 0.3, pointRadius: 2 }
         ];
-      } else if (mode === 'precip') {
-        yTitle = 'Υετός (mm) / Χιόνι (cm)';
+      } else if (mode === 'snow') {
+        yTitle = 'Χιονόπτωση (cm)';
         datasets = [
           {
-            type: 'bar',
-            label: 'ICON-EU Υετός (mm)',
-            data: rows.map(r => r.ic ? r.ic.precip : null),
-            backgroundColor: 'rgba(16, 185, 129, 0.32)',
-            borderColor: 'rgba(52, 211, 153, 0.75)',
-            borderWidth: 1,
-            borderRadius: 4,
-            order: 2
-          },
-          {
-            type: 'bar',
-            label: 'ECMWF Υετός (mm)',
-            data: rows.map(r => r.e?.precip ?? 0),
-            backgroundColor: 'rgba(56, 189, 248, 0.30)',
-            borderColor: 'rgba(56, 189, 248, 0.75)',
-            borderWidth: 1,
-            borderRadius: 4,
-            order: 2
-          },
-          {
-            type: 'bar',
-            label: 'GFS Υετός (mm)',
-            data: rows.map(r => r.g?.precip ?? 0),
-            backgroundColor: 'rgba(249, 115, 22, 0.30)',
-            borderColor: 'rgba(251, 146, 60, 0.75)',
-            borderWidth: 1,
-            borderRadius: 4,
-            order: 2
-          },
-          {
-            type: 'line',
             label: 'ICON-EU Χιόνι (cm)',
             data: rows.map(r => r.ic ? r.ic.snow : null),
+            backgroundColor: 'rgba(52, 211, 153, 0.78)',
             borderColor: '#34d399',
-            backgroundColor: '#34d399',
-            pointBorderColor: '#0b1324',
-            pointBorderWidth: 1.5,
-            borderWidth: 3.2,
-            tension: 0.25,
-            pointRadius: 4.5,
-            order: 1
+            borderWidth: 1.2,
+            borderRadius: 4
           },
           {
-            type: 'line',
             label: 'ECMWF Χιόνι (cm)',
             data: rows.map(r => r.e?.snow ?? 0),
-            borderColor: '#7dd3fc',
-            backgroundColor: '#7dd3fc',
-            pointBorderColor: '#0b1324',
-            pointBorderWidth: 1.5,
-            borderWidth: 2.5,
-            tension: 0.25,
-            pointRadius: 3.5,
-            order: 1
+            backgroundColor: 'rgba(56, 189, 248, 0.75)',
+            borderColor: '#38bdf8',
+            borderWidth: 1.2,
+            borderRadius: 4
           },
           {
-            type: 'line',
             label: 'GFS Χιόνι (cm)',
             data: rows.map(r => r.g?.snow ?? 0),
+            backgroundColor: 'rgba(251, 146, 60, 0.75)',
             borderColor: '#fb923c',
-            backgroundColor: '#fb923c',
-            pointBorderColor: '#0b1324',
-            pointBorderWidth: 1.5,
-            borderDash: [5, 4],
-            borderWidth: 2.5,
-            tension: 0.25,
-            pointRadius: 3.5,
-            order: 1
+            borderWidth: 1.2,
+            borderRadius: 4
+          }
+        ];
+      } else if (mode === 'precip') {
+        yTitle = 'Συνολικός Υετός (mm)';
+        datasets = [
+          {
+            label: 'ICON-EU Υετός (mm)',
+            data: rows.map(r => r.ic ? r.ic.precip : null),
+            backgroundColor: 'rgba(52, 211, 153, 0.78)',
+            borderColor: '#34d399',
+            borderWidth: 1.2,
+            borderRadius: 4
+          },
+          {
+            label: 'ECMWF Υετός (mm)',
+            data: rows.map(r => r.e?.precip ?? 0),
+            backgroundColor: 'rgba(56, 189, 248, 0.75)',
+            borderColor: '#38bdf8',
+            borderWidth: 1.2,
+            borderRadius: 4
+          },
+          {
+            label: 'GFS Υετός (mm)',
+            data: rows.map(r => r.g?.precip ?? 0),
+            backgroundColor: 'rgba(251, 146, 60, 0.75)',
+            borderColor: '#fb923c',
+            borderWidth: 1.2,
+            borderRadius: 4
           }
         ];
       } else {
@@ -688,8 +671,10 @@
         ];
       }
 
+      const isBarMode = (mode === 'snow' || mode === 'precip');
+
       chartInstance = new Chart(ctx, {
-        type: mode === 'precip' ? 'bar' : 'line',
+        type: isBarMode ? 'bar' : 'line',
         data: { labels, datasets },
         options: {
           responsive: true,
@@ -711,6 +696,7 @@
               grid: { color: 'rgba(51, 65, 85, 0.35)' }
             },
             y: {
+              beginAtZero: isBarMode,
               title: { display: true, text: yTitle, color: '#94a3b8', font: { size: 12 } },
               ticks: { color: '#cbd5e1', font: { size: 11 } },
               grid: {
@@ -801,7 +787,7 @@
 
     function setMode(mode) {
       currentMode = mode;
-      ['temp', 'precip', 'wind'].forEach((m) => {
+      ['temp', 'snow', 'precip', 'wind'].forEach((m) => {
         document.getElementById('btnMode_' + m)?.classList.toggle('active', m === mode);
       });
       if (currentRows.length) renderChart(currentRows, currentMode);
