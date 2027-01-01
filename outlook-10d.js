@@ -1,8 +1,8 @@
 (function () {
-  const LAT = 40.105;
-  const LON = 21.018;
-  const ELEV = 1450;
-  const CACHE_KEY = "samarina_outlook_10d_v3";
+  const LAT = 40.104763;
+  const LON = 21.022723;
+  const ELEV = 1403;
+  const CACHE_KEY = "samarina_outlook_10d_v4";
   const CACHE_TTL_MS = 30 * 60 * 1000;
 
   let outlookChart = null;
