@@ -138,17 +138,41 @@
     .kpi-val { font-size: 1.25rem; font-weight: 800; color: #ffffff; }
     .kpi-sub { font-size: 0.78rem; color: #cbd5e1; }
 
+    /* Horizontally scrollable chart container */
     .chart-wrap {
-      position: relative;
-      height: 380px;
       width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
       background: #0b1324;
       border-radius: 8px;
       padding: 12px;
       border: 1px solid #334155;
+      scrollbar-width: thin;
+      scrollbar-color: #38bdf8 #0f172a;
+      -webkit-overflow-scrolling: touch;
+    }
+    .chart-wrap::-webkit-scrollbar { height: 7px; }
+    .chart-wrap::-webkit-scrollbar-track { background: #0f172a; border-radius: 4px; }
+    .chart-wrap::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    .chart-wrap::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+
+    .chart-scroll-inner {
+      position: relative;
+      height: 360px;
+      min-width: 1050px;
+      width: 100%;
+    }
+    .scroll-hint {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      text-align: right;
+      margin-top: -6px;
     }
     @media (max-width: 768px) {
-      .chart-wrap { height: 300px; }
+      .chart-scroll-inner {
+        height: 300px;
+        min-width: 960px;
+      }
     }
 
     .cards-scroll {
@@ -219,22 +243,32 @@
     .conf-med { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45); }
     .conf-low { background: rgba(251, 191, 36, 0.18); color: #fde047; border: 1px solid rgba(251, 191, 36, 0.45); }
 
+    /* Table with sticky first column (Ημέρα) */
     .table-wrap {
       width: 100%;
       overflow-x: auto;
       background: #0b1626;
       border: 1px solid #334155;
       border-radius: 8px;
+      scrollbar-width: thin;
+      scrollbar-color: #38bdf8 #0f172a;
+      -webkit-overflow-scrolling: touch;
     }
+    .table-wrap::-webkit-scrollbar { height: 7px; }
+    .table-wrap::-webkit-scrollbar-track { background: #0f172a; border-radius: 4px; }
+    .table-wrap::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    .table-wrap::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+
     table {
       width: 100%;
       min-width: 960px;
-      border-collapse: collapse;
+      border-collapse: separate;
+      border-spacing: 0;
       font-size: 0.81rem;
       text-align: center;
     }
     th, td {
-      padding: 8px 9px;
+      padding: 8px 10px;
       border-bottom: 1px solid #1e293b;
       white-space: nowrap;
     }
@@ -244,8 +278,27 @@
       font-weight: 700;
       position: sticky;
       top: 0;
+      z-index: 2;
+    }
+    th:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 4;
+      text-align: left;
+      background: #13223b;
+      border-right: 1.5px solid #334155;
+      box-shadow: 4px 0 8px rgba(0, 0, 0, 0.28);
+    }
+    td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      background: #0b1626;
+      border-right: 1.5px solid #334155;
+      box-shadow: 4px 0 8px rgba(0, 0, 0, 0.28);
     }
     tr:hover td { background: rgba(56, 189, 248, 0.08); }
+    tr:hover td:first-child { background: #10233c; }
     .td-left { text-align: left; font-weight: 700; color: #f8fafc; }
     .icon-c { color: #34d399; font-weight: 600; }
     .ecmwf-c { color: #7dd3fc; font-weight: 600; }
@@ -273,7 +326,7 @@
       .title h1 { color: #ffedd5; }
       .title span { color: #fde6c4; }
       .panel-header { color: #fff6ea; border-bottom-color: rgba(253, 186, 116, 0.34); }
-      .kpi-card, .o-card, .table-wrap, .notice {
+      .kpi-card, .o-card, .table-wrap, .chart-wrap, .notice {
         background: #24140b;
         border-color: #fb923c;
       }
@@ -282,7 +335,17 @@
         background: linear-gradient(180deg, rgba(16, 185, 129, 0.16) 0%, #24140b 100%);
       }
       .kpi-label { color: #fed7aa; }
-      th { background: #3b1f10; color: #fed7aa; }
+      th, th:first-child {
+        background: #3b1f10;
+        color: #fed7aa;
+        border-right-color: rgba(251, 146, 60, 0.45);
+      }
+      td:first-child {
+        background: #24140b;
+        border-right-color: rgba(251, 146, 60, 0.45);
+      }
+      tr:hover td:first-child { background: #331c0f; }
+      .scroll-hint { color: #fed7aa; }
       .nav-pill {
         background: rgba(251, 146, 60, 0.2);
         border-color: rgba(253, 186, 116, 0.55);
@@ -342,8 +405,11 @@
         <button type="button" class="mg-btn" id="btnMode_wind" onclick="setMode('wind')">💨 Μέγιστες Ριπές</button>
       </div>
     </div>
+    <div class="scroll-hint">← Σύρε οριζόντια το γράφημα για όλες τις ημέρες →</div>
     <div class="chart-wrap">
-      <canvas id="comparisonChart"></canvas>
+      <div class="chart-scroll-inner">
+        <canvas id="comparisonChart"></canvas>
+      </div>
     </div>
   </section>
 
@@ -358,7 +424,7 @@
   <section class="panel">
     <div class="panel-header">
       <span>📋 ΑΝΑΛΥΤΙΚΟΣ ΠΙΝΑΚΑΣ ICON-EU vs ECMWF vs GFS</span>
-      <span style="font-size:0.78rem; color:#94a3b8;">Υψόμετρο αναφοράς: 1.450 μ.</span>
+      <span style="font-size:0.78rem; color:#94a3b8;">Υψόμετρο αναφοράς: 1.450 μ. • Σταθερή στήλη ημερομηνιών</span>
     </div>
     <div class="table-wrap">
       <table>
