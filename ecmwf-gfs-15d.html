@@ -608,12 +608,76 @@
       } else if (mode === 'precip') {
         yTitle = 'Υετός (mm) / Χιόνι (cm)';
         datasets = [
-          { type: 'bar', label: 'ICON-EU Υετός (mm)', data: rows.map(r => r.ic ? r.ic.precip : null), backgroundColor: 'rgba(52,211,153,0.75)', borderColor: '#34d399', borderWidth: 1, borderRadius: 4 },
-          { type: 'bar', label: 'ECMWF Υετός (mm)', data: rows.map(r => r.e?.precip ?? 0), backgroundColor: 'rgba(56,189,248,0.62)', borderColor: '#38bdf8', borderWidth: 1, borderRadius: 4 },
-          { type: 'bar', label: 'GFS Υετός (mm)', data: rows.map(r => r.g?.precip ?? 0), backgroundColor: 'rgba(251,146,60,0.62)', borderColor: '#fb923c', borderWidth: 1, borderRadius: 4 },
-          { type: 'line', label: 'ICON-EU Χιόνι (cm)', data: rows.map(r => r.ic ? r.ic.snow : null), borderColor: '#6ee7b7', backgroundColor: '#6ee7b7', borderWidth: 3, tension: 0.25, pointRadius: 4.5 },
-          { type: 'line', label: 'ECMWF Χιόνι (cm)', data: rows.map(r => r.e?.snow ?? 0), borderColor: '#e0f2fe', backgroundColor: '#e0f2fe', borderWidth: 2.2, tension: 0.25, pointRadius: 3 },
-          { type: 'line', label: 'GFS Χιόνι (cm)', data: rows.map(r => r.g?.snow ?? 0), borderColor: '#fde047', backgroundColor: '#fde047', borderDash: [4, 3], borderWidth: 2.2, tension: 0.25, pointRadius: 3 }
+          {
+            type: 'bar',
+            label: 'ICON-EU Υετός (mm)',
+            data: rows.map(r => r.ic ? r.ic.precip : null),
+            backgroundColor: 'rgba(16, 185, 129, 0.32)',
+            borderColor: 'rgba(52, 211, 153, 0.75)',
+            borderWidth: 1,
+            borderRadius: 4,
+            order: 2
+          },
+          {
+            type: 'bar',
+            label: 'ECMWF Υετός (mm)',
+            data: rows.map(r => r.e?.precip ?? 0),
+            backgroundColor: 'rgba(56, 189, 248, 0.30)',
+            borderColor: 'rgba(56, 189, 248, 0.75)',
+            borderWidth: 1,
+            borderRadius: 4,
+            order: 2
+          },
+          {
+            type: 'bar',
+            label: 'GFS Υετός (mm)',
+            data: rows.map(r => r.g?.precip ?? 0),
+            backgroundColor: 'rgba(249, 115, 22, 0.30)',
+            borderColor: 'rgba(251, 146, 60, 0.75)',
+            borderWidth: 1,
+            borderRadius: 4,
+            order: 2
+          },
+          {
+            type: 'line',
+            label: 'ICON-EU Χιόνι (cm)',
+            data: rows.map(r => r.ic ? r.ic.snow : null),
+            borderColor: '#34d399',
+            backgroundColor: '#34d399',
+            pointBorderColor: '#0b1324',
+            pointBorderWidth: 1.5,
+            borderWidth: 3.2,
+            tension: 0.25,
+            pointRadius: 4.5,
+            order: 1
+          },
+          {
+            type: 'line',
+            label: 'ECMWF Χιόνι (cm)',
+            data: rows.map(r => r.e?.snow ?? 0),
+            borderColor: '#7dd3fc',
+            backgroundColor: '#7dd3fc',
+            pointBorderColor: '#0b1324',
+            pointBorderWidth: 1.5,
+            borderWidth: 2.5,
+            tension: 0.25,
+            pointRadius: 3.5,
+            order: 1
+          },
+          {
+            type: 'line',
+            label: 'GFS Χιόνι (cm)',
+            data: rows.map(r => r.g?.snow ?? 0),
+            borderColor: '#fb923c',
+            backgroundColor: '#fb923c',
+            pointBorderColor: '#0b1324',
+            pointBorderWidth: 1.5,
+            borderDash: [5, 4],
+            borderWidth: 2.5,
+            tension: 0.25,
+            pointRadius: 3.5,
+            order: 1
+          }
         ];
       } else {
         yTitle = 'Μέγιστες Ριπές Ανέμου (km/h)';
